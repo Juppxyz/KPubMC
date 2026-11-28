@@ -39,6 +39,7 @@ public class HelpCommand implements CommandExecutor {
         player.sendMessage("§8§l» §a/head <Spielername> §8- §fKauft den Kopf des Spielers. (100 Schilling)");
         player.sendMessage("§8§l» §a/donate §8- §fZeigt dir den Link zum freiwilligen Spenden an.");
         player.sendMessage("§8§l» §a/spawn §8- §fTeleportiert dich zum Spawn.");
+        player.sendMessage("§8§l» §a/sag <Text> §8- §fAntwortet dem Stadtbewohner, mit dem du zuletzt gesprochen hast.");
 
         if (PermissionsUtil.isPlayerAdmin(player)) {
             player.sendMessage(" ");
@@ -56,6 +57,7 @@ public class HelpCommand implements CommandExecutor {
             player.sendMessage("§8§l» §a/bauamt §8- §fVerwaltet die Bauvorlagen der Bauförderung.");
             player.sendMessage("§8§l» §a/bestrafung §8- §fGefängnis, Fahndung, Zellen und Gesucht-Tafel §7(/bestrafung zelle, zellen, tafel)");
             player.sendMessage("§8§l» §a/ort §8- §fSpawnpunkt, Spawnbereiche und Arena der Karte §7(/ort liste)");
+            player.sendMessage("§8§l» §a/dorf §8- §fBewohner der Stadt: aufstellen, Angebote, KI-Gespräche §7(/dorf liste, spawn, angebot, ki)");
         }
     }
 }

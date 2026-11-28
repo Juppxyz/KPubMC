@@ -61,5 +61,13 @@
   "aiReview": true,
   "openAiModel": "gpt-5-mini",
   "openAiApiKey": "",
+  "npcAi": true,
+  "npcAiProvider": "anthropic",
+  "anthropicApiKey": "",
+  "anthropicModel": "claude-haiku-5-5",
+  "npcOpenAiModel": "gpt-6-luna",
+  "npcAiMonthlyBudget": 40,
+  "npcAiPerPlayerDaily": 60,
+  "npcLookAt": true,
   "databaseUrl": "jdbc:postgresql://localhost:5432/kpubmc?user=kpubmc&password=CHANGE_ME"
 }

@@ -22,8 +22,8 @@ public class CommandBlockListener implements Listener {
             "/spenden", "/spawn", "/regeln", "/rules", "/ec", "/enderchest", "/wanted", "/sit",
             "/removechunk", "/staatskasse", "/kasse"
     );
-    // allowed with any arguments (compared by the first word); none at the moment
-    private static final Set<String> ALLOWED_WITH_ARGUMENTS = Set.of();
+    // allowed with any arguments (compared by the first word): a word to a villager of the town
+    private static final Set<String> ALLOWED_WITH_ARGUMENTS = Set.of("/sag", "/sagen", "/antworten");
 
     private static boolean isAllowedForNormalPlayer(String msg) {
         String command = msg.split(" ", 2)[0].toLowerCase(java.util.Locale.ROOT);

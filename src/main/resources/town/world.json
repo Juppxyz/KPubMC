@@ -1,0 +1,305 @@
+{
+ "facts": "Händler/Shop: Villager Händler. Viel Gekauftes wird teurer, viel Verkauftes billiger; bei Sättigung stundenlang kein Ankauf. Tagesangebote um 0 Uhr neu mit Rabatt, Seltenes nur dort. Auch Effekte, Reparatur, Sonne oder Tag.\nSteuern & Staatskasse: Kaufpreise enthalten Steuer. Alle Steuern landen in der Staatskasse (/staatskasse). Ist sie fast leer, ist der Staat pleite: höhere Steuern, Notverkauf beim Händler, Staatsanleihen bei Basil.\nBasil: Bankier-Villager. Bargeld-Scheine ein- und auszahlen, je mit Steuer; auch /geld hebt ab. Festgeld 7 Tage mit Zins. Schließfach 250 Schilling pro Öffnen. Kredit 7 Tage; wer nicht zahlt, wird gesucht.\nHondo: Juwelier-Villager, verkauft Juwelen wie Smaragde, Gold, Diamanten, zeitweise Netherit; kauft nichts an. Stammkunden: 5 Freundschaftsstufen mit Rabatt und Sonderangeboten.\nMorpheus: Schwarzmarkthändler, ein Diener (kein Villager). Hat nur manchmal Ware (stündlich neu), je ein Stück: Flammenwerfer, CursedBow, Bedrock-Breaker, Box of Undying, Spürkompass, Gefälschte Papiere, Enterhaken. Nur Bargeld, Feilschen (höchstens drei Gebote). Wer gesehen wird, ist 24 Stunden gesucht.\nCasino: Nur Bargeld, Gewinne als Scheine. Die Casinokasse zahlt pro Spieler und Tag nur begrenzt aus.\nNomad: Fahrender Händler, handelt nur mit Teams gegen Team-Punkte. Drei Aufträge je 3 Tage, täglich ein neuer; das erste Team bekommt 50 % Bonus. Dazu Wochen-Rennen.\nTeams: /team neu <Name> ab Level 30 für 5.000 Schilling, /team allein für 2.000. Team-Kasse; Team-Punkte heben das Level (bis 10): XP-Bonus, Team-Warp ab 2, /ec ab 3, Team-Chat mit @ ab 4. Partner, Kriege, /ranking.\nGebiete: Boss und Vize beanspruchen Chunks für je 200 Team-Punkte (4 auf Level 1, 121 auf Level 10). Ab Level 3 PvP abschaltbar, ab 5 für Fremde sperrbar.\nWarps: /warp-Menü. Eigener Warp 5.000 Schilling, Verschieben 500; jeder darf ihn nutzen. Jeder Teleport kostet 200 Schilling.\nSheriff & Kopfgeld: Villager Sheriff. Wer einen Gesuchten tötet (nicht aus dem eigenen Team), bekommt dessen Kopf; der Sheriff zahlt meist 2.500 bis 5.000 Schilling, Spielergeld und 500 Team-Punkte. Kopfgeld aussetzen: 250 Gebühr. Liste: /wanted.\nGesucht & Gefängnis: Gründe: Schwarzmarkthandel, geplatzter Kredit, unbezahlter Schaden an Staatseigentum. Stirbt ein Gesuchter, sitzt er 72 Stunden; Flucht macht wieder gesucht. Nach Tagen jagen ihn am Spawn Gehilfen des Sheriffs.\nTod: Je nach Lage Todes-Steuer. In der Arena bleiben Items und Level. Ausloggen im Kampf tötet. Tod durch ein anderes Team kostet 500 Team-Punkte.\nNether & End: Zu Saisonbeginn teils gesperrt, das Portal nennt den Termin. Der Weg in den Nether kostet Nether-Steuer je nach Guthaben. Der Enderdrache ist viel stärker.\nBauamt: Villager Bauamt zahlt Bauförderung: Auftrag annehmen, Vorlage nach Bauplan nachbauen, Geld abholen. Geförderte Bauwerke gehören dem Staat: Abbauen kostet 1.000 plus 250 Schilling je Block, sonst gesucht.\nKistenshops: Schild vorn an eine Truhe: [Shop], Preis, Menge. Linksklick zeigt das Angebot, Rechtsklick kauft; der Verkäufer zahlt Steuer.\nSonstiges: Spawn ist geschützt; /spawn bringt zurück, /hilfe zeigt Befehle. /kopf <Name>: Spielerkopf für 100 Schilling. 30 Minuten Inaktivität: Kick.",
+ "hints": [
+  {
+   "id": "shop-tagesangebote",
+   "topic": "shop",
+   "text": "Warst du heute schon beim Händler? Um Mitternacht hängt er neue Tagesangebote aus, alle mit Rabatt."
+  },
+  {
+   "id": "shop-preise-steigen",
+   "topic": "shop",
+   "text": "Kauf beim Händler nicht alles auf einmal: Was viele kaufen, wird teurer. Nach ein paar Stunden legt sich das."
+  },
+  {
+   "id": "shop-saettigung",
+   "topic": "shop",
+   "text": "Dreh dem Händler nicht zu viel vom Selben an. Ist der Markt satt, nimmt er es stundenlang gar nicht mehr."
+  },
+  {
+   "id": "shop-zufall",
+   "topic": "shop",
+   "text": "Einmal am Tag kannst du beim Händler ein Zufallspaket aus den Tagesangeboten ziehen, billiger als im Schnitt."
+  },
+  {
+   "id": "shop-reparatur",
+   "topic": "shop",
+   "text": "Werkzeug fast hinüber? Nimm es in die Hand und lass es beim Händler richten, der Preis hängt am Schaden."
+  },
+  {
+   "id": "shop-sonne",
+   "topic": "shop",
+   "text": "Wenn es regnet, kannst du beim Händler die Sonne kaufen, und zwar für alle. Verrückt, aber wahr."
+  },
+  {
+   "id": "steuern-staatskasse",
+   "topic": "steuern",
+   "text": "Jede Steuer landet in der Staatskasse. Mit /staatskasse siehst du, was drin ist und wie hoch die Sätze sind."
+  },
+  {
+   "id": "steuern-pleite",
+   "topic": "steuern",
+   "text": "Ist die Staatskasse fast leer, geht der Staat pleite: Steuern rauf, dafür Notverkauf beim Händler."
+  },
+  {
+   "id": "basil-kontoauszug",
+   "topic": "basil",
+   "text": "Warst du schon bei Basil in der Bank? Sein Kontoauszug zeigt dir, wohin deine Schilling zuletzt geflossen sind."
+  },
+  {
+   "id": "basil-festgeld",
+   "topic": "basil",
+   "text": "Leg dein Geld bei Basil eine Woche fest, dann zahlt die Staatskasse Zinsen. Mal mehr, mal weniger."
+  },
+  {
+   "id": "basil-schliessfach",
+   "topic": "basil",
+   "text": "Basils Schließfach ist sicher vor Tod und Dieben. Jedes Öffnen kostet allerdings 250 Schilling."
+  },
+  {
+   "id": "basil-kredit",
+   "topic": "basil",
+   "text": "Basil gibt auch Kredit, aber erst, wenn er dich ein paar Tage kennt. Je früher du zurückzahlst, desto billiger."
+  },
+  {
+   "id": "basil-kredit-platzt",
+   "topic": "basil",
+   "text": "Lass bloß keinen Kredit bei Basil platzen. Dann wirst du gesucht, und er pfändet alles, was aufs Konto kommt."
+  },
+  {
+   "id": "basil-bargeld",
+   "topic": "basil",
+   "text": "Willst du jemanden bezahlen? Heb Scheine ab, mit /geld oder bei Basil, und drück sie ihm in die Hand."
+  },
+  {
+   "id": "hondo-juwelier",
+   "topic": "hondo",
+   "text": "Schon bei Hondo gewesen, dem Juwelier? Smaragde, Gold, Diamanten, Lapis ... der hat alles, was glänzt."
+  },
+  {
+   "id": "hondo-freundschaft",
+   "topic": "hondo",
+   "text": "Wer oft bei Hondo kauft, wird sein Freund. Das gibt Rabatt und für jede Stufe ein einmaliges Sonderangebot."
+  },
+  {
+   "id": "hondo-abkuehlen",
+   "topic": "hondo",
+   "text": "Lass dich regelmäßig bei Hondo blicken, sonst kühlt eure Freundschaft über Nacht wieder ab."
+  },
+  {
+   "id": "hondo-netherit",
+   "topic": "hondo",
+   "text": "Netherit hat Hondo nicht immer da. Und wenn, gibt er jedem nur ein paar Barren am Tag."
+  },
+  {
+   "id": "morpheus-volle-stunde",
+   "topic": "morpheus",
+   "text": "Warst du schon bei Morpheus? Der hat nicht immer Ware, aber zur vollen Stunde lohnt sich ein Blick."
+  },
+  {
+   "id": "morpheus-bargeld",
+   "topic": "morpheus",
+   "text": "Morpheus nimmt nur Bares. Hol dir vorher Scheine bei Basil, sonst brauchst du gar nicht erst zu bieten."
+  },
+  {
+   "id": "morpheus-feilschen",
+   "topic": "morpheus",
+   "text": "Bei Morpheus steht kein Preis dran, da wird gefeilscht. Biete aber nicht zu frech, sonst jagt er dich davon."
+  },
+  {
+   "id": "morpheus-risiko",
+   "topic": "morpheus",
+   "text": "Schwarzmarkt ist steuerfrei, aber nicht ohne Risiko: Wirst du dabei gesehen, bist du einen Tag lang gesucht."
+  },
+  {
+   "id": "morpheus-papiere",
+   "topic": "morpheus",
+   "text": "Man munkelt, Morpheus verkauft manchmal gefälschte Papiere. Damit soll eine Fahndung einfach verschwinden."
+  },
+  {
+   "id": "morpheus-box",
+   "topic": "morpheus",
+   "text": "Mit einer Box of Undying im Gepäck behältst du beim Tod Items und Level. Die hat Morpheus ab und zu da."
+  },
+  {
+   "id": "morpheus-sortiment",
+   "topic": "morpheus",
+   "text": "Enterhaken, Spürkompass, ein Bogen mit Giftpfeilen ... bei Morpheus weiß man nie, was er gerade dahat."
+  },
+  {
+   "id": "casino-bargeld",
+   "topic": "casino",
+   "text": "Schon vom Casino gehört? Gespielt wird dort nur mit Bargeld, dein Konto bleibt außen vor."
+  },
+  {
+   "id": "casino-limit",
+   "topic": "casino",
+   "text": "Die Casinokasse ist nicht bodenlos. Pro Tag zahlt sie jedem nur einen begrenzten Gewinn aus."
+  },
+  {
+   "id": "nomad-karawane",
+   "topic": "nomad",
+   "text": "Warst du schon bei Nomad, dem fahrenden Händler? Er sucht Waren für seine Karawane und zahlt in Team-Punkten."
+  },
+  {
+   "id": "nomad-erstes-team",
+   "topic": "nomad",
+   "text": "Bei Nomad kommt jeden Tag ein neuer Auftrag. Das Team, das zuerst liefert, bekommt die Hälfte obendrauf."
+  },
+  {
+   "id": "nomad-wochenrennen",
+   "topic": "nomad",
+   "text": "Jede Woche läuft bei Nomad ein Rennen. Die drei fleißigsten Teams bekommen am Ende Bonus-Punkte."
+  },
+  {
+   "id": "team-gruenden",
+   "topic": "team",
+   "text": "Ab Level 30 kannst du mit /team neu ein Team gründen. Kostet 5.000 Schilling, die Level behältst du."
+  },
+  {
+   "id": "team-allein",
+   "topic": "team",
+   "text": "Lieber allein unterwegs? Mit /team allein ziehst du als Söldner, Händler oder Vagabund los, für 2.000 Schilling."
+  },
+  {
+   "id": "team-level",
+   "topic": "team",
+   "text": "Mit Team-Punkten steigt euer Team im Level: mehr Erfahrung, mehr Chunks, später Team-Warp und Team-Chat."
+  },
+  {
+   "id": "team-punkte-verlust",
+   "topic": "team",
+   "text": "Passt draußen auf: Erwischt ein anderes Team einen von euch, kostet das euer Team 500 Punkte."
+  },
+  {
+   "id": "team-krieg",
+   "topic": "team",
+   "text": "Teams können sich den Krieg erklären. Ruhe ist erst nach drei Tagen ohne Kill oder mit einem Friedensvertrag."
+  },
+  {
+   "id": "gebiet-chunk",
+   "topic": "gebiet",
+   "text": "Euer Land sichert ihr im Team-Menü: Boss oder Vize beanspruchen den Chunk, in dem sie stehen, für 200 Team-Punkte."
+  },
+  {
+   "id": "gebiet-sperren",
+   "topic": "gebiet",
+   "text": "Ein Team-Gebiet ist nicht gleich sicher. Erst ab Team-Level 5 lässt es sich für Fremde sperren."
+  },
+  {
+   "id": "warp-menue",
+   "topic": "warp",
+   "text": "Schon mal /warp probiert? Für 200 Schilling kommst du zu den Warps anderer Spieler."
+  },
+  {
+   "id": "warp-eigener",
+   "topic": "warp",
+   "text": "Für 5.000 Schilling setzt du im Warp-Menü deinen eigenen Warp. Den kann dann jeder benutzen."
+  },
+  {
+   "id": "sheriff-kopf",
+   "topic": "sheriff",
+   "text": "Wer einen Gesuchten erwischt, bringt dessen Kopf zum Sheriff und kassiert das Kopfgeld."
+  },
+  {
+   "id": "sheriff-aussetzen",
+   "topic": "sheriff",
+   "text": "Beim Sheriff kannst du selbst Kopfgeld auf jemanden aussetzen. Keiner erfährt, von wem es kommt."
+  },
+  {
+   "id": "sheriff-tafel",
+   "topic": "sheriff",
+   "text": "An der Gesucht-Tafel hängen die drei Köpfe mit dem höchsten Kopfgeld. Schau mal vorbei."
+  },
+  {
+   "id": "sheriff-wanted",
+   "topic": "sheriff",
+   "text": "Mit /wanted siehst du, wer gerade gesucht wird und was sein Kopf einbringt."
+  },
+  {
+   "id": "gesucht-gefaengnis",
+   "topic": "gesucht",
+   "text": "Pass auf, wenn du gesucht wirst: Wer als Gesuchter stirbt, sitzt 72 Stunden im Gefängnis."
+  },
+  {
+   "id": "gesucht-gehilfen",
+   "topic": "gesucht",
+   "text": "Wer tagelang gesucht wird, sollte die Stadt meiden. Die Gehilfen des Sheriffs erkennen jedes Gesicht."
+  },
+  {
+   "id": "gesucht-flucht",
+   "topic": "gesucht",
+   "text": "Aus dem Gefängnis fliehen? Dann bist du gleich wieder gesucht, und alle erfahren es."
+  },
+  {
+   "id": "tod-kampf-logout",
+   "topic": "tod",
+   "text": "Logg dich bloß nicht mitten im Kampf aus. Das endet tödlich."
+  },
+  {
+   "id": "tod-arena",
+   "topic": "tod",
+   "text": "In der Arena kannst du dich ruhig prügeln. Wer dort stirbt, behält Items und Level."
+  },
+  {
+   "id": "tod-tafel",
+   "topic": "tod",
+   "text": "Auf der Todes-Tafel hängen die drei, die diese Saison am häufigsten gestorben sind. Peinlich, was?"
+  },
+  {
+   "id": "nether-steuer",
+   "topic": "nether",
+   "text": "Der Gang in den Nether kostet Steuer. Je mehr Schilling auf deinem Konto liegen, desto mehr."
+  },
+  {
+   "id": "end-drache",
+   "topic": "end",
+   "text": "Unterschätz den Enderdrachen nicht. Der hält hier viel mehr aus als sonst und schlägt viel härter zu."
+  },
+  {
+   "id": "bauamt-foerderung",
+   "topic": "bauamt",
+   "text": "Warst du schon beim Bauamt? Der Staat zahlt dir Schilling, wenn du seine Vorlagen irgendwo nachbaust."
+  },
+  {
+   "id": "bauamt-auftrag",
+   "topic": "bauamt",
+   "text": "Hol dir erst den Auftrag beim Bauamt, dann bau los. Ohne Auftrag gibt es keinen einzigen Schilling."
+  },
+  {
+   "id": "bauamt-bauplan",
+   "topic": "bauamt",
+   "text": "Schlag mit dem Bauplan auf deinen Bau, dann leuchtet auf, was noch fehlt. Praktisch, sag ich dir."
+  },
+  {
+   "id": "bauamt-staatseigentum",
+   "topic": "bauamt",
+   "text": "Finger weg von geförderten Bauwerken! Die gehören dem Staat, jeder abgebaute Block kostet dich Schilling."
+  },
+  {
+   "id": "kistenshop-eroeffnen",
+   "topic": "kistenshop",
+   "text": "Mach deinen eigenen Laden auf: Schild vorn an eine Truhe, oben [Shop], darunter Preis und Menge."
+  },
+  {
+   "id": "kistenshop-kaufen",
+   "topic": "kistenshop",
+   "text": "Bei einem Kistenshop zeigt dir ein Linksklick aufs Schild das Angebot, mit Rechtsklick kaufst du."
+  },
+  {
+   "id": "sonstiges-spawn",
+   "topic": "sonstiges",
+   "text": "Verlaufen? Mit /spawn kommst du zurück in die Stadt. Du musst nur fünf Sekunden still stehen."
+  },
+  {
+   "id": "sonstiges-kopf",
+   "topic": "sonstiges",
+   "text": "Für 100 Schilling bekommst du mit /kopf den Kopf eines Spielers. Macht sich gut an der Wand."
+  },
+  {
+   "id": "sonstiges-afk",
+   "topic": "sonstiges",
+   "text": "Wer eine halbe Stunde nur herumsteht, fliegt vom Server. Beweg dich also ab und zu."
+  }
+ ]
+}

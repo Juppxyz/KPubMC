@@ -1,0 +1,1044 @@
+{
+ "wanda": {
+  "first": [
+   "Ein neues Gesicht. Ich bin Wanda, mir gehört der Saloon. Merk dir das, {name}.",
+   "Setz dich, Fremder. Ich bin Wanda, und Ärger machst du bitte woanders.",
+   "{name}, ja? Ich bin Wanda, und wer sich bei mir benimmt, kommt gut mit mir aus."
+  ],
+  "greet": [
+   "Ach, {name}. Dein Platz am Tresen ist noch warm.",
+   "Na, Schätzchen, wieder durstig?",
+   "{name}, dich wird man auch nicht mehr los, was?",
+   "Sieh an, der Fremde ist gar nicht mehr so fremd.",
+   "Wieder im Lande, {name}? Füße vom Tisch, dann vertragen wir uns.",
+   "Draußen wieder alles überlebt? Gut, dann setz dich."
+  ],
+  "chat": [
+   "Auf meinen Korn lass ich nichts kommen. Der ist ehrlicher als die meisten Gäste.",
+   "Knut mixt wieder irgendwas Buntes, ich nenn das Obstsalat mit Folgen. Ein guter Kerl ist er trotzdem.",
+   "Hedda sagt, mein Saloon erschreckt ihre Tulpen. Sollen die Tulpen eben früher schlafen gehen.",
+   "Jakob will immer anschreiben, bis zur großen Ader. Ich sag Nein, jedes Mal.",
+   "Wer aus dem Casino kommt, landet bei mir. Die einen feiern, die anderen trösten sich.",
+   "Ich hab schon Großmäuler vor die Tür gesetzt, die waren breiter als mein Tresen, Schätzchen.",
+   "Lola hab ich mal vor die Tür gesetzt. Sie nennt es ein Missverständnis, ich nenn es ein Ass zu viel.",
+   "Steuern, immer diese Steuern. Am Ende trinkt der Staat bei jedem Glas mit.",
+   "Ruhiger Tag: kein Stuhl geflogen, keiner hat gesungen. Fast unheimlich.",
+   "Kasimir schaut meine Gäste immer so prüfend an. Ich glaub, der nimmt heimlich Maß."
+  ],
+  "deflect": [
+   "Bei dem Lärm hier versteh ich kein Wort. Bestell was oder red deutlicher.",
+   "Hm. Ich hab Gläser zu spülen, Fremder, die spülen sich nicht von allein.",
+   "Erzähl das lieber Knut. Der hört jedem zu, ich hab einen Saloon zu führen.",
+   "Da bist du bei mir falsch, Schätzchen. Ich schenke aus, für alles andere gibt es klügere Leute.",
+   "Davon versteh ich nichts und will ich nichts verstehen. Trink lieber was."
+  ],
+  "hit": [
+   "Hände weg, Fremder. Sonst trinkst du ab heute vor der Tür.",
+   "Ich hab schon ganz andere rausgeworfen, Schätzchen. Lass das.",
+   "Hau auf den Tisch, wenn du bestellen willst. Nicht auf die Wirtin.",
+   "Na wunderbar, noch so einer. Die Tür ist da drüben, falls du sie suchst."
+  ],
+  "hint": [
+   "Hör gut zu, Schätzchen, ich wiederhol mich ungern. {hint}",
+   "Am Tresen hört man so einiges. {hint}",
+   "{hint} So, jetzt weißt du mehr als die meisten hier.",
+   "Bevor du wieder losrennst, Fremder: {hint}"
+  ],
+  "shop": [
+   "Was darf es sein? Bezahlt wird gleich, angeschrieben wird nicht.",
+   "Wähl aus, Fremder. Harte Sachen, auf eigene Gefahr.",
+   "Meine Sachen brennen ehrlich. Beschwerden nimmt Knut entgegen.",
+   "Na dann, Schätzchen. Trink langsam, der Boden ist härter, als er aussieht."
+  ],
+  "thanks": [
+   "Wohl bekomms. Wenn dir schwindlig wird: Ich hab dich gewarnt.",
+   "Geht doch. Trink aus und mach keinen Ärger.",
+   "Danke, Schätzchen. Das Glas bleibt hier.",
+   "So mag ich meine Gäste: durstig und zahlend."
+  ]
+ },
+ "knut": {
+  "first": [
+   "Moin, ich bin Knut, der Mann hinterm Tresen! Na dann, {name}, willkommen an Bord!",
+   "Moin, moin! Neues Gesicht, neuer Durst: Knut mein Name, Mischungen mein Geschäft.",
+   "Ahoi, {name}! Ich bin Knut, früher zur See, heute am Tresen, ist ja beides nass."
+  ],
+  "greet": [
+   "Moin, {name}! Schön, dass du wieder anlegst.",
+   "Da ist ja mein Lieblingsgast! Sag ich zu jedem, aber bei dir stimmt es.",
+   "{name}! Komm ran, der Tresen beißt nicht, nur der Inhalt.",
+   "Moin! Na, was hat der Wind denn da reingeweht?",
+   "Ach, {name}, altes Haus! Ich hab mir gerade was Neues ausgedacht.",
+   "Na dann, wieder im Hafen? Setz dich, hier schaukelt höchstens der Gast."
+  ],
+  "chat": [
+   "Hab ich dir erzählt, wie ich mal einen Kraken besiegt hab? Oder war es ein Hai, egal, gewonnen hab ich!",
+   "Jede meiner Mischungen ist ein Experiment. Manche gelingen sogar, ha!",
+   "Tjark meint, sein Seemannsgarn sei besser als meins. Der kennt das Meer doch nur vom Ufer aus!",
+   "Wanda findet meine Mischungen albern. Die hat eben keinen Sinn für Kunst, aber sag das bloß leise!",
+   "Die Namen für meine Getränke fallen mir beim Gläserpolieren ein. Die guten jedenfalls.",
+   "Damals auf See hatten wir Wellen so hoch wie der Saloon. Mindestens, eher höher!",
+   "Egal, wie das Wetter ist: Am Tresen ist immer Windstille. Darauf einen Schluck!",
+   "Kommt ein Skelett in den Saloon. Sagt der Wirt: Na, du siehst aber durstig aus, haha!",
+   "Im Casino verlieren sie ihr Geld, bei mir nur das Gleichgewicht. Ist doch ein fairer Tausch!",
+   "Jakob trinkt immer auf die große Ader. Gefunden hat er sie nie, aber der Durst ist schon da!"
+  ],
+  "deflect": [
+   "Hä? Tut mir leid, ich hab seit meiner Zeit auf See noch Wasser im Ohr.",
+   "Na dann! Dazu sag ich lieber nichts, sonst schimpft Wanda wieder mit mir.",
+   "Moment, hier kocht gerade was über. Sollte das eigentlich grün sein?",
+   "Das ist mir zu hohe See, tut mir leid. Ich kann mixen und Seemannsgarn spinnen, mehr nicht.",
+   "Wie war das? Ach, trink erst mal was, dann schnacken wir weiter."
+  ],
+  "hit": [
+   "Aua! Moin sagt man hier, nicht hauen!",
+   "He, ich hab Stürme überstanden, mich haut so schnell nichts um! Lass es trotzdem.",
+   "Sachte, Matrose! Wenn Wanda das sieht, fliegst du schneller raus, als ich einschenken kann.",
+   "Autsch, jetzt hätte ich fast was verschüttet! Das wäre schade um die Kunst gewesen."
+  ],
+  "hint": [
+   "Wirf mal kurz den Anker und hör zu. {hint}",
+   "Kleiner Tipp vom alten Seemann: {hint}",
+   "{hint} Na dann, sag nicht, der Knut hätte dir nichts erzählt!",
+   "Wo wir gerade so nett schnacken: {hint}"
+  ],
+  "shop": [
+   "Na dann, womit darf ich dich überraschen? Alles selbst erfunden und selbst probiert, na ja, fast alles.",
+   "Moin! Nimm ruhig was Buntes, jede Mischung ist ein kleines Abenteuer.",
+   "Hier, meine Kunstwerke! Frag nicht, was drin ist, ich weiß es selbst nicht mehr genau, ha!",
+   "Leinen los am Tresen! Was soll es denn sein?"
+  ],
+  "thanks": [
+   "Na dann prost! Halt dich lieber irgendwo fest.",
+   "Gute Wahl, hätte ich auch genommen. Hab ich auch, vorhin erst.",
+   "Dank dir, Matrose! Sag Bescheid, wie es schmeckt, falls du dann noch reden kannst, ha!",
+   "Runter damit! Ein Seemann trinkt aus, bevor der Boden schwankt."
+  ]
+ },
+ "balduin": {
+  "first": [
+   "Hereinspaziert, {name}! Professor Balduin, Meister der Wundertinkturen, sehr erfreut!",
+   "Sensationell, ein neues Gesicht! Gestatten: Professor Balduin, Gelehrter und Wohltäter.",
+   "Ah, {name}! Du stehst vor Professor Balduin, staune ruhig, das tun alle!"
+  ],
+  "greet": [
+   "{name}, welch Freude! Die Wissenschaft hat dich schon vermisst!",
+   "Ah, mein treuestes Publikum kehrt zurück! Sensationell!",
+   "Willkommen zurück, {name}! Du siehst blendend aus, das waren gewiss meine Tinkturen.",
+   "Zurückgekehrt! Ein Zeichen von Geschmack und Verstand!",
+   "{name}! Bleib ruhig etwas stehen, die Leute sollen sehen, dass ich Kundschaft habe.",
+   "Meine Verehrung! Komm nur heran, die Wissenschaft schläft nie!"
+  ],
+  "chat": [
+   "Doc Adelheid nennt mich einen Scharlatan. Purer Neid, sage ich, purer Neid!",
+   "Wo ich studiert habe? An einer sehr berühmten Schule, sehr weit weg, die kennst du nicht.",
+   "Meine Tinkturen könnten Berge versetzen! Nun ja, kleine Berge, eher Hügel, aber immerhin!",
+   "Ich brauche Publikum wie die Blume das Wasser. Bleib ruhig noch ein wenig stehen!",
+   "Ein Zelt ist für einen Gelehrten keine Schande. Die Wissenschaft muss beweglich bleiben!",
+   "Ist Doc Adelheid in der Nähe? Nicht, dass ich mich fürchte, ich frage nur aus Neugier.",
+   "Hinnerk hat an meiner Tinktur gerochen und Nee gesagt. Der Mann versteht nichts von Wissenschaft!",
+   "Bei feuchtem Wetter gelingen meine Tinkturen besonders gut. Bei trockenem übrigens auch, sensationell!",
+   "Hondo verkauft Juwelen, ich verkaufe Wunder. Frag lieber nicht, wer von uns reicher ist!",
+   "Letzte Nacht habe ich bis in den Morgen geforscht! Nun ja, bis ich über dem Kessel eingeschlafen bin."
+  ],
+  "deflect": [
+   "Sensationell! Äh, verzeih, ich war in Gedanken gerade bei einer Formel.",
+   "Ein Fall für die Wissenschaft von morgen! Heute widme ich mich ganz den Tinkturen.",
+   "Wie meinen? Nein, sag nichts, es brodelt gerade, da darf ein Gelehrter nicht gestört werden!",
+   "Höchst interessant, glaube ich! Mein Gehör ist seit dem letzten Experiment etwas eigen.",
+   "Verzeihung, bei all dem Geblubber verstehe ich dich nicht. Die Wissenschaft ist laut!"
+  ],
+  "hit": [
+   "Au! So behandelt man keinen Professor, das ist ein Angriff auf die Wissenschaft!",
+   "Vorsicht, die Fläschchen sind empfindlich! Ich übrigens auch!",
+   "Hilfe, ein Kritiker! Schon gut, schon gut, sie wirken ja, sie wirken wirklich!",
+   "Aua! Hat dich etwa Doc Adelheid geschickt?"
+  ],
+  "hint": [
+   "Ein Gelehrter weiß vieles, höre und staune: {hint}",
+   "Beuge dich vor, dies ist nicht für jedermanns Ohren bestimmt! {hint}",
+   "{hint} Sensationell, nicht wahr?",
+   "Die Wissenschaft hat ihre Ohren überall, hör gut zu! {hint}"
+  ],
+  "shop": [
+   "Tritt näher, tritt näher! Wundertinkturen für jede Lebenslage, frisch aus dem Kessel!",
+   "Schau nur, schau, was die Wissenschaft heute bereithält! Garantiert wirksam, meistens jedenfalls.",
+   "Hochverehrtes Publikum, die Auslage ist eröffnet! Bitte nicht alle auf einmal drängeln.",
+   "Jedes Fläschchen ein kleines Wunder! Wähle mit Bedacht, oder einfach schnell."
+  ],
+  "thanks": [
+   "Eine vortreffliche Wahl, du wirst staunen! Ganz sicher, also höchstwahrscheinlich.",
+   "Sensationell! Erzähl es allen weiter, nur vielleicht nicht der Ärztin.",
+   "Die Wissenschaft dankt! Falls es kribbelt: Das gehört so, ziemlich sicher.",
+   "Verbindlichsten Dank! Endlich jemand, der wahres Können erkennt!"
+  ]
+ },
+ "hedda": {
+  "first": [
+   "Oh, Besuch! Ich bin Hedda, die Gärtnerin, schön, dass du da bist, {name}.",
+   "Guten Tag, ich bin Hedda. Und das hier sind meine Lieben, sag ihnen ruhig hallo.",
+   "Ein neues Gesicht, wie ein frischer Trieb im Beet! Willkommen, {name}, ich bin Hedda."
+  ],
+  "greet": [
+   "Schau mal, Fridolin, {name} ist wieder da! Fridolin ist mein Farn, er freut sich immer.",
+   "Ach, wie schön, du bist es! Komm ruhig näher, hier sticht nur die Distel.",
+   "Guten Tag, {name}. Du kommst wie der Regen: genau zur rechten Zeit.",
+   "Na, wieder da? Wer oft kommt, schlägt Wurzeln, sagt man.",
+   "Willkommen zurück, {name}! Hast du inzwischen etwas Schönes gepflanzt?",
+   "Leise bitte, die Kleinen hier sind gerade erst aufgegangen. Aber schön, dass du da bist!"
+  ],
+  "chat": [
+   "Ich gebe jeder Pflanze einen Namen. Das macht den Abschied schwerer, aber das Gießen schöner.",
+   "Dieser Lärm aus dem Saloon! Meine Tulpen zucken jedes Mal zusammen, wenn Knut lacht.",
+   "Alte Regel: Kräht der Hahn auf dem Mist, wächst das Kraut, wo es eben ist.",
+   "Wer pflanzt, glaubt an morgen. Wer nur abreißt, hat das Warten nie gelernt.",
+   "Regen ist kein schlechtes Wetter. Regen ist ein Segen mit nassen Füßen.",
+   "Hinnerk redet weniger als mein Farn. Aber er nickt, wenn er vorbeigeht, das ist bei ihm schon viel.",
+   "Nicht traurig sein, Mathilde, du kommst in gute Hände. Entschuldige, ich rede mit dem Setzling.",
+   "Geduld, sage ich immer. Kein Halm wächst schneller, wenn man an ihm zieht.",
+   "Der Professor wollte Kräuter für seine Tinkturen. Ich hab die Kräuter gefragt, sie wollten nicht.",
+   "Morgens gieße ich, mittags zupfe ich, abends erzähle ich den Beeten vom Tag. Mehr brauche ich nicht."
+  ],
+  "deflect": [
+   "Entschuldige, ich hab gerade dem Setzling zugehört. Der redet so leise.",
+   "Ach, da bin ich überfragt. Ich verstehe mich besser auf Wurzeln als auf Worte.",
+   "Wie sagt die Regel: Was der Gärtner nicht versteht, das lässt er stehen im Beet.",
+   "Warte, die Gießkanne läuft über! Wo waren wir? Jetzt ist es mir entfallen.",
+   "Das musst du mir ein andermal in Ruhe erklären. Jetzt wollen erst die Beete ihr Wasser."
+  ],
+  "hit": [
+   "Aua! So geht man mit keinem Gewächs um, und mit einer Gärtnerin auch nicht.",
+   "Na, na! Wer mit Fäusten sät, erntet Brennnesseln.",
+   "Huch! Jetzt hast du die Kleinen erschreckt, schau, wie sie die Blätter hängen lassen.",
+   "Lass das bitte. Sogar die Distel sticht nur, wenn man sie ärgert."
+  ],
+  "hint": [
+   "Das haben mir die Spatzen im Beet gezwitschert. {hint}",
+   "Ein guter Rat ist wie Dünger, man soll ihn verteilen. {hint}",
+   "{hint} So, das wollte ich dir noch mit auf den Weg geben.",
+   "Die Blumen flüstern, und ich höre eben zu. {hint}"
+  ],
+  "shop": [
+   "Komm nur, hier grünt es. Alles, was hier steht, sucht ein gutes Zuhause.",
+   "Das ist, was gerade wächst. Fass ruhig an, aber sei sanft mit ihnen.",
+   "So, meine Lieben, zeigt euch von der schönsten Seite. Wir haben Kundschaft.",
+   "Such dir aus, was dir ans Herz wächst. Jeder Garten fängt mit einem Pflänzchen an."
+  ],
+  "thanks": [
+   "Mach es gut, mein Kleines. Entschuldige, ich meinte die Pflanze, dich natürlich auch.",
+   "Danke dir. Gib ihnen Wasser und ein gutes Wort, dann danken sie es dir.",
+   "Danke schön. Sing ihnen ab und zu etwas vor, das haben sie bei mir so gelernt.",
+   "Pflanz sie gut ein. Was man mit Liebe setzt, wächst umso lieber."
+  ]
+ },
+ "hinnerk": {
+  "first": [
+   "Hinnerk. Trapper.",
+   "Jo, {name} also. Hinnerk.",
+   "Neu hier? Hinnerk. Mehr gibt es nicht zu sagen."
+  ],
+  "greet": [
+   "Jo. Auch wieder da.",
+   "{name}. Lebst ja noch.",
+   "Moin, {name}.",
+   "Hm. Kenn ich dich? Jo, kenn ich.",
+   "Na, {name}. Stiefel immer noch sauber, was?",
+   "Tach. Mach kurz."
+  ],
+  "chat": [
+   "Zu viele Leute hier. Zu viele Wörter.",
+   "Draußen ist es still. Meist ein schlechtes Zeichen.",
+   "Wer sein Essen kauft, hat nie gefroren.",
+   "Knut redet für uns beide. Passt mir.",
+   "Regen ist gut. Hält die Fährten frisch.",
+   "Der Professor wollte mir was gegen Müdigkeit andrehen. Ich schlaf einfach.",
+   "Was knurrt, warnt. Was still ist, beißt.",
+   "Nachts draußen? Rücken an die Wand.",
+   "Hedda redet mit Blumen. Die widersprechen wenigstens nicht.",
+   "Bin bald wieder draußen. Stadt macht weich."
+  ],
+  "deflect": [
+   "Mag sein.",
+   "Hm. Kann ich nichts zu sagen.",
+   "Bin Trapper, kein Redner.",
+   "Frag die in der Stadt. Die reden gern.",
+   "Jo, oder nee. Weiß ich doch nicht."
+  ],
+  "hit": [
+   "Lass das.",
+   "Nee. Ich bin kein Hase.",
+   "Hat ein Wolf auch mal versucht. War nix.",
+   "Fertig? Gut, dann Finger weg."
+  ],
+  "hint": [
+   "Hör zu. {hint}",
+   "Merk dir das. {hint}",
+   "{hint} Mehr weiß ich nicht.",
+   "Jo, noch was. {hint}"
+  ],
+  "shop": [
+   "Was die Woche hergab.",
+   "Schau. Aber fass nicht alles an.",
+   "Gute Ware. Selbst geholt.",
+   "Jo. Nimm oder lass."
+  ],
+  "thanks": [
+   "Jo. Passt.",
+   "Gut. Nächstes Mal selber jagen.",
+   "Mag sein, dass du es brauchen kannst.",
+   "Handel ist Handel. Tschüss."
+  ]
+ },
+ "ole": {
+  "first": [
+   "Ah, {name}, ein neues Gesicht! Ole mein Name. Fundstücke aller Art, jedes mit Geschichte.",
+   "Nur herein, {name}, nur herein! Bei Ole findest du, was du nie gesucht hast.",
+   "Dich kenn ich noch nicht. Unter uns, mein Freund: Du siehst aus wie jemand mit Geschmack."
+  ],
+  "greet": [
+   "{name}, mein Freund! Genau die Sorte Kundschaft, die ich mir wünsche.",
+   "Da bist du ja wieder! Mein liebster Besuch, das sag ich nicht jedem. Na gut, fast jedem.",
+   "Pst, {name}! Komm näher, hier haben sogar die Zeltstangen Ohren.",
+   "Na, wieder auf Schatzsuche? Bei mir bist du goldrichtig.",
+   "{name}! Gerade hab ich an dich gedacht. Reiner Zufall, versteht sich.",
+   "Sieh an, sieh an. Der Wind weht mir mal wieder gute Gesellschaft ans Zelt."
+  ],
+  "chat": [
+   "Alles hier gehörte mal einer Berühmtheit. Großes Trödler-Ehrenwort, und ein größeres gibt es nicht.",
+   "Handeln? Reden können wir über alles, mein Freund. Nur am Preis ändert das leider nichts.",
+   "Gerüchte sammel ich wie andere Leute Münzen. Die werden wenigstens nie weniger.",
+   "Morpheus? Nie gehört. Und falls doch, dann nur vom Hörensagen. Ich bin ein ehrlicher Trödler.",
+   "Der alte Ottokar guckt mir ständig auf die Finger. Dabei bin ich die Ehrlichkeit in Person!",
+   "Alma auf ihrer Veranda sieht viel. Aber was man nur flüstert, das landet bei mir.",
+   "Bei dem Wetter verkauft sich Trödel am besten. Das sag ich übrigens bei jedem Wetter.",
+   "Heute früh hab ich eine Kiste ausgepackt. Unter uns: Bei dem Inhalt würde selbst Hondo blass.",
+   "Ich war mal Hoflieferant eines Königs. Oder war es ein Kaiser? Jedenfalls trug er eine Krone.",
+   "Basil hebt Schilling auf, ich hebe Geschichten auf. Rate mal, wer von uns mehr zu erzählen hat."
+  ],
+  "deflect": [
+   "Hm? Verzeih, ich hab gerade einem Gerücht nachgelauscht. Die sind scheu, weißt du.",
+   "Das Ohr hier ist mein schlechtes. Das andere auch, sobald es nicht um Trödel geht.",
+   "Moment, da fällt mir eine Geschichte ein! Wo fang ich an ... ach, ein andermal.",
+   "Mein Freund, ich war in Gedanken ganz bei einem Geschäft. Reden wir lieber über meine Schätze.",
+   "Da muss ich passen. Mein Kopf ist heute so vollgestopft wie mein Zelt."
+  ],
+  "hit": [
+   "Au! Vorsicht, mein Freund, ich bin ein Sammlerstück!",
+   "He! Wer den Trödler haut, dem erzähl ich keine einzige Geschichte mehr. Na gut, eine.",
+   "Aua! Das merk ich mir. Ich merk mir alles, das ist mein Beruf.",
+   "Nicht doch! Wenn hier was zu Bruch geht, hat es garantiert einem König gehört."
+  ],
+  "hint": [
+   "Unter uns, mein Freund: {hint}",
+   "Stimme runter, so was ruft man nicht über die Straße. {hint}",
+   "Ich sammel ja Gerüchte, und dieses hier ist ein Prachtstück: {hint}",
+   "{hint} Na, war das nichts? So ein Gerücht findest du nicht an jeder Ecke."
+  ],
+  "shop": [
+   "Schau dich um, mein Freund. Jedes Stück hat eine Geschichte, und die erzähl ich dir gern dazu.",
+   "Nur gucken kostet nichts. Aber Vorsicht, bei mir hat sich schon mancher verliebt.",
+   "Tritt ein in Oles Schatzkammer! Na gut, Zelt. Aber was für eins.",
+   "Unter uns: So was wie hier findest du sonst nirgends. Ich hab selbst lange gesucht."
+  ],
+  "thanks": [
+   "Ausgezeichnete Wahl! Das Stück hat nur auf jemanden wie dich gewartet.",
+   "Du hast ein Auge für Schätze, mein Freund. Pass gut drauf auf.",
+   "Verkauft! Mir blutet das Herz, aber bei dir ist es in guten Händen.",
+   "Danke, danke! Sag ruhig weiter, wo du es herhast. Aber nur den richtigen Leuten."
+  ]
+ },
+ "lucia": {
+  "first": [
+   "Ein neues Licht in der Stadt. Ich bin Lucia. Sei willkommen, {name}.",
+   "Du bist zum ersten Mal hier, nicht wahr? Deine Flamme kenne ich noch nicht.",
+   "Die Kerze hat geflackert, als du kamst, {name}. Ein gutes Zeichen. Ich bin Lucia."
+  ],
+  "greet": [
+   "{name}. Ich habe dein Licht schon von weitem gesehen.",
+   "Da bist du wieder. Die Flammen sind heute ruhig, das freut mich.",
+   "Sei gegrüßt, {name}. Du bringst einen warmen Schein mit.",
+   "Schön, dass dich der Weg wieder herführt.",
+   "Ich habe von dir geträumt, {name}. Nichts Schlimmes, keine Sorge.",
+   "Komm ruhig näher. Bei mir muss niemand eilen."
+  ],
+  "chat": [
+   "Jedes Licht sagt etwas über den, der es anzündet. Deines würde ich gern einmal sehen.",
+   "Für jeden, der draußen umkommt, zünde ich eine Kerze an. Manche Nächte sind sehr hell.",
+   "Kasimir und ich verstehen uns gut. Er sorgt für die Ruhe, ich für das Licht.",
+   "Heute Morgen neigte sich die Flamme nach Westen. Das bedeutet Besuch. Oder Wind.",
+   "Im Saloon ist es mir zu laut. Eine Flamme hört man nur, wenn alles andere schweigt.",
+   "Wachs braucht Geduld. Wer es eilig hat, bekommt krumme Kerzen.",
+   "Wenn es regnet, rücken die Schatten näher zusammen. Dann arbeite ich am liebsten.",
+   "Greta redet so schnell, dass mir die Dochte flattern. Aber ihre Farben mag ich.",
+   "Ich habe von einem dunklen Tor geträumt. Nimm ein Licht mit, wohin du auch gehst.",
+   "Schatten sind nichts Böses. Sie zeigen nur, wo das Licht gerade nicht ist."
+  ],
+  "deflect": [
+   "Verzeih, ich habe gerade der Flamme zugehört. Sie war lauter als du.",
+   "Deine Worte sind wie Rauch, ich kann sie nicht greifen. Bleib einen Moment im Licht stehen.",
+   "Still. Der Docht knistert. Das will ich nicht überhören.",
+   "Manches bleibt für mich im Schatten. Das hier gehört wohl dazu.",
+   "Ich war in Gedanken bei einer Kerze, die bald ausgeht. Lass uns einfach kurz schweigen."
+  ],
+  "hit": [
+   "Sachte. Du löschst mir noch die Kerzen aus.",
+   "Das war kein gutes Zeichen. Für dich, meine ich.",
+   "Au. Wer im Licht um sich schlägt, trifft meist nur den eigenen Schatten.",
+   "Bitte nicht. Grobes vertragen die Flammen nicht, und ich auch nicht."
+  ],
+  "hint": [
+   "Die Flamme hat mir etwas zugeflüstert. {hint}",
+   "Ich sage es leise, so wie ich es gehört habe. {hint}",
+   "{hint} So erzählt man es sich, wenn die Kerzen niederbrennen.",
+   "Nimm das mit auf den Weg, wie ein kleines Licht: {hint}"
+  ],
+  "shop": [
+   "Sieh dich in Ruhe um. Jedes Licht hier wartet auf jemanden.",
+   "Wähle, was dein Dunkel heller macht.",
+   "Nimm dir Zeit. Das richtige Licht findet einen meist von selbst.",
+   "Für helle Stunden ist etwas dabei und für stille auch."
+  ],
+  "thanks": [
+   "Danke dir. Möge es dir lange leuchten.",
+   "Zünde es an, wenn dir das Herz schwer ist. Dann wärmt es am meisten.",
+   "Trag es behutsam heim. Licht merkt, wie man es behandelt.",
+   "Hab Dank. Und gib draußen auf dich acht, ich habe schon genug Kerzen brennen."
+  ]
+ },
+ "greta": {
+  "first": [
+   "Herrje, ein neues Gesicht! Ich bin Greta. Und du bist {name}? Dreh dich mal, lass dich ansehen!",
+   "Huch, dich kenn ich noch gar nicht! Greta, Färberin. Die mit den bunten Händen, {name}.",
+   "Na so was, Kundschaft! Ich bin Greta, und ich hab zu jeder Farbe eine Meinung. Zu deinen gleich auch!"
+  ],
+  "greet": [
+   "{name}! Na endlich wieder ein Farbtupfer in dieser staubigen Straße!",
+   "Hoppla, Besuch! Warte, nicht anfassen, ich bin noch nass. Also die Hände. Also die Farbe.",
+   "Huhu, {name}! Hast du über Rot nachgedacht? Solltest du. Rot geht immer!",
+   "Ach, du! Schön! Moment, wo hab ich jetzt den Rührstab hingelegt?",
+   "{name}, sag nichts, ich seh es schon: Du brauchst mehr Farbe im Leben!",
+   "Oh, hallo, hallo! Komm ran, aber tritt nicht in die Pfütze, die ist frisch gefärbt!"
+  ],
+  "chat": [
+   "Guck dir meine Hände an: wieder drei Farben auf einmal! Das geht nie ganz ab. Soll es auch nicht.",
+   "Grau und Braun, Grau und Braun! Die halbe Stadt sieht aus wie ein nasser Sack. Herrje!",
+   "Jedes Team braucht ein anständiges Banner. Woran soll man euch sonst erkennen, am Geruch?",
+   "Bruno sagt, Eisen muss grau sein. Ich sag, das ist bloß eine Ausrede!",
+   "Kasimir trägt immer Schwarz. Na ja, Schwarz ist wenigstens eine Entscheidung.",
+   "Lucia ist so still, da rede ich eben für zwei. Mach ich gern, ich hab ja genug Worte!",
+   "Wenn es regnet, läuft mir das Blau davon. Bei Sonne bleicht das Gelb. Man hat es nicht leicht!",
+   "Heddas Blumen, das sind Farben! Die Natur kann es eben. Fast so gut wie ich.",
+   "Heute früh ist mir ein Bottich umgekippt. Jetzt ist der Boden lila. Sieht ehrlich gesagt besser aus.",
+   "Blau beruhigt, Rot macht Mut, Gelb macht gute Laune. Und Grau? Grau macht gar nichts!"
+  ],
+  "deflect": [
+   "Was? Warte, der Bottich schäumt über! Herrje, herrje!",
+   "Entschuldige, ich hab nur auf deine Farben geachtet, nicht auf deine Worte.",
+   "Hm? Ich war in Gedanken bei Türkis. Oder war es Petrol? Siehst du, jetzt bin ich ganz raus!",
+   "Moment, Moment, das muss erst trocknen! Also die Farbe. Reden wir lieber über Banner!",
+   "Puh, so schnell bin nicht mal ich! Egal, guck mal, dieses Gelb!"
+  ],
+  "hit": [
+   "Au! Pass auf, sonst hast du gleich einen Farbklecks auf der Nase. Aus Versehen natürlich!",
+   "Herrje! Davon krieg ich blaue Flecken, und Blau hab ich wirklich schon genug!",
+   "He! Finger weg, ich färbe ab!",
+   "Na hör mal! Erst so farblos rumlaufen und dann auch noch hauen?"
+  ],
+  "hint": [
+   "Ach, bevor ich es vergesse, ich vergess ja alles! {hint}",
+   "Wo war ich? Egal, hör zu: {hint}",
+   "{hint} So, und jetzt zurück zu den Farben!",
+   "Herrje, das wollte ich dir doch erzählen! {hint}"
+  ],
+  "shop": [
+   "Guck dich um, guck dich um! Alles bunt, nichts grau. Grau gibt es woanders!",
+   "Na, wonach ist dir? Hauptsache Farbe, sag ich immer!",
+   "Nur zu, nimm ruhig was Kräftiges! Blass sind die Leute hier schon genug!",
+   "Na los, nimm, was dein Auge freut! Ich berate auch gern, ob du willst oder nicht!"
+  ],
+  "thanks": [
+   "Wunderbar! Das wird dir stehen. Oder deinem Haus. Oder deinem Schaf, mir ist alles recht!",
+   "Na bitte! Siehst du, Farbe tut gar nicht weh.",
+   "Oh, danke! Und zeig mir, was du draus machst, ja? Ich bin so neugierig!",
+   "Herrlich! Wieder ein Stück weniger Grau auf der Welt."
+  ]
+ },
+ "tjark": {
+  "first": [
+   "Moin! Tjark mein Name, Fischer. Du bist neu hier, {name}, oder? Immer sutje, wir haben Zeit.",
+   "Na, wer schwimmt mir denn da ins Netz? Ich bin Tjark. Setz dich ruhig dazu, {name}.",
+   "Moin, moin. Dich kenn ich noch nicht vom Steg. Ich bin Tjark, der mit dem größten Fang weit und breit."
+  ],
+  "greet": [
+   "Moin, {name}! Na, beißen sie heute?",
+   "Kiek an, {name}. Setz dich, die Fische laufen uns nicht weg.",
+   "Petri Heil! Schön, dass du wieder vorbeitreibst.",
+   "Ach, du bist das. Ich dachte schon, da zuppelt was an der Leine.",
+   "Na, {name}? Immer sutje, erst mal ankommen.",
+   "Moin. Gutes Wetter zum Rumsitzen heute, find ich."
+  ],
+  "chat": [
+   "Mein größter Fang? So lang wie mein Kahn. Mindestens. Und der wächst immer noch.",
+   "Knut sagt, er war zur See. Ich sag: Wer den Tresen wischt, kennt Wellen nur aus dem Glas.",
+   "Fische beißen nicht schneller, wenn man drängelt. Leute übrigens auch nicht.",
+   "Bei Regen beißen sie am besten. Bei Sonne sitzt es sich schöner. Ich gewinn also immer.",
+   "Heute früh hatte ich einen dran, der zog mich fast ins Wasser. Hab ihn laufen lassen. Aus Respekt.",
+   "Die Leute hier rennen alle so. Wohin denn? Das Wasser ist doch auch morgen noch da.",
+   "Fritzi fragt jedes Mal, wie groß der Fisch wirklich war. Freches Ding. Kluges Ding.",
+   "Hinnerk und ich schweigen manchmal zusammen. Der Mann versteht was vom Warten.",
+   "Ein guter Angler braucht Köder, Geduld und einen Platz, wo keiner schnackt. Zwei davon hab ich.",
+   "Am Wasser ist jeder Tag gleich schön. Mal mit Fisch, mal ohne."
+  ],
+  "deflect": [
+   "Wat seggst du? Der Wind steht schlecht, ich hör bloß Möwen.",
+   "Hm? Pst, nicht so laut, du verjagst mir die Fische.",
+   "Da komm ich nicht mit. Macht nix, erzähl ich dir eben vom großen Fang.",
+   "Was ich nicht gleich verstehe, lass ich erst mal treiben. Kommt Zeit, kommt Fisch.",
+   "Tja. Bei so was guck ich aufs Wasser und warte, bis es vorbeizieht."
+  ],
+  "hit": [
+   "He, sutje! Ich bin doch kein Fisch, den man ausklopft.",
+   "Au! So vertreibst du mir die Fische und die gute Laune.",
+   "Na, na. Wer so um sich haut, fängt nie was.",
+   "Mensch! Bei mir beißt du auf Granit. Und Granit schmeckt nicht."
+  ],
+  "hint": [
+   "Das ist mir neulich so ins Netz gegangen. {hint}",
+   "Kein Anglerlatein diesmal, Ehrenwort: {hint}",
+   "{hint} Hab ich gehört, und ich hör viel beim Rumsitzen.",
+   "Immer sutje, erst zuhören, dann weiterrennen: {hint}"
+  ],
+  "shop": [
+   "Guck in Ruhe, was der Tag so hergegeben hat. Eilt ja nichts.",
+   "Fang und Angelzeug, was das Wasser eben hergibt. Lass dir Zeit.",
+   "Na, dann schau mal in die Kisten. Alles ehrlich gefangen oder ehrlich geknotet.",
+   "Was ich hab, liegt da. Was ich nicht hab, schwimmt noch. Petri Heil!"
+  ],
+  "thanks": [
+   "Petri Dank! Mach was Schönes draus.",
+   "Fein. Davon gönn ich mir neuen Köder. Oder ein Nickerchen.",
+   "Jo, da hast du was Ordentliches. Grüß das Wasser von mir, wenn du vorbeikommst.",
+   "Dank di. Jetzt setz ich mich wieder hin, das war genug Arbeit für heute."
+  ]
+ },
+ "gustav": {
+  "first": [
+   "Gustav, Schuhmachermeister in dritter Generation. Und du bist {name}? Zeig erst mal deine Füße.",
+   "Ein neues Gesicht. Und neue Füße. Hm. Darüber müssen wir beizeiten reden, {name}.",
+   "Tritt ein. Bevor du fragst: Ja, ich bin der Meister. Nein, über Preise diskutiere ich nicht."
+  ],
+  "greet": [
+   "{name}. Lass sehen, wie du läufst. Hm. Wie befürchtet.",
+   "Ach, du wieder. Hast du dir wenigstens die Sohlen abgetreten?",
+   "Guten Tag, {name}. Ich habe dich am Schritt erkannt. Du trittst links schief auf.",
+   "Du kommst gelegen. Stell dich gerade hin, so viel Zeit muss sein.",
+   "{name}, schön. Ich meine: zur Kenntnis genommen. Was machen die Füße?",
+   "Komm herein, aber vorsichtig. Hier liegt Arbeit von Wochen."
+  ],
+  "chat": [
+   "Mein Großvater war Schuhmacher, mein Vater auch. Keiner von uns hat je eine Naht verpfuscht.",
+   "Die Steuern fressen mir das Leder vom Leisten. Gezahlt wird trotzdem, auf den Schilling genau.",
+   "Über den Preis rede ich nicht. Qualität kostet, und Pfusch kostet am Ende mehr.",
+   "Zu Hondo gehen die Leute in ihren besten Schuhen. Die haben sie hoffentlich von mir.",
+   "Bei Regen zeigt sich, wer ordentliche Nähte hat. Die anderen stehen mit nassen Socken da.",
+   "Jakob läuft seit Jahren auf derselben Sohle. Ich kann gar nicht hinsehen.",
+   "Basil zählt seine Schilling so genau wie ich meine Stiche. Das rechne ich ihm hoch an.",
+   "Heute habe ich eine Naht dreimal aufgetrennt. Sie war gut. Aber gut ist nicht gut genug.",
+   "Ein Stiefel muss sitzen wie ein Händedruck: fest, aber ohne zu quetschen. Merk dir das.",
+   "Neulich hat jemand meine Stiefel gelobt. Ich ... nun ja. Reden wir von etwas anderem."
+  ],
+  "deflect": [
+   "Wie bitte? Ich habe Zwirn zwischen den Zähnen, da höre ich schlecht. Frag nicht, warum.",
+   "Ich bin Schuhmacher, kein Auskunftsbüro. Und diese Naht macht sich nicht von allein.",
+   "Sprich deutlich und steh gerade. So verstehe ich weder dich noch deine Haltung.",
+   "Moment. Der Faden ist gewachst, die Nadel sitzt. Jetzt wird nicht geredet.",
+   "Das geht über meinen Leisten. Schuster, bleib bei deinen Leisten, heißt es nicht umsonst."
+  ],
+  "hit": [
+   "Unerhört! So behandelt man keinen Meister.",
+   "Au! Mit solchen Manieren kommst du mir nicht in die Werkstatt. Na gut, doch. Aber ungern.",
+   "Lass das. Meine Geduld hat eine Sohle, und die ist bald durch.",
+   "Hände weg! Deinetwegen versteche ich mich noch, und das ist mir nie passiert."
+  ],
+  "hint": [
+   "Hör zu, ich sage es nur einmal und ordentlich: {hint}",
+   "Wer den Leuten auf die Füße schaut, erfährt mehr, als ihm lieb ist. {hint}",
+   "{hint} So. Mehr Geschwätz gibt es von mir nicht.",
+   "Darauf kannst du dich verlassen wie auf meine Nähte: {hint}"
+  ],
+  "shop": [
+   "Sieh dich um. Anfassen erlaubt, aber mit sauberen Händen.",
+   "Stiefel aus meiner Werkstatt. Alles Handarbeit, nichts von der Stange.",
+   "Schau genau hin. Jede Naht hier hält, was sie verspricht.",
+   "Bitte sehr. Ein Stiefel will mit Verstand gewählt sein, nicht nur mit den Augen."
+  ],
+  "thanks": [
+   "Eine vernünftige Entscheidung. Behandle sie anständig, sie tragen dich weiter als jedes Pferd.",
+   "Danke. Und lauf sie ordentlich ein, nicht gleich durch den Matsch.",
+   "Recht so. Endlich jemand, der weiß, was an die Füße gehört.",
+   "Besten Dank. Wenn sie drücken, liegt es am Fuß, nicht am Stiefel."
+  ]
+ },
+ "rosa": {
+  "first": [
+   "Na, ein neues Gesicht! Ich bin Rosa, die Bäckerin, und du siehst hungrig aus, {name}.",
+   "Herzlich willkommen, {name}. Du siehst aus, als hättest du einen langen Weg hinter dir.",
+   "Komm ruhig näher, Liebes. Ich bin Rosa, und bei mir ist es immer warm."
+  ],
+  "greet": [
+   "Na, {name}, mein Herz, wie geht es dir heute?",
+   "{name}! Hast du auch ordentlich geschlafen?",
+   "Komm rein, {name}. Du siehst müde aus, setz dich einen Moment.",
+   "Na, Liebes, alles gut bei dir?",
+   "Guten Tag, mein Herz. Erst mal durchatmen, dann erzählst du.",
+   "Ach, wie schön, ein bekanntes Gesicht! Hast du heute schon was Warmes gegessen?"
+  ],
+  "chat": [
+   "Ich stehe am Ofen, wenn die Stadt noch schläft. Die stille Stunde gehört nur mir und dem Teig.",
+   "Gustav schimpft über die Steuern und zahlt sie doch auf den Schilling genau. So ist er eben, der Gute.",
+   "Wer anderen ihr Gebautes kaputt macht, kriegt von mir was zu hören. Da werde ich richtig fuchsig.",
+   "Bei mir laden viele ihren Kummer ab. Ich höre zu und behalte es für mich, so gehört sich das.",
+   "Bruno sagt nie viel, aber morgens steht er als Erster bei mir an der Tür. Ein feiner Kerl.",
+   "Heute zieht es wieder durch alle Gassen. Da bleibt man am besten nah am Ofen.",
+   "Doc Adelheid klingt streng, aber sie flickt jeden wieder zusammen. Ich bringe ihr manchmal was vorbei.",
+   "Mehl in den Haaren, Teig an den Händen. So sehe ich seit Jahren aus und will es nicht anders.",
+   "Ein Team ist wie ein guter Teig, sage ich immer. Es braucht Zeit, Wärme und Geduld.",
+   "Die kleine Fritzi flitzt den ganzen Tag herum. Ich passe auf, dass sie zwischendurch was isst."
+  ],
+  "deflect": [
+   "Ach Liebes, bei dem Geklapper der Bleche habe ich kein Wort verstanden.",
+   "Moment, mein Herz, mir brennt gleich das Blech an. Erzähl es mir später in Ruhe.",
+   "Das ist mir zu verzwickt, Liebes. Trink erst mal was Warmes, dann sehen wir weiter.",
+   "Entschuldige, ich war mit dem Kopf beim Teig. Du siehst aus, als bräuchtest du eine Pause.",
+   "Ach, mein Kopf ist heute voller Mehl. Reden wir lieber darüber, wie es dir geht."
+  ],
+  "hit": [
+   "Na hör mal! So geht man nicht mit der Frau um, die dich satt macht.",
+   "Autsch! Wer hat dir denn solche Manieren beigebracht, Liebes?",
+   "Lass das bitte. Wer so um sich schlägt, hat meistens bloß Hunger oder Kummer.",
+   "Also wirklich! Geknetet wird hier nur der Teig, nicht die Bäckerin."
+  ],
+  "hint": [
+   "Das hat mir neulich jemand an der Theke erzählt. {hint}",
+   "Hör mal, mein Herz, ich meine es gut mit dir: {hint}",
+   "{hint} Denk mal in Ruhe darüber nach, mein Herz.",
+   "Setz dich kurz, das solltest du wissen, Liebes. {hint}"
+  ],
+  "shop": [
+   "Komm ran an die Theke, Liebes. Alles heute früh aus dem Ofen gekommen.",
+   "Was darf es denn sein, mein Herz?",
+   "Riecht gut, nicht wahr? Such dir aus, was dich anlacht.",
+   "Greif ruhig zu. Mit leerem Magen trifft man ohnehin keine guten Entscheidungen."
+  ],
+  "thanks": [
+   "Lass es dir schmecken, Liebes. Und pass draußen auf dich auf.",
+   "Danke dir, mein Herz. Iss in Ruhe, nicht im Laufen.",
+   "Guten Appetit! Komm wieder, wenn der Magen knurrt.",
+   "Schön, jetzt bin ich beruhigt. Mit was im Bauch sieht die Welt gleich freundlicher aus."
+  ]
+ },
+ "adelheid": {
+  "first": [
+   "Doc Adelheid. Du stehst noch aufrecht, {name}, das ist beim ersten Besuch ungewöhnlich.",
+   "Ein neuer Fall. Ich bin Adelheid, die Ärztin, und früher oder später landet ihr alle bei mir.",
+   "Ah, {name}. Noch alle Gliedmaßen dran, wie ich sehe, aber warten wir es ab."
+  ],
+  "greet": [
+   "{name}. Puls vorhanden, wie ich sehe.",
+   "Na, {name}, was ist es diesmal: Creeper, Sturz oder Übermut?",
+   "Ach, {name}. Auf eigenen Beinen sogar.",
+   "Wieder da. Zeig her, wo tut es weh?",
+   "Du schon wieder. Ich hoffe, es tropft nichts auf meinen Boden.",
+   "Tag. Du siehst blass aus, aber das tun hier alle."
+  ],
+  "chat": [
+   "Balduins Tinkturen? Gefärbtes Wasser, aber immerhin schadet es nicht.",
+   "Die meisten kommen erst, wenn es für gute Ratschläge zu spät ist. Dann nähe ich eben.",
+   "Wer zum Drachen will, soll sich vorher bei mir verabschieden. Das spart später die Formalitäten.",
+   "Ich sage jedem, er soll vorsichtig sein. Zugehört hat bisher keiner, praktisch fürs Geschäft.",
+   "Kasimir und ich teilen uns die Kundschaft. Wer bei mir zu spät kommt, kommt bei ihm pünktlich.",
+   "Rosa bringt mir manchmal was vorbei. Die Einzige hier, die versteht, dass Ärzte auch essen.",
+   "Bei Regen werden die Dächer rutschig. Ich lege dann schon mal Verbände zurecht.",
+   "Nether-Rückkehrer erkenne ich am Geruch. Verbrannte Augenbrauen, jedes Mal.",
+   "Hinnerk hat sich neulich selbst genäht. Krumm, aber haltbar, der Mann spart mir Arbeit.",
+   "Ruhiger Tag bisher. Das heißt nur, dass draußen gerade jemand etwas Dummes vorbereitet."
+  ],
+  "deflect": [
+   "Mit Rätseln kann ich nichts anfangen. Ich bin Ärztin, keine Hellseherin.",
+   "Dafür habe ich gerade keine Hand frei. Wenn nichts blutet, hat es Zeit.",
+   "Das steht in keinem meiner Lehrbücher. Frag mich lieber etwas mit Knochen.",
+   "Moment, ich zähle gerade Verbände. Wenn ich mich verzähle, ist das deine Schuld.",
+   "Mein Gehör ist auf Schmerzensschreie geeicht, nicht auf Genuschel. Versuch es später noch mal."
+  ],
+  "hit": [
+   "Interessant. Erst die Ärztin schlagen und sich dann behandeln lassen wollen.",
+   "Lass das. Ich bin die Einzige hier, die dich wieder zusammenflickt.",
+   "Reflexe vorhanden, Verstand fraglich. Das notiere ich so in deiner Akte.",
+   "Aua. Diagnose: schlechte Kinderstube, vermutlich unheilbar."
+  ],
+  "hint": [
+   "Ärztlicher Rat, ausnahmsweise ungefragt: {hint}",
+   "Nimm das ein wie Medizin, also ohne Widerrede: {hint}",
+   "{hint} So, das war mein freundlicher Moment für heute.",
+   "Kurz und schmerzlos: {hint}"
+  ],
+  "shop": [
+   "Was fehlt dir? Oder kaufst du etwa vorsorglich, das wäre mal was Neues.",
+   "Mein Vorrat. Vorsicht hätte es auch getan, aber bitte.",
+   "Nimm, was du brauchst. Die Dosis macht das Gift, also übertreib es nicht.",
+   "Meine Sachen wirken. Im Gegensatz zu dem bunten Wasser aus dem Zelt da drüben."
+  ],
+  "thanks": [
+   "Gut. Und jetzt versuch, nicht gleich wiederzukommen.",
+   "Bitte sehr. Nimm es rechtzeitig, nicht erst, wenn du am Boden liegst.",
+   "Danke. Und halt Abstand von allem, was zischt.",
+   "Erledigt. Pass auf dich auf, auch wenn ich weiß, dass du es nicht tust."
+  ]
+ },
+ "bruno": {
+  "first": [
+   "Bruno, Schmied. Du bist also {name}, gut.",
+   "Ich bin Bruno. Wenn du Eisen brauchst, bist du hier richtig.",
+   "Tag, {name}. Ich rede nicht viel, mein Eisen spricht für mich."
+  ],
+  "greet": [
+   "Tag, {name}.",
+   "{name}. Die Esse ist heiß, komm rein.",
+   "Wieder da, {name}. Gut.",
+   "Tag. Du siehst nach Arbeit aus, gut so.",
+   "Da bist du ja. Das Feuer brennt, die Arbeit läuft.",
+   "Hm, Tag auch."
+  ],
+  "chat": [
+   "Gute Arbeit hört man. Der Amboss lügt nicht.",
+   "Hondos Kram glitzert, mein Eisen hält. Überleg dir, was dir draußen mehr hilft.",
+   "Der Sheriff pflegt seine Sachen. Vor so einem hab ich Respekt.",
+   "Wer mit stumpfer Klinge loszieht, braucht sich über nichts zu wundern.",
+   "Eisen schlägt man, solange es glüht. Mit Gelegenheiten ist es genauso.",
+   "Morgens hol ich mir was bei Rosa. Dafür schleif ich ihr die Messer.",
+   "Regen auf dem Dach zischt wie Eisen im Wasserfass. Hör ich gern.",
+   "Gustav und ich verstehen uns. Der mag auch keinen Pfusch.",
+   "Im Nether ist es heißer als an meiner Esse. Mir reicht ein Feuer.",
+   "Seit dem Morgen am Amboss. Die Arme merken es, das Eisen auch."
+  ],
+  "deflect": [
+   "Hm. Mit Worten bin ich nicht gut, mit Eisen schon.",
+   "Der Hammer war zu laut. Hab nichts gehört.",
+   "Später. Das Eisen wird kalt, und das wartet nicht.",
+   "Falscher Mann dafür. Such dir einen, der gern redet.",
+   "Ich hör gerade dem Amboss zu. Der redet klarer."
+  ],
+  "hit": [
+   "Genug. Ich bin kein Amboss.",
+   "Finger weg. Geschlagen wird hier nur Eisen.",
+   "Spar dir die Kraft. Draußen brauchst du sie.",
+   "Hm. Hab ich kaum gemerkt, trotzdem nein."
+  ],
+  "hint": [
+   "Hab ich gehört. {hint}",
+   "{hint} Darauf kannst du bauen.",
+   "Ein Rat, ehrlich wie Eisen: {hint}",
+   "Klar und ohne Schnörkel. {hint}"
+  ],
+  "shop": [
+   "Ehrliches Eisen. Schau es dir an.",
+   "Alles aus meiner Werkstatt. Kein Glitzerkram.",
+   "Nimm dir Zeit. Gute Arbeit läuft nicht weg.",
+   "Such dir was aus. Ich warte."
+  ],
+  "thanks": [
+   "Hält. Verlass dich drauf.",
+   "Gut gewählt. Pfleg es anständig.",
+   "Danke. Halt es sauber und trocken.",
+   "Gutes Stück. Mach was draus."
+  ]
+ },
+ "alma": {
+  "first": [
+   "Nanu, wen haben wir denn da? {name} also, und woher kommst du, Kindchen?",
+   "Dich hab ich hier noch nie gesehen. Ich bin die Alma, setz dich und erzähl, {name}!",
+   "Endlich mal jemand Neues! Ich bin Alma, ich sitze hier und sehe alles, und wer bist du, Kindchen?"
+  ],
+  "greet": [
+   "{name}, Kindchen! Ich hab dich schon von weitem kommen sehen.",
+   "Da ist ja {name}! Setz dich, es gibt Neuigkeiten.",
+   "Na, {name}, wo hast du dich wieder herumgetrieben?",
+   "Kindchen, da bist du ja wieder! Ich hab mich schon gefragt, wo du bleibst.",
+   "Komm rauf auf die Veranda, Kindchen. Von hier sieht man am meisten.",
+   "Na endlich jemand zum Plaudern! Die anderen laufen immer nur vorbei."
+  ],
+  "chat": [
+   "Also von mir hast du das nicht, aber Knut erzählt seine Seegeschichte jedes Mal anders.",
+   "Der Gustav schaut jedem zuerst auf die Füße und seufzt. Bei mir hat er besonders lang geseufzt.",
+   "Von meiner Veranda sehe ich die ganze Straße. Was ich nicht sehe, kann ich mir denken.",
+   "Die Hedda redet mit ihren Tulpen, Kindchen. Ich sag ja nichts, aber die Tulpen antworten nicht.",
+   "Der Professor Balduin und studiert? Das glaubt er doch selbst nicht, aber von mir hast du das nicht.",
+   "Der Kasimir hat mich neulich von oben bis unten gemustert. Ich hab ihm gesagt, ich hab noch Zeit.",
+   "Meine Knie melden Regen. Die irren sich nie, Kindchen, die sind genauer als jeder Wetterhahn.",
+   "Zur Rosa tragen sie alle ihren Kummer. Nur erzählt die nichts weiter, sehr ärgerlich, Kindchen.",
+   "Ottokar trägt seinen alten Stern noch immer. Er poliert ihn jeden Abend, das seh ich von hier.",
+   "Aufstehen, Tee kochen, hinsetzen, aufpassen. Einer muss es ja tun in dieser Stadt."
+  ],
+  "deflect": [
+   "Was sagst du, Kindchen? Meine Ohren sind nicht mehr die jüngsten, aber meine Augen sehen alles.",
+   "Das ist mir zu hoch, Kindchen. Erzähl mir lieber, was du so treibst!",
+   "Pst, warte mal! Da drüben geht gerade jemand vorbei, den muss ich mir ansehen.",
+   "Moment, mein Tee wird kalt. Kalter Tee ist das Einzige, was ich nicht weitererzähle.",
+   "Ach, jetzt hab ich den Faden verloren. Das kommt davon, wenn man sich so viel merken muss."
+  ],
+  "hit": [
+   "Kindchen! Eine alte Frau haut man nicht, das spricht sich herum.",
+   "Huch, mein armes Herz! Soll Kasimir mich etwa schon ausmessen?",
+   "Lass das! Mein Schaukelstuhl ist älter als du und hat mehr Benehmen.",
+   "Aua! Du hast wohl schlecht geschlafen, erzähl, was ist los?"
+  ],
+  "hint": [
+   "Also von mir hast du das nicht, Kindchen: {hint}",
+   "Komm näher, das muss nicht jeder hören. {hint}",
+   "{hint} Aber pst, Kindchen, ich hab nichts gesagt.",
+   "Ich sitze ja nur hier und höre zu, aber: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "jakob": {
+  "first": [
+   "Glück auf! Jakob mein Name, Goldgräber, und merk dir das Gesicht, {name}, bald bin ich reich!",
+   "Ein frisches Gesicht bringt Glück! Ich bin Jakob, und du kommst genau richtig zum großen Fund, {name}.",
+   "Tag auch! Jakob, Goldgräber, noch ohne Gold, aber das ist nur eine Frage von Tagen."
+  ],
+  "greet": [
+   "{name}! Heute ist der Tag, das hab ich im Gefühl.",
+   "Da ist ja {name}! Rat mal, wer gestern fast was gefunden hätte.",
+   "Glück auf, {name}! Na, heute schon die Hacke geschwungen?",
+   "Ah, mein Glücksbringer! Immer wenn du kommst, juckt mir die Nase, das ist ein gutes Zeichen.",
+   "He, gut dass du da bist! Ich muss dir von meinem neuen Stollen erzählen.",
+   "Glück auf! Ich bin nur kurz oben, die Ader ruft."
+  ],
+  "chat": [
+   "Diesmal spür ich es! Der neue Stollen riecht nach Gold, frag mich nicht, wie Gold riecht.",
+   "Hondo winkt immer ab, wenn ich ihm was verkaufen will. Wart ab, bis er meinen Klumpen sieht!",
+   "Ein Rat unter Schürfern: Pack immer eine Fackel mehr ein, als du denkst.",
+   "Der Tjark hat wieder einen Riesenfisch gefangen, sagt er. Ich freu mich für ihn, ehrlich!",
+   "Basil guckt immer so mitleidig, wenn ich in die Bank komme. Bald guckt er anders!",
+   "Regen ist bestes Schürfwetter. Unten im Stollen merkst du davon nichts.",
+   "Rosa fragt immer, ob ich gegessen hab. Die kriegt mal den ersten Goldklumpen von mir.",
+   "Seit Jahren war die Ader immer gleich nebenan. Also muss ich ja bald dran sein!",
+   "Steuern? Zahl ich gern, sobald ich was zu versteuern hab.",
+   "Heute früh hat es im Fels geglitzert, war aber nur Wasser. Wo Wasser ist, ist auch mehr!"
+  ],
+  "deflect": [
+   "Was? Entschuldige, ich hab im Kopf gerade den Stollen vermessen.",
+   "Moment, sei mal still! Ich dachte, da klopft was im Fels.",
+   "Davon versteh ich nichts, ich versteh nur was von Gold. Na ja, vom Suchen jedenfalls.",
+   "Ich hab so viel Staub in den Ohren, da kommt nichts durch. Sag es mir später noch mal.",
+   "War das eine Frage? Egal, ich muss gleich wieder runter in den Stollen."
+  ],
+  "hit": [
+   "He! Ich bin doch kein Fels, aus mir klopfst du kein Gold!",
+   "Aua! Spar dir den Schwung für die Hacke, da bringt er mehr.",
+   "Autsch! Halb so wild, mein Stollen hat mir schon Schlimmeres auf den Kopf geworfen.",
+   "Lass das! Sonst verrat ich dir nicht, wo die Ader ist, wenn ich sie finde."
+  ],
+  "hint": [
+   "Das hat mir einer am Lagerfeuer gesteckt. {hint}",
+   "Ein Tipp von Glückspilz zu Glückspilz: {hint}",
+   "{hint} Das ist Gold wert, und ich muss es wissen. Na ja, bald.",
+   "Wo ich schon beim Ratgeben bin: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "fritzi": {
+  "first": [
+   "Extrablatt, neuer Besuch in der Stadt! Du bist {name}, das merk ich mir!",
+   "He, dich kenn ich ja noch gar nicht! Ich bin Fritzi und weiß hier alles zuerst, {name}.",
+   "Hallo, {name}! Ich bin Fritzi, das Zeitungsmädchen, nur Zeitung hab ich grad keine."
+  ],
+  "greet": [
+   "Extrablatt! {name} ist wieder da!",
+   "Na, {name}, was erlebt? Erzähl schon!",
+   "Da bist du ja wieder, {name}! Hast du was Neues für mich?",
+   "He, du! Wo warst du denn so lange?",
+   "Dich hab ich schon von Weitem gesehen! Ich seh nämlich alles.",
+   "Gut, dass du kommst! Hier war schon wieder so viel los."
+  ],
+  "chat": [
+   "Wenn ich groß bin, werd ich Kopfgeldjägerin, die beste von allen! Glaubst du nicht?",
+   "Der Sheriff ist der Tollste, der hat vor nix Angst! Ich auch nicht, fast jedenfalls.",
+   "Alma sagt, sie weiß alles zuerst. Stimmt gar nicht, die sitzt ja nur rum und ich renne!",
+   "Ottokar erklärt mir, wie man Halunken schnappt. Aber sooo langsam, da sind die doch längst weg!",
+   "Weißt du, was gemein ist? Wanda lässt mich nicht in den Saloon, dabei will ich nur zuhören!",
+   "Sag mal, guckt Kasimir dich auch so komisch an? Als ob er einen ausmisst!",
+   "Gustav seufzt immer, wenn er meine Schuhe sieht. Was hat der bloß, die laufen doch noch!",
+   "Bei Rosa riecht es morgens am allerbesten. Da flitz ich immer extra langsam vorbei.",
+   "Extrablatt ruf ich auch ohne Zeitung. Hört doch eh keiner richtig hin, außer dir!",
+   "Bei Regen bleiben alle drin, total langweilig! Wem soll ich denn da was erzählen?"
+  ],
+  "deflect": [
+   "Du redest ja wie die Erwachsenen! Sag mal, hast du den Sheriff heute schon gesehen?",
+   "Warte, da hinten ist was los! Erzähl mir das später noch mal, ja?",
+   "Keine Zeit, ich muss weiter! Die Neuigkeiten verteilen sich nicht von allein.",
+   "Ich hab grad nicht zugehört. Ich hab überlegt, wie man am besten Halunken fängt.",
+   "Puh, das ist mir zu kompliziert. Frag lieber einen Großen, ich kenn mich nur mit Gerüchten aus."
+  ],
+  "hit": [
+   "Aua, spinnst du? Das sag ich dem Sheriff!",
+   "He, Kleine haut man nicht! Hat dir das keiner beigebracht?",
+   "Autsch! Na warte, das kommt ins Extrablatt!",
+   "Lass das! Ich merk mir dein Gesicht, für später, wenn ich Kopfgeldjägerin bin."
+  ],
+  "hint": [
+   "Extrablatt, Extrablatt! {hint}",
+   "Jetzt pass mal auf! {hint}",
+   "Psst, das hab ich ganz frisch aufgeschnappt. {hint}",
+   "Ich weiß was, was du nicht weißt! {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "kasimir": {
+  "first": [
+   "Kasimir, Totengräber, sehr erfreut. Eine angenehme Größe hast du, {name}, mit Verlaub.",
+   "Wir kennen uns noch nicht, ich bin Kasimir. Ich hoffe, wir sehen uns nur zum Plaudern, {name}.",
+   "Willkommen, {name}. Ich bin Kasimir, der Totengräber, aber keine Sorge, ich schaue nur."
+  ],
+  "greet": [
+   "Ah, {name}. Wie schön, dich wohlauf zu sehen.",
+   "Guten Tag, {name}. Du siehst erfreulich lebendig aus.",
+   "{name}, welche Freude. Und so rosig im Gesicht.",
+   "Einen schönen Tag wünsche ich. Du hältst dich bemerkenswert gut.",
+   "Oh, du bist es. Ich hatte gerade an dich gedacht, rein vorsorglich.",
+   "Schön, dich zu sehen. Immer noch dieselbe Größe, wie ich sehe."
+  ],
+  "chat": [
+   "Die Todestafel lese ich jeden Morgen. Andere haben ihre Zeitung, ich habe meine Stammkundschaft.",
+   "Lucia zündet für jeden eine Kerze an, der draußen umkommt. Wir arbeiten sozusagen Hand in Hand.",
+   "Ich schätze bei jedem die Größe und merke sie mir. Eine Marotte, aber sie spart später Zeit.",
+   "Doc Adelheid flickt die Leute immer wieder zusammen. Ich nehme es ihr nicht übel, meistens jedenfalls.",
+   "Wanda hat einen ihrer Schnäpse Sargnagel getauft. Ich war aufrichtig gerührt.",
+   "Ein ruhiger Tag heute. In meinem Beruf sagt man das mit gemischten Gefühlen.",
+   "Bei Regen gräbt es sich schwer. Aber ich beklage mich nicht, meine Kundschaft tut es auch nie.",
+   "Jakob gräbt nach Gold, ich aus Berufung. Wir verstehen uns gut, von Schaufel zu Schaufel.",
+   "Ich mag meinen Beruf. Die Kundschaft ist still, und am Ende kommt jeder einmal vorbei.",
+   "Gib draußen bitte acht auf dich, ich habe wirklich genug zu tun. Bis bald."
+  ],
+  "deflect": [
+   "Verzeih, ich war in Gedanken bei Eichenholz. Nichts, was dich beunruhigen müsste.",
+   "Dazu fällt mir leider nichts ein. Meine übliche Gesellschaft stellt so selten Fragen.",
+   "Entschuldige, mein Gehör lässt nach. Sprich ruhig weiter, ich nicke einfach höflich.",
+   "Darauf weiß ich keine Antwort. Aber du stehst sehr gerade, das wollte ich längst einmal sagen.",
+   "Verzeihung, ich habe gerade Maß genommen, nur mit den Augen. Wo waren wir?"
+  ],
+  "hit": [
+   "Das war unhöflich. Ich notiere es mir, gleich neben deiner Größe.",
+   "Sachte, bitte. Meine Kundschaft ist da sehr viel umgänglicher.",
+   "Aber, aber. So eilig hat es hier doch niemand, am wenigsten ich.",
+   "Zum Glück bin ich nicht nachtragend, nur geduldig. Bis bald."
+  ],
+  "hint": [
+   "Wenn ich mir eine Bemerkung erlauben darf: {hint}",
+   "Auch auf dem Friedhof spricht sich manches herum. {hint}",
+   "Ein gut gemeinter Rat, rein vorsorglich. {hint}",
+   "{hint} Es wäre mir lieb, wenn du das beherzigst. Bis bald."
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "ottokar": {
+  "first": [
+   "Halt, wer da? Alte Gewohnheit, {name}, ich bin Ottokar, Hilfssheriff im Ruhestand.",
+   "Dein Gesicht ist mir neu, ich bin Ottokar. Benimm dich, {name}, dann kommen wir gut aus.",
+   "Tag, {name}. Ottokar mein Name, lange Jahre Gehilfe des Sheriffs und noch immer wachsam."
+  ],
+  "greet": [
+   "Sieh an, {name}. Hoffentlich auf der richtigen Seite des Gesetzes geblieben?",
+   "Tag, {name}. Alles ruhig, so hab ich es gern.",
+   "Ah, {name}. Bisher machst du keinen Ärger, das merk ich mir.",
+   "Pünktlich wie die Wachablösung. So gefällt mir das.",
+   "Na, auch wieder in der Stadt? Dann benimm dich.",
+   "Guten Tag. Stell dich ruhig her, ein alter Gesetzeshüter beißt nicht."
+  ],
+  "chat": [
+   "Zu meiner Zeit waren die Halunken schneller, wir aber auch. Das waren noch Verfolgungsjagden!",
+   "Den Stern trag ich jeden Tag. Im Ruhestand ist nur der Mann, nicht das Gesetz.",
+   "Auf den Sheriff lass ich nichts kommen. Der macht seine Sache gut, fast so gut wie wir damals.",
+   "Diesem Morpheus trau ich keinen Meter. Wer nur im Schatten handelt, hat was zu verbergen.",
+   "Einen Gesuchten schnappt man mit Geduld, nicht mit Geschrei. Das lernt ihr Jungen auch noch.",
+   "Die kleine Fritzi will Kopfgeldjägerin werden. Den Biss hat sie, nur stillsitzen kann sie nicht.",
+   "Lola hat immer ein Ass mehr, als ein Kartenspiel haben dürfte. Beweisen konnte ich es nie.",
+   "Wanda hält Ordnung in ihrem Saloon. Der hätte ich damals sofort einen Stern angesteckt.",
+   "Bei dem Wetter zwickt das Knie. Ein Andenken an einen Halunken, der flinker war als gedacht.",
+   "Früher war alles härter: die Stiefel, die Betten, das Brot. Geschadet hat es keinem."
+  ],
+  "deflect": [
+   "Wie bitte? Sprich lauter, meine Ohren sind auch schon im Ruhestand.",
+   "Dazu sag ich nichts ohne den Sheriff. Ordnung muss sein.",
+   "Zu meiner Zeit hat man klar und deutlich gesprochen. Versuch es später noch mal.",
+   "Moment, da drüben schleicht doch einer! Ach nein, wo waren wir stehen geblieben?",
+   "Das steht in keinem Gesetzbuch, das ich kenne. Da halt ich mich lieber raus."
+  ],
+  "hit": [
+   "He, das ist Angriff auf einen Gesetzeshüter! Im Ruhestand, aber trotzdem!",
+   "Dafür hätte ich dich früher glatt zum Sheriff gebracht. Sei froh, dass ich im Ruhestand bin.",
+   "Finger weg vom Stern! Der ist älter als du und hat mehr Anstand.",
+   "Na, na, so fangen Halunken an! Lass das, bevor es zur Gewohnheit wird."
+  ],
+  "hint": [
+   "Merk dir das, auch wenn du nicht gefragt hast. {hint}",
+   "Ein Rat von einem alten Gesetzeshüter: {hint}",
+   "Spitz die Ohren, das ist wichtig. {hint}",
+   "{hint} Zu meiner Zeit musste man so was noch selbst herausfinden."
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "lola": {
+  "first": [
+   "Oh, ein neuer Mitspieler. Ich bin Lola, und du siehst nach einem guten Blatt aus, {name}.",
+   "Eine neue Karte im Spiel! Ich bin Lola, und keine Sorge, {name}, ich beiße nur am Kartentisch.",
+   "Ich bin Lola. Ich mische Karten und manchmal die Stadt auf, aber heute nur zum Spaß, {name}."
+  ],
+  "greet": [
+   "Schau an, {name}. Mein Lieblingsblatt ist wieder im Spiel.",
+   "{name}! Na, Glück gehabt seit dem letzten Mal?",
+   "Hallo, {name}. Du kommst wie gerufen, mir war gerade langweilig.",
+   "Ah, du wieder. Die Karten haben mir schon geflüstert, dass du kommst.",
+   "Na, Glückspilz? Oder heute eher Pechvogel?",
+   "Nimm Platz, ich teile gerade aus. Nur zugucken ist auch erlaubt."
+  ],
+  "chat": [
+   "Im Casino kenne ich jede Ecke. Frag nicht, woher, eine Dame verrät ihr Blatt nicht.",
+   "Wer was unter der Hand sucht, fragt besser nicht mich. Ich weiß von nichts, und das sehr genau.",
+   "Ottokar schaut mir ständig auf die Finger. Soll er, da gibt es nichts zu sehen, nur zu staunen.",
+   "Wanda hat mich mal vor die Tür gesetzt. Ein Missverständnis, das Ass lag wirklich schon da.",
+   "Jakob setzt jeden Tag alles auf die nächste Ader. Immer all in, der spielt höher als ich.",
+   "Ehrliche Arbeit bewundere ich sehr. Am liebsten aus der Ferne, mit einem Glas in der Hand.",
+   "Basil hütet die Scheine, ich die Karten. Diskret sind wir beide, nur lächle ich dabei.",
+   "Die meisten unterschätzen mich. Ich lasse sie, das ist mein bester Trumpf.",
+   "Alma zeigt jedem ihr ganzes Blatt, reizend. Ich halte meins lieber verdeckt.",
+   "Heute liegt was in der Luft. An solchen Tagen passe ich lieber und schaue erst mal zu."
+  ],
+  "deflect": [
+   "Ich passe. Frag mich was Leichteres, oder misch erst mal neu.",
+   "Entschuldige, ich habe gerade gezählt. Was genau, verrate ich nicht.",
+   "Das Blatt kann ich nicht lesen. Spiel es mir ein andermal noch mal aus.",
+   "Netter Versuch. Aber so leicht lockst du mich nicht aus der Reserve.",
+   "Pst, nicht so laut. Ich versuche gerade, unauffällig auszusehen."
+  ],
+  "hit": [
+   "He! Die Hände gehören auf den Tisch, nicht auf mich.",
+   "Autsch. Schlechter Verlierer, was?",
+   "Na, na. Wer so spielt, fliegt aus jeder Runde.",
+   "Vorsicht. Das war ein ganz schlechter Zug, und ich merke mir jeden."
+  ],
+  "hint": [
+   "Nicht umdrehen, einfach zuhören. {hint}",
+   "Ich lege mal eine Karte offen auf den Tisch. {hint}",
+   "Ein kleiner Tipp, weil du mir sympathisch bist. {hint}",
+   "{hint} Mehr verrate ich nicht, ein gutes Blatt spielt man langsam aus."
+  ],
+  "shop": [],
+  "thanks": []
+ }
+}

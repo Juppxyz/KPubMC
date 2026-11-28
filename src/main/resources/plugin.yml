@@ -63,6 +63,11 @@ commands:
   mvtp:
   mvload:
   tabtps: # TEMPORARY debug
+  dorf:
+    usage: /<command> [liste|spawn|entfernen|angebot|laeden|ki|texte|vergessen]
+  sag:
+    aliases: [sagen, antworten]
+    usage: /<command> <Text>
   leistung:
     aliases: [perf]
     usage: /<command> [start|stop|status|berichte]

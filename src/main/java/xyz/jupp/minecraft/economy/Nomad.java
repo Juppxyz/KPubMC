@@ -181,6 +181,19 @@ public final class Nomad {
             new Special(Material.SHULKER_SHELL, 4, 400),
             new Special(Material.DRAGON_BREATH, 8, 300));
 
+    /** A good from the special contracts: it needs an adventure, so nobody should hand it out for a few Schilling. */
+    public static boolean needsAdventure(@NotNull Material material) {
+        for (Special special : SPECIALS) {
+            if (special.material() == material) return true;
+        }
+        return false;
+    }
+
+    /** A good a themed contract can ask for (everyday things a team gathers or crafts itself). */
+    public static boolean isTaskGood(@NotNull Material material) {
+        return TASK_THEMES.containsKey(material);
+    }
+
     // The redemption list, it decides over the table (no admin command yet): changed points are taken over, items that
     // are no longer listed are switched off. Contracts are the main source of team points, so the list pays little.
     private static final Map<Material, Integer> DEFAULT_REDEEMABLES = Map.ofEntries(

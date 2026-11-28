@@ -638,6 +638,50 @@ public final class Database {
                 sign_y    INTEGER NOT NULL,
                 sign_z    INTEGER NOT NULL,
                 sign_line INTEGER NOT NULL DEFAULT 1 CHECK (sign_line BETWEEN 0 AND 3)
+            )""",
+            // the town shops: bundles sold per day, shop and offer, for all players together and per player
+            """
+            CREATE TABLE IF NOT EXISTS town_stock (
+                day   DATE    NOT NULL,
+                shop  TEXT    NOT NULL,
+                offer TEXT    NOT NULL,
+                sold  INTEGER NOT NULL DEFAULT 0 CHECK (sold >= 0),
+                PRIMARY KEY (day, shop, offer)
+            )""",
+            """
+            CREATE TABLE IF NOT EXISTS town_purchases (
+                day         DATE    NOT NULL,
+                shop        TEXT    NOT NULL,
+                offer       TEXT    NOT NULL,
+                player_uuid UUID    NOT NULL,
+                quantity    INTEGER NOT NULL DEFAULT 0 CHECK (quantity >= 0),
+                spent       BIGINT  NOT NULL DEFAULT 0,
+                PRIMARY KEY (day, shop, offer, player_uuid)
+            )""",
+            // what a villager of the town remembers about a player (town/TalkMemory), and what the smalltalk model cost per month
+            """
+            CREATE TABLE IF NOT EXISTS town_memory (
+                player_uuid UUID    NOT NULL,
+                npc         TEXT    NOT NULL,
+                talks       INTEGER NOT NULL DEFAULT 0,
+                first_talk  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                last_talk   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                notes       TEXT    NOT NULL DEFAULT '',
+                history     TEXT    NOT NULL DEFAULT '',
+                hints       TEXT    NOT NULL DEFAULT '',
+                PRIMARY KEY (player_uuid, npc)
+            )""",
+            """
+            CREATE TABLE IF NOT EXISTS town_ai_usage (
+                month         TEXT   NOT NULL,
+                provider      TEXT   NOT NULL,
+                requests      BIGINT NOT NULL DEFAULT 0,
+                failures      BIGINT NOT NULL DEFAULT 0,
+                input_tokens  BIGINT NOT NULL DEFAULT 0,
+                cached_tokens BIGINT NOT NULL DEFAULT 0,
+                output_tokens BIGINT NOT NULL DEFAULT 0,
+                micro_usd     BIGINT NOT NULL DEFAULT 0,
+                PRIMARY KEY (month, provider)
             )"""
     );
 

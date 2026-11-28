@@ -109,7 +109,9 @@ public final class SeasonReset {
             "bauamt_orders", "bauamt_damage",
             "bounties", "bounty_pledges",
             // the casino till starts over with its start capital (Casino.load)
-            "casino_till", "casino_ledger");
+            "casino_till", "casino_ledger",
+            // the town shops' sales of the day
+            "town_stock", "town_purchases");
 
     /**
      * Kept: the admins' setup and logs; the catalog and services only lose their demand. The Bauamt's register of
@@ -118,7 +120,9 @@ public final class SeasonReset {
      */
     static final List<String> KEEP = List.of(
             "market_items", "market_services", "market_adjustments", "market_meta", "command_log",
-            "bauamt_templates", "bauamt_maps", "bauamt_builds", "jail_cells", "wanted_board", "death_board", "map_spawn", "map_areas");
+            "bauamt_templates", "bauamt_maps", "bauamt_builds", "jail_cells", "wanted_board", "death_board", "map_spawn", "map_areas",
+            // the villagers still know their regulars in a new season; the model's bill does not start over with it either
+            "town_memory", "town_ai_usage");
 
     /** market_meta keys that belong to the season; the others (one-time migrations, catalog version) stay. */
     static final List<String> SEASON_META = List.of(

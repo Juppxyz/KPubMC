@@ -63,6 +63,24 @@ public class ConfigManager {
     private static volatile boolean aiReview = true;
     private static volatile String openAiModel = "gpt-5-mini";
     private static volatile String openAiApiKey = "";
+    // the villagers' smalltalk (town/TownAi): off without a key; provider "anthropic" or "openai"
+    private static volatile boolean npcAi = true;
+    private static volatile String npcAiProvider = "anthropic";
+    private static volatile String anthropicApiKey = "";
+    private static volatile String anthropicModel = "claude-haiku-5-5";
+    private static volatile String npcOpenAiModel = "gpt-6-luna";
+    private static volatile String npcOpenAiReasoning = "none";
+    // another endpoint than the provider's own (a proxy, a test server), empty: the provider's
+    private static volatile String npcAiBaseUrl = "";
+    // the most the smalltalk may cost in a month (euros, counted one to one from dollars); then fixed lines only
+    private static volatile double npcAiMonthlyBudget = 40.0;
+    // dollars per million tokens of the chosen model (Claude Haiku 5.5 and gpt-6-luna: 0.10 in, 0.50 out)
+    private static volatile double npcAiPriceInput = 0.10;
+    private static volatile double npcAiPriceOutput = 0.50;
+    // answers of the model one player gets per day, then fixed lines
+    private static volatile int npcAiPerPlayerDaily = 60;
+    // the villagers of the town turn their head to a player standing in front of them
+    private static volatile boolean npcLookAt = true;
     private static volatile LocalDateTime endUnlock = null;
     private static volatile LocalDateTime netherUnlock = null;
     // progressive nether transfer tax, sorted by 'from'; immutable list, replaced as a whole on reload
@@ -109,6 +127,18 @@ public class ConfigManager {
             aiReview = !"false".equalsIgnoreCase(optString(config, "aiReview", "true"));
             openAiModel = optString(config, "openAiModel", "gpt-5-mini");
             openAiApiKey = optString(config, "openAiApiKey", "").trim();
+            npcAi = !"false".equalsIgnoreCase(optString(config, "npcAi", "true"));
+            npcAiProvider = optString(config, "npcAiProvider", "anthropic").trim().toLowerCase(Locale.ROOT);
+            anthropicApiKey = optString(config, "anthropicApiKey", "").trim();
+            anthropicModel = optString(config, "anthropicModel", "claude-haiku-5-5").trim();
+            npcOpenAiModel = optString(config, "npcOpenAiModel", "gpt-6-luna").trim();
+            npcOpenAiReasoning = optString(config, "npcOpenAiReasoning", "none").trim();
+            npcAiBaseUrl = optString(config, "npcAiBaseUrl", "").trim();
+            npcAiMonthlyBudget = Math.max(0, optDouble(config, "npcAiMonthlyBudget", 40.0));
+            npcAiPriceInput = Math.max(0, optDouble(config, "npcAiPriceInput", 0.10));
+            npcAiPriceOutput = Math.max(0, optDouble(config, "npcAiPriceOutput", 0.50));
+            npcAiPerPlayerDaily = Math.max(0, optInt(config, "npcAiPerPlayerDaily", 60));
+            npcLookAt = !"false".equalsIgnoreCase(optString(config, "npcLookAt", "true"));
             endUnlock = parseDateTime(optString(config, "endUnlock", ""), "endUnlock");
             netherUnlock = parseDateTime(optString(config, "netherUnlock", ""), "netherUnlock");
             netherTransferTaxBrackets = parseBrackets(config.get("netherTransferTaxBrackets"));
@@ -171,6 +201,18 @@ public class ConfigManager {
     public boolean isAiReview() { return aiReview; }
     public String getOpenAiModel() { return openAiModel; }
     public String getOpenAiApiKey() { return openAiApiKey; }
+    public boolean isNpcAi() { return npcAi; }
+    public String getNpcAiProvider() { return npcAiProvider; }
+    public String getAnthropicApiKey() { return anthropicApiKey; }
+    public String getAnthropicModel() { return anthropicModel; }
+    public String getNpcOpenAiModel() { return npcOpenAiModel; }
+    public String getNpcOpenAiReasoning() { return npcOpenAiReasoning; }
+    public String getNpcAiBaseUrl() { return npcAiBaseUrl; }
+    public double getNpcAiMonthlyBudget() { return npcAiMonthlyBudget; }
+    public double getNpcAiPriceInput() { return npcAiPriceInput; }
+    public double getNpcAiPriceOutput() { return npcAiPriceOutput; }
+    public int getNpcAiPerPlayerDaily() { return npcAiPerPlayerDaily; }
+    public boolean isNpcLookAt() { return npcLookAt; }
     public LocalDateTime getEndUnlock() { return endUnlock; }
     public LocalDateTime getNetherUnlock() { return netherUnlock; }
     public DntLootRules getDntLootRules() { return dntLootRules; }

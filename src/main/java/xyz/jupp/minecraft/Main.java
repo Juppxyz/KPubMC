@@ -43,6 +43,12 @@ import xyz.jupp.minecraft.jail.JailCells;
 import xyz.jupp.minecraft.jail.PrisonListener;
 import xyz.jupp.minecraft.jail.WantedBoard;
 import xyz.jupp.minecraft.listener.*;
+import xyz.jupp.minecraft.town.Shops;
+import xyz.jupp.minecraft.town.TownAi;
+import xyz.jupp.minecraft.town.TownListener;
+import xyz.jupp.minecraft.town.TownNpcs;
+import xyz.jupp.minecraft.town.TownRepository;
+import xyz.jupp.minecraft.town.TownTexts;
 import xyz.jupp.minecraft.utils.*;
 
 public final class Main extends JavaPlugin {
@@ -118,6 +124,10 @@ public final class Main extends JavaPlugin {
         PerfCommand perf = new PerfCommand();
         this.getCommand("leistung").setExecutor(perf);
         this.getCommand("leistung").setTabCompleter(perf);
+        TownCommand town = new TownCommand();
+        this.getCommand("dorf").setExecutor(town);
+        this.getCommand("dorf").setTabCompleter(town);
+        this.getCommand("sag").setExecutor(new SayCommand());
     }
 
     private void registerListener() {
@@ -151,6 +161,7 @@ public final class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new PrisonListener(), this);
         Bukkit.getPluginManager().registerEvents(new Deputies(), this);
         Bukkit.getPluginManager().registerEvents(new ChatPrompt(), this);
+        Bukkit.getPluginManager().registerEvents(new TownListener(), this);
 
         // afk
         Bukkit.getPluginManager().registerEvents(new AfkListener(), this);
@@ -171,6 +182,7 @@ public final class Main extends JavaPlugin {
         DeathBoardCommand.BOARD.startTask();
         HoverSpin.start();
         Deputies.startTask();
+        TownNpcs.start();
     }
 
 
@@ -226,6 +238,12 @@ public final class Main extends JavaPlugin {
         int contracts = Bounties.load();
         Logger.console("loaded " + jailCells + " ready jail cells, " + boardSpots + " wanted board spots, " + deathSpots
                 + " death board spots, " + contracts + " open contracts");
+        // the villagers of the town: their shops, what they say, what was sold today and what the smalltalk has cost
+        Shops.load();
+        Logger.console("loaded " + Shops.all().size() + " town shops, town texts: " + TownTexts.load());
+        TownRepository.load();
+        TownNpcs.load();
+        TownAi.load();
         Logger.console("loaded " + Market.all().size() + " market items, " + Market.dailyOffers().size() + " daily offers, "
                 + Bauamt.templates().size() + " building templates, " + Bauamt.builds().size() + " builds");
         registerCommands();
@@ -247,6 +265,7 @@ public final class Main extends JavaPlugin {
         getServer().getScheduler().cancelTasks(this);
         // the deputies leave with KPubMC (PvpBot is still enabled: it loads first, so it is disabled after us)
         Deputies.shutdown();
+        TownAi.shutdown();
         awaitRunningWorkers(5_000L);
         MainThread.runPending();
         WarpView.refundPending();

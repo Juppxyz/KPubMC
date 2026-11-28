@@ -1,0 +1,187 @@
+package xyz.jupp.minecraft.town;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.Main;
+
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What the villagers say and know, read once at startup from three files of the plugin jar: {@code town/cast.json}
+ * (who they are: the persona an AI plays), {@code town/lines.json} (their fixed lines, used without an AI and for the
+ * small remarks at the counter) and {@code town/world.json} (what there is on the server, and the hints they drop).
+ * A file of the same name in {@code plugins/kpub/town/} replaces the built-in one, so texts can be changed without a
+ * new jar. Everything here is read on any thread after the load; a missing or broken file leaves plain defaults.
+ */
+public final class TownTexts {
+
+    private TownTexts() {}
+
+    /** The kinds of fixed lines. {name} stands for the player, {hint} (only in HINT) for the hint. */
+    public enum Kind {
+        /** the first time a player speaks to the villager */
+        FIRST,
+        /** hello to someone they know */
+        GREET,
+        /** a remark about themselves, the town or the day */
+        CHAT,
+        /** when the player says something and no AI answers */
+        DEFLECT,
+        /** when the player hits them */
+        HIT,
+        /** when the counter opens */
+        SHOP,
+        /** after a purchase */
+        THANKS,
+        /** how they pass on a hint, with {hint} */
+        HINT
+    }
+
+    public record Persona(@NotNull String about, @NotNull String persona, @NotNull String style, @NotNull List<String> topics) {}
+
+    public record Hint(@NotNull String id, @NotNull String topic, @NotNull String text) {}
+
+    private static final Map<Kind, List<String>> DEFAULT_LINES = Map.of(
+            Kind.FIRST, List.of("Ein neues Gesicht! Willkommen in der Stadt, {name}."),
+            Kind.GREET, List.of("Na, {name}? Auch wieder da.", "Tag, {name}."),
+            Kind.CHAT, List.of("Ruhiger Tag heute.", "Man kommt ja zu nichts."),
+            Kind.DEFLECT, List.of("Hm. Da fragst du den Falschen.", "Darüber muss ich erst nachdenken."),
+            Kind.HIT, List.of("He! Lass das.", "Aua! Was soll das?"),
+            Kind.SHOP, List.of("Schau dich ruhig um."),
+            Kind.THANKS, List.of("Danke dir!"),
+            Kind.HINT, List.of("Hab ich neulich gehört: {hint}"));
+
+    private static volatile Map<String, Persona> personas = Map.of();
+    private static volatile Map<String, Map<Kind, List<String>>> lines = Map.of();
+    private static volatile List<Hint> hints = List.of();
+    private static volatile String world = "";
+
+
+    /** Blocking (file access), in onEnable and on /dorf texte. Returns a short summary for the log. */
+    public static String load() {
+        Map<String, Persona> loadedPersonas = new HashMap<>();
+        JsonObject cast = read("cast.json");
+        if (cast != null) {
+            for (Map.Entry<String, JsonElement> entry : cast.entrySet()) {
+                if (!entry.getValue().isJsonObject()) continue;
+                JsonObject json = entry.getValue().getAsJsonObject();
+                loadedPersonas.put(entry.getKey(), new Persona(string(json, "about"), string(json, "persona"), string(json, "style"),
+                        strings(json.get("topics"))));
+            }
+        }
+
+        Map<String, Map<Kind, List<String>>> loadedLines = new HashMap<>();
+        JsonObject spoken = read("lines.json");
+        if (spoken != null) {
+            for (Map.Entry<String, JsonElement> entry : spoken.entrySet()) {
+                if (!entry.getValue().isJsonObject()) continue;
+                JsonObject json = entry.getValue().getAsJsonObject();
+                Map<Kind, List<String>> byKind = new EnumMap<>(Kind.class);
+                for (Kind kind : Kind.values()) {
+                    List<String> texts = strings(json.get(kind.name().toLowerCase()));
+                    if (!texts.isEmpty()) byKind.put(kind, texts);
+                }
+                loadedLines.put(entry.getKey(), byKind);
+            }
+        }
+
+        List<Hint> loadedHints = new ArrayList<>();
+        String loadedWorld = "";
+        JsonObject knowledge = read("world.json");
+        if (knowledge != null) {
+            loadedWorld = string(knowledge, "facts");
+            JsonElement array = knowledge.get("hints");
+            if (array != null && array.isJsonArray()) {
+                for (JsonElement element : array.getAsJsonArray()) {
+                    if (!element.isJsonObject()) continue;
+                    JsonObject json = element.getAsJsonObject();
+                    String id = string(json, "id");
+                    String text = string(json, "text");
+                    if (!id.isEmpty() && !text.isEmpty()) loadedHints.add(new Hint(id, string(json, "topic"), text));
+                }
+            }
+        }
+
+        personas = Map.copyOf(loadedPersonas);
+        lines = Map.copyOf(loadedLines);
+        hints = List.copyOf(loadedHints);
+        world = loadedWorld;
+        return loadedPersonas.size() + " personas, " + loadedLines.size() + " line sets, " + loadedHints.size() + " hints";
+    }
+
+    public static @NotNull Persona persona(@NotNull Resident resident) {
+        Persona persona = personas.get(resident.id());
+        return persona != null ? persona : new Persona("", "", "", List.of());
+    }
+
+    /** The resident's lines of that kind, plain defaults if they have none. Never empty. */
+    public static @NotNull List<String> lines(@NotNull Resident resident, @NotNull Kind kind) {
+        Map<Kind, List<String>> own = lines.get(resident.id());
+        List<String> texts = own == null ? null : own.get(kind);
+        return texts != null ? texts : DEFAULT_LINES.get(kind);
+    }
+
+    public static @NotNull List<Hint> hints() {
+        return hints;
+    }
+
+    /** What there is on the server, as background for the AI. */
+    public static @NotNull String world() {
+        return world;
+    }
+
+
+    /* files */
+
+    private static @Nullable JsonObject read(String name) {
+        Path override = Paths.get("").toAbsolutePath().resolve("plugins/kpub/town/" + name);
+        try {
+            String content;
+            if (Files.isRegularFile(override)) {
+                content = Files.readString(override, StandardCharsets.UTF_8);
+            } else {
+                try (InputStream in = Main.getInstance().getResource("town/" + name)) {
+                    if (in == null) {
+                        Main.getInstance().getSLF4JLogger().warn("town texts: town/{} is missing in the jar", name);
+                        return null;
+                    }
+                    content = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                }
+            }
+            JsonElement element = JsonParser.parseString(content);
+            if (element.isJsonObject()) return element.getAsJsonObject();
+            Main.getInstance().getSLF4JLogger().warn("town texts: {} is no JSON object", name);
+        } catch (Exception e) {
+            Main.getInstance().getSLF4JLogger().warn("town texts: {} could not be read: {}", name, e.toString());
+        }
+        return null;
+    }
+
+    private static String string(JsonObject json, String key) {
+        JsonElement element = json.get(key);
+        return element == null || !element.isJsonPrimitive() ? "" : element.getAsString().trim();
+    }
+
+    private static List<String> strings(@Nullable JsonElement element) {
+        if (element == null || !element.isJsonArray()) return List.of();
+        List<String> texts = new ArrayList<>();
+        for (JsonElement entry : (JsonArray) element) {
+            if (entry.isJsonPrimitive() && !entry.getAsString().isBlank()) texts.add(entry.getAsString().trim());
+        }
+        return List.copyOf(texts);
+    }
+
+}
