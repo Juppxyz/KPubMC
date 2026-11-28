@@ -83,7 +83,10 @@ public final class BlackMarketHandler {
     }
 
     public static void forceReroll() {
-        roll(System.currentTimeMillis() / HOUR_MILLIS);
+        long hour = System.currentTimeMillis() / HOUR_MILLIS;
+        // this roll counts for the running hour: the next isOpen() must not roll over it
+        lastRollHour.set(hour);
+        roll(hour);
     }
 
     /** Every item Morpheus can offer (for the admin command /customItem morpheus). */

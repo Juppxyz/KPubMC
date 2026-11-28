@@ -27,7 +27,8 @@ import static xyz.jupp.minecraft.economy.ShopView.named;
 import static xyz.jupp.minecraft.economy.ShopView.pane;
 
 /**
- * Morpheus' black market: no fixed price, the player haggles with him (see {@link Haggle}).
+ * Morpheus' black market: no fixed price, the player haggles with him (see {@link Haggle}). Only cash counts, and
+ * only cash the player carries: he does not answer an offer that cannot be paid on the spot.
  * Tax free, but a buyer is caught with a chance of {@link #CAUGHT_CHANCE} and is wanted for {@link #WANTED_HOURS} hours.
  */
 public final class BlackMarketView implements InventoryHolder {
@@ -55,6 +56,7 @@ public final class BlackMarketView implements InventoryHolder {
     private final Inventory inventory;
     private int offer;
     private long ignoreClicksUntil;
+    private boolean over;
 
     private BlackMarketView(Player viewer, int offerId, int offer) {
         this.viewer = viewer;
@@ -102,13 +104,14 @@ public final class BlackMarketView implements InventoryHolder {
         for (int slot = 0; slot < inventory.getSize(); slot++) inventory.setItem(slot, frame);
         Haggle.Talk talk = Haggle.talk(viewer.getUniqueId());
 
+        long cash = Cash.total(viewer);
         ItemStack item = BlackMarketHandler.getCurrentBlackMarketItem();
         if (item != null) {
             ItemMeta meta = item.getItemMeta();
             List<String> lore = new ArrayList<>(Text.legacyLore(meta.lore()) == null ? List.of() : Text.legacyLore(meta.lore()));
             lore.add("");
             lore.add("§7Morpheus will: §c" + talk.asking() + " Schilling");
-            lore.add("§7Dein Bargeld: §f" + Cash.total(viewer) + " Schilling");
+            lore.add("§7Dein Bargeld: §f" + cash + " Schilling");
             lore.add("§7Nur Bargeld. Steuerfrei, aber nicht ohne Risiko.");
             meta.lore(Text.lore(lore));
             item.setItemMeta(meta);
@@ -119,15 +122,19 @@ public final class BlackMarketView implements InventoryHolder {
                 (step < 0 ? "§c-" : "§a+") + String.format("%,d", Math.abs(step)).replace(',', '.'), List.of("§7Angebot ändern"))));
         inventory.setItem(SLOT_OFFER, named(Material.GOLD_NUGGET, "§eDein Angebot: " + Main.getCurrencyName(offer),
                 List.of("§7Stell dein Angebot mit den", "§7Knöpfen links und rechts ein.")));
-        inventory.setItem(SLOT_SUBMIT, named(Material.LIME_CONCRETE, "§a§lAngebot machen",
-                List.of("§7Du bietest: §f" + offer + " Schilling", "", "§e» Linksklick")));
+        // the buttons already say when the cash is not enough (the click then changes nothing)
+        boolean offerPayable = cash >= toNotes(Math.min(offer, talk.asking()));
+        inventory.setItem(SLOT_SUBMIT, named(Material.LIME_CONCRETE, "§a§lAngebot machen", offerPayable
+                ? List.of("§7Du bietest: §f" + offer + " Schilling", "", "§e» Linksklick")
+                : List.of("§7Du bietest: §f" + offer + " Schilling", "§cSo viel Bargeld hast du nicht dabei.")));
         inventory.setItem(SLOT_MOOD, switch (talk.patience()) {
             case 3 -> named(Material.LIME_DYE, "§aMorpheus wirkt gelassen", List.of());
             case 2 -> named(Material.YELLOW_DYE, "§eMorpheus wirkt genervt", List.of());
             default -> named(Material.RED_DYE, "§cMorpheus ist kurz vorm Platzen", List.of());
         });
-        inventory.setItem(SLOT_ACCEPT, named(Material.GOLD_INGOT, "§6Für " + talk.asking() + " Schilling kaufen",
-                List.of("§7Morpheus' Preis annehmen", "", "§e» Linksklick")));
+        inventory.setItem(SLOT_ACCEPT, named(Material.GOLD_INGOT, "§6Für " + talk.asking() + " Schilling kaufen", cash >= toNotes(talk.asking())
+                ? List.of("§7Morpheus' Preis annehmen", "", "§e» Linksklick")
+                : List.of("§7Morpheus' Preis annehmen", "§cSo viel Bargeld hast du nicht dabei.")));
     }
 
 
@@ -135,13 +142,15 @@ public final class BlackMarketView implements InventoryHolder {
 
     public void handleClick(@NotNull InventoryClickEvent event, @NotNull Player player) {
         event.setCancelled(true);
+        if (over) return;
         if (event.getClickedInventory() != inventory) return;
         if (System.currentTimeMillis() < ignoreClicksUntil) return;
         ClickType click = event.getClick();
         if (click != ClickType.LEFT && click != ClickType.RIGHT) return;
-        if (offerId != BlackMarketHandler.currentOffer()) {
+        // isOpen() also does the hourly roll that is due: a menu held open over the full hour must not sell the old offer
+        if (!BlackMarketHandler.isOpen() || offerId != BlackMarketHandler.currentOffer()) {
             player.sendMessage(prefix() + "Zu spät, das ist weg.");
-            Tasks.sync(player::closeInventory);
+            end(player);
             return;
         }
         int slot = event.getRawSlot();
@@ -162,6 +171,17 @@ public final class BlackMarketView implements InventoryHolder {
     }
 
     private void makeOffer(Player player) {
+        /*
+         * Only cash on the table counts: Morpheus does not answer an offer the player cannot pay right now. Otherwise
+         * a player without cash learns for free which offers he would take (the deal fails at the payment, the talk
+         * goes on), and a lower offer after such a deal gets a counter offer above the price he just agreed to.
+         */
+        int needed = toNotes(Math.min(offer, Haggle.talk(player.getUniqueId()).asking()));
+        long cash = Cash.total(player);
+        if (cash < needed) {
+            tooLittleCash(player, "Biete nur, was du auch bar dabeihast. §7(Angebot " + needed + " Schilling, du hast " + cash + " in Scheinen)");
+            return;
+        }
         Haggle.Result result = Haggle.offer(player.getUniqueId(), offer);
         switch (result.answer()) {
             case DEAL -> buy(player, result.price());
@@ -175,29 +195,50 @@ public final class BlackMarketView implements InventoryHolder {
             case INSULTED -> {
                 player.sendMessage(prefix() + "§cVon so jemandem lasse ich mich nicht abziehen! Verschwinde.");
                 player.playSound(player, Sound.ENTITY_VINDICATOR_HURT, 1f, 0.7f);
-                Tasks.sync(player::closeInventory);
+                end(player);
             }
             case GAVE_UP -> {
                 player.sendMessage(prefix() + "§cGenug geredet. Du verschwendest meine Zeit.");
                 player.playSound(player, Sound.ENTITY_VINDICATOR_HURT, 1f, 0.7f);
-                Tasks.sync(player::closeInventory);
+                end(player);
             }
         }
     }
 
+    /*
+     * The talk is over (sold, refused, offer gone). The menu only closes with the next tick; a second click that
+     * arrives before that must not start a new talk with full patience or buy from a Morpheus who just refused.
+     */
+    private void end(Player player) {
+        over = true;
+        Tasks.sync(player::closeInventory);
+    }
+
+    // the smallest note is 10: a price is always paid exactly, never with lost change
+    private static int toNotes(int amount) {
+        return (amount + 9) / 10 * 10;
+    }
+
+    // nothing changes in the talk; the menu stays open and shows the cash the player has now
+    private void tooLittleCash(Player player, String line) {
+        player.playSound(player, Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 2f);
+        player.sendMessage(prefix() + line);
+        // a double click must not send the line twice
+        ignoreClicksUntil = System.currentTimeMillis() + CLICK_COOLDOWN_MILLIS;
+        render();
+    }
+
     // tax free and only cash, paid on the main thread; the item is reserved first, so two players cannot buy the same one
     private void buy(Player player, int agreed) {
-        // the smallest note is 10: a price is always paid exactly, never with lost change
-        int price = (agreed + 9) / 10 * 10;
+        int price = toNotes(agreed);
         if (!BlackMarketHandler.reserve(offerId)) {
             player.sendMessage(prefix() + "Zu spät, das hat gerade jemand anderes gekauft.");
-            Tasks.sync(player::closeInventory);
+            end(player);
             return;
         }
         if (!Cash.pay(player, price)) {
             BlackMarketHandler.release(offerId);
-            player.playSound(player, Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 2f);
-            player.sendMessage(prefix() + "Ich nehme nur Bares, und davon hast du zu wenig. §7(" + price + " Schilling in Scheinen, du hast "
+            tooLittleCash(player, "Ich nehme nur Bares, und davon hast du zu wenig. §7(" + price + " Schilling in Scheinen, du hast "
                     + Cash.total(player) + ")");
             return;
         }
@@ -212,7 +253,7 @@ public final class BlackMarketView implements InventoryHolder {
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.4f, 0.2f);
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 2f, 2f);
         Haggle.finish(player.getUniqueId());
-        Tasks.sync(player::closeInventory);
+        end(player);
         BlackMarketHandler.forceReroll();
         if (ThreadLocalRandom.current().nextDouble() < CAUGHT_CHANCE) {
             player.sendMessage(prefix() + "Psst... ich glaube, man hat dich gesehen. Pass auf dich auf.");

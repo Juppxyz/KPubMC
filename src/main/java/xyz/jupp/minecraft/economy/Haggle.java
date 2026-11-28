@@ -20,8 +20,8 @@ final class Haggle {
     // offers below this share of the secret price are an insult
     static final double INSULT_SHARE = 0.7;
     static final int PATIENCE = 3;
-    // what he wants above the secret price per patience left beyond the last try (3 left: +20 %, 2: +10 %, 1: +0 %)
-    static final double GIVE_IN_STEP = 0.1;
+    // percent he wants above the secret price per patience left beyond the last try (3 left: +20 %, 2: +10 %, 1: +0 %)
+    static final int GIVE_IN_PERCENT = 10;
 
     enum Answer { DEAL, COUNTER, INSULTED, GAVE_UP }
 
@@ -69,13 +69,21 @@ final class Haggle {
         // he comes closer, but never below what he wants in the next round
         int middle = (int) (Math.round((talk.asking() + amount) / 2.0 / 50.0) * 50);
         int asking = Math.min(talk.asking(), Math.max(wants(secret, patience), middle));
+        // the offer already is what he would ask for next (his price sat a few Schilling above it, the menu only
+        // moves in hundreds): a deal, not "3100? Für 3100 gehört es dir." and a lost round
+        if (asking <= amount) return new Result(Answer.DEAL, amount);
         talks.put(player, new Talk(talk.offerId(), asking, amount, patience));
         return new Result(Answer.COUNTER, asking);
     }
 
-    // the lowest offer he accepts with this much patience left, a multiple of 10 (the smallest note)
+    /*
+     * The lowest offer he accepts with this much patience left, rounded up to a multiple of 10 (the smallest note).
+     * Whole numbers only: as a double, secret * 1.1 can land a hair above the true value (11000 * 1.1 =
+     * 12100.000000000002) and rounding up then asks for a note more than the promised +10 %.
+     */
     private static int wants(int secret, int patience) {
-        return (int) (Math.ceil(secret * (1 + GIVE_IN_STEP * (patience - 1)) / 10.0) * 10);
+        long percent = 100 + GIVE_IN_PERCENT * (patience - 1);
+        return (int) ((secret * percent + 999) / 1000 * 10);
     }
 
     private static void refuse(UUID player) {
