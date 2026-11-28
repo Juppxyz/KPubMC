@@ -27,6 +27,9 @@ import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.weather.LightningStrikeEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.potion.PotionType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.utils.Locations;
@@ -74,7 +77,23 @@ public class SpawnListener implements Listener {
             event.setUseInteractedBlock(Event.Result.DENY);
             return;
         }
+        // inside too, for food and drink: a full cancel also refuses the item, so nobody could drink at the saloon's bar
+        // or eat with a wall in reach. Everything else an item does to a block stays off.
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && isFoodOrDrink(event.getItem())) {
+            event.setUseInteractedBlock(Event.Result.DENY);
+            return;
+        }
         event.setCancelled(true);
+    }
+
+    // eaten or drunk without changing a block: no water bottle (it turns dirt into mud)
+    private static boolean isFoodOrDrink(@Nullable ItemStack item) {
+        if (item == null) return false;
+        Material type = item.getType();
+        if (type == Material.POTION) {
+            return item.getItemMeta() instanceof PotionMeta potion && potion.getBasePotionType() != PotionType.WATER;
+        }
+        return type == Material.MILK_BUCKET || type.isEdible();
     }
 
     // placed against a block outside the spawn, the new block may still land inside
