@@ -246,13 +246,20 @@ public final class Market {
                     Bukkit.broadcast(announcement);
                 }
                 ShopView.refreshAll();
+                // the frames at the stall show the offers of the day
+                OfferFrames.refresh();
                 TabListUtil.updateTabForAll();
             });
             // the AI review last: its request can take minutes and holds nothing else back
             try {
                 if (MarketReview.due(today)) {
                     if (snapshot == null) snapshot = Economy.snapshot(today);
-                    if (snapshot != null && MarketReview.run(today, snapshot)) Tasks.sync(ShopView::refreshAll);
+                    if (snapshot != null && MarketReview.run(today, snapshot)) {
+                        Tasks.sync(() -> {
+                            ShopView.refreshAll();
+                            OfferFrames.refresh();
+                        });
+                    }
                 }
             } catch (RuntimeException e) {
                 Main.getInstance().getSLF4JLogger().warn("AI market review could not start: {}", e.toString());

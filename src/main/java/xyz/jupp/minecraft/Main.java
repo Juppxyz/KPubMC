@@ -183,6 +183,7 @@ public final class Main extends JavaPlugin {
         WantedBoard.BOARD.startTask();
         DeathBoardCommand.BOARD.startTask();
         HoverSpin.start();
+        xyz.jupp.minecraft.economy.OfferFrames.start();
         Deputies.startTask();
         TownNpcs.start();
     }

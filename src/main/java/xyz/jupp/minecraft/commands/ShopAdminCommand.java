@@ -16,6 +16,7 @@ import xyz.jupp.minecraft.economy.Market;
 import xyz.jupp.minecraft.economy.MarketItem;
 import xyz.jupp.minecraft.economy.MarketRepository;
 import xyz.jupp.minecraft.economy.MarketReview;
+import xyz.jupp.minecraft.economy.OfferFrames;
 import xyz.jupp.minecraft.economy.ServiceOffer;
 import xyz.jupp.minecraft.economy.Services;
 import xyz.jupp.minecraft.economy.ShopView;
@@ -36,7 +37,7 @@ import java.util.function.Supplier;
  */
 public class ShopAdminCommand implements TabExecutor {
 
-    private static final List<String> SUBCOMMANDS = List.of("info", "set", "add", "remove", "rotate", "reset", "reload", "verlauf", "undo", "dienst");
+    private static final List<String> SUBCOMMANDS = List.of("info", "set", "add", "remove", "rotate", "reset", "reload", "verlauf", "undo", "dienst", "rahmen");
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
@@ -77,6 +78,7 @@ public class ShopAdminCommand implements TabExecutor {
             case "verlauf" -> history(sender);
             case "undo" -> undo(sender, args);
             case "dienst" -> service(sender, args);
+            case "rahmen" -> frames(sender, args);
             default -> help(sender);
         }
         return true;
@@ -95,6 +97,36 @@ public class ShopAdminCommand implements TabExecutor {
         sender.sendMessage("§8» §a/shopadmin undo <Nr> §8- Anpassung rückgängig machen");
         sender.sendMessage("§8» §a/shopadmin dienst <Name> [Feld Wert] §8- Effekte & Dienste (Felder: "
                 + String.join(", ", Services.EDITABLE_COLUMNS.keySet()) + ")");
+        sender.sendMessage("§8» §a/shopadmin rahmen [liste|leeren] §8- Rahmen markieren, die die Tagesangebote zeigen (auch im Menü /wirtschaft)");
+    }
+
+    // the item frames at the stall that show the offers of the day (economy/OfferFrames)
+    private static void frames(CommandSender sender, String[] args) {
+        String action = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "liste" -> {
+                List<net.kyori.adventure.text.Component> lines = OfferFrames.list();
+                sender.sendMessage(Main.getChatPrefix() + "§fRahmen mit Tagesangeboten §7(in geladenen Chunks): §f" + lines.size());
+                lines.forEach(sender::sendMessage);
+                if (lines.isEmpty()) sender.sendMessage("§7Noch keine. Markieren: §f/shopadmin rahmen");
+            }
+            case "leeren" -> sender.sendMessage(Main.getChatPrefix() + "§f" + OfferFrames.clear() + " Rahmen sind nicht mehr markiert und wieder leer "
+                    + "§7(nur die in geladenen Chunks)§f.");
+            case "" -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(Main.getChatPrefix() + "§cNur im Spiel: Rahmen markiert man mit einem Rechtsklick. §7/shopadmin rahmen liste|leeren");
+                    return;
+                }
+                if (OfferFrames.toggleMarking(player)) {
+                    sender.sendMessage(Main.getChatPrefix() + "§fRahmen markieren ist §aan§f. §7Fertig: §f/shopadmin rahmen §7(oder im Menü §f/wirtschaft§7)");
+                    OfferFrames.explain(sender);
+                } else {
+                    sender.sendMessage(Main.getChatPrefix() + "§fRahmen markieren ist §caus§f. §7" + OfferFrames.count()
+                            + " Rahmen zeigen die Tagesangebote (§f/shopadmin rahmen liste§7).");
+                }
+            }
+            default -> sender.sendMessage(Main.getChatPrefix() + "§f/shopadmin rahmen §7(markieren an/aus) §8| §fliste §8| §fleeren");
+        }
     }
 
     private static void info(CommandSender sender, Material material) {
@@ -377,6 +409,8 @@ public class ShopAdminCommand implements TabExecutor {
         }, message -> {
             sender.sendMessage(Main.getChatPrefix() + message);
             ShopView.refreshAll();
+            // new offers, or a good taken out of the catalog: the frames at the stall follow
+            OfferFrames.refresh();
         });
     }
 
@@ -390,7 +424,8 @@ public class ShopAdminCommand implements TabExecutor {
         String current = args[args.length - 1].toLowerCase(Locale.ROOT);
         List<String> options = switch (args.length) {
             case 1 -> SUBCOMMANDS;
-            case 2 -> Market.all().stream().map(item -> item.material().name().toLowerCase(Locale.ROOT)).sorted().toList();
+            case 2 -> args[0].equalsIgnoreCase("rahmen") ? List.of("liste", "leeren")
+                    : Market.all().stream().map(item -> item.material().name().toLowerCase(Locale.ROOT)).sorted().toList();
             case 3 -> switch (args[0].toLowerCase(Locale.ROOT)) {
                 case "set" -> List.copyOf(MarketRepository.EDITABLE_COLUMNS.keySet());
                 case "add" -> Arrays.stream(Category.values()).map(Enum::name).toList();

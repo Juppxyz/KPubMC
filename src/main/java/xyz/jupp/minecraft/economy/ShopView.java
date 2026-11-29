@@ -257,13 +257,15 @@ public final class ShopView implements InventoryHolder {
         List<MarketItem> goods = goods(tab);
         int pages = Math.max(1, (goods.size() + CONTENT_SIZE - 1) / CONTENT_SIZE);
         page = Math.min(page, pages - 1);
-        int slot = CONTENT_START;
-        for (MarketItem item : goods.subList(page * CONTENT_SIZE, Math.min(goods.size(), (page + 1) * CONTENT_SIZE))) {
-            inventory.setItem(slot, overviewItem(item));
-            contentSlots.put(slot, item.material());
-            slot++;
+        List<MarketItem> shown = goods.subList(page * CONTENT_SIZE, Math.min(goods.size(), (page + 1) * CONTENT_SIZE));
+        for (int slot = CONTENT_START; slot < CONTENT_START + CONTENT_SIZE; slot++) inventory.setItem(slot, null);
+        // the offers of the day stand in the middle of the window, a category fills its rows from the left
+        int[] centred = tab == Tab.DAILY ? centred(shown.size()) : null;
+        for (int i = 0; i < shown.size(); i++) {
+            int slot = centred == null ? CONTENT_START + i : centred[i];
+            inventory.setItem(slot, overviewItem(shown.get(i)));
+            contentSlots.put(slot, shown.get(i).material());
         }
-        for (; slot < CONTENT_START + CONTENT_SIZE; slot++) inventory.setItem(slot, null);
         if (goods.isEmpty()) inventory.setItem(31, named(Material.BARRIER, "§7Hier gibt es gerade nichts.", List.of()));
 
         if (page > 0) inventory.setItem(SLOT_PREVIOUS, named(Material.ARROW, "§f◀ Vorherige Seite", List.of("§7Seite " + page + " von " + pages)));
@@ -271,6 +273,26 @@ public final class ShopView implements InventoryHolder {
         if (tab == Tab.DAILY && Market.randomItemPrice() > 0) {
             inventory.setItem(SLOT_RANDOM, named(Material.EXPERIENCE_BOTTLE, "§5§oZufall", List.of("§7Ein zufälliges Tagesangebot,", "§7günstiger als im Schnitt.", "§7Ein Versuch pro Tag.", "", "§e» Klicken für Details")));
         }
+    }
+
+    /**
+     * The slots for a few goods that stand in the middle of the content rows: as few rows as it takes, as even as they
+     * get, each one centred. An even number leaves the middle column free, so both halves are the same. One row is the
+     * middle one of the three, two rows are the upper two.
+     */
+    static int[] centred(int count) {
+        int rows = count <= 9 ? 1 : count <= 18 ? 2 : 3;
+        int[] slots = new int[count];
+        int next = 0;
+        for (int row = 0; row < rows; row++) {
+            int inRow = count / rows + (row < count % rows ? 1 : 0);
+            int first = CONTENT_START + 9 * (rows == 1 ? 1 : row);
+            for (int i = 0; i < inRow; i++) {
+                int column = inRow % 2 == 1 ? (9 - inRow) / 2 + i : i < inRow / 2 ? 4 - inRow / 2 + i : 5 + i - inRow / 2;
+                slots[next++] = first + column;
+            }
+        }
+        return slots;
     }
 
     private static List<MarketItem> goods(Tab tab) {

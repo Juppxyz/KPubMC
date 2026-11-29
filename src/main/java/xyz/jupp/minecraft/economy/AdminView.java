@@ -1,6 +1,11 @@
 package xyz.jupp.minecraft.economy;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
@@ -39,15 +44,16 @@ import static xyz.jupp.minecraft.economy.ShopView.pane;
 import static xyz.jupp.minecraft.economy.ShopView.percent;
 
 /**
- * /wirtschaft, admins only: the economy at a glance, the switches of {@link AdminSettings}, emergency stops and three
- * monitoring pages (players online, what stands out in the last 24 hours, where the money flowed). Left click lowers
+ * /wirtschaft, admins only: the economy at a glance, the switches of {@link AdminSettings}, emergency stops, the
+ * Händler's frames for the offers of the day ({@link OfferFrames}) and three monitoring pages (players online, what
+ * stands out in the last 24 hours, where the money flowed). Left click lowers
  * or switches back, right click raises or switches on, shift + left click puts a setting back to its default.
  * Players never see these decisions as such (no dates, no "an admin closed it", only "closed" or "not in stock").
  * Every database read runs on a worker; the inventory is only touched on the main thread.
  */
 public final class AdminView implements InventoryHolder {
 
-    private enum Page { MAIN, PLAYERS, ALERTS, FLOWS }
+    private enum Page { MAIN, PLAYERS, ALERTS, FLOWS, FRAMES }
 
     private static final int SIZE = 54;
     private static final int SLOT_INFO = 4;
@@ -69,6 +75,16 @@ public final class AdminView implements InventoryHolder {
             28, AdminSettings.STOP_SHOP_SELL, 29, AdminSettings.STOP_SHOP_BUY, 30, AdminSettings.STOP_CHEST_SHOPS,
             31, AdminSettings.STOP_HONDO, 32, AdminSettings.STOP_BAUAMT, 33, AdminSettings.STOP_CASH,
             34, AdminSettings.STOP_CASINO, 35, AdminSettings.STOP_TOWN_SHOPS);
+    // main page: the Händler
+    private static final int SLOT_TRADER_LABEL = 36;
+    private static final int SLOT_FRAMES = 37;
+    // the page of the frames
+    private static final int SLOT_MARK = 19;
+    private static final int SLOT_ROTATE = 21;
+    private static final int SLOT_CLEAR = 23;
+    private static final int SLOT_FRAMES_HELP = 25;
+    private static final int FRAMES_FIRST = 27;
+    private static final int FRAMES_LAST = 44;
     // main page: monitoring
     private static final int SLOT_MONITOR_LABEL = 45;
     private static final int SLOT_PLAYERS = 47;
@@ -89,7 +105,11 @@ public final class AdminView implements InventoryHolder {
     private @Nullable Flows flows;
     // player head slot -> player (players page)
     private final Map<Integer, UUID> headSlots = new HashMap<>();
+    // slot -> marked frame (page of the frames)
+    private final Map<Integer, UUID> frameSlots = new HashMap<>();
     private boolean busy;
+    // the admin this menu was opened for (the first render happens before the window is open)
+    private @Nullable Player lastViewer;
 
     private record Info(long free, long brokeBelow, long recoveredAt, @Nullable String resetPending, long accounts,
                         long loansOpen, long loanCount, long debt, long bondsOwed, long depositsOwed,
@@ -119,9 +139,20 @@ public final class AdminView implements InventoryHolder {
     }
 
     public static void open(@NotNull Player player) {
+        open(player, Page.MAIN);
+    }
+
+    /** The menu on its page of the Händler's frames (after marking them in the world). */
+    public static void openFrames(@NotNull Player player) {
+        open(player, Page.FRAMES);
+    }
+
+    private static void open(Player player, Page page) {
         Tasks.supplyAsync(AdminView::info, info -> {
             if (!player.isOnline()) return;
             AdminView view = new AdminView(info);
+            view.page = page;
+            view.lastViewer = player;
             view.render();
             player.openInventory(view.inventory);
         });
@@ -229,6 +260,7 @@ public final class AdminView implements InventoryHolder {
         ItemStack frame = pane(Material.BLACK_STAINED_GLASS_PANE);
         for (int slot = 0; slot < SIZE; slot++) inventory.setItem(slot, frame);
         headSlots.clear();
+        frameSlots.clear();
         inventory.setItem(SLOT_INFO, infoItem());
         inventory.setItem(SLOT_CLOSE, named(Material.BARRIER, "§cSchließen", List.of()));
         switch (page) {
@@ -236,6 +268,7 @@ public final class AdminView implements InventoryHolder {
             case PLAYERS -> renderPlayers();
             case ALERTS -> renderAlerts();
             case FLOWS -> renderFlows();
+            case FRAMES -> renderFrames();
         }
     }
 
@@ -287,6 +320,12 @@ public final class AdminView implements InventoryHolder {
         stop(34, Material.GOLD_BLOCK, "Casino", "Einsätze und Gewinne im Casino-Plugin.");
         stop(35, Material.BELL, "Stadtläden", "Käufe in den Läden und Ständen der Stadtbewohner.");
 
+        inventory.setItem(SLOT_TRADER_LABEL, named(Material.ORANGE_STAINED_GLASS_PANE, "§6Händler §7▶", List.of()));
+        inventory.setItem(SLOT_FRAMES, named(Material.ITEM_FRAME, "§6Rahmen für die Tagesangebote", List.of(
+                "§7Rahmen am Stand des Händlers, die immer", "§7die Angebote des Tages zeigen.",
+                "§7Markiert (in geladenen Chunks): §f" + OfferFrames.count(), "",
+                "§e» Klick: Rahmen markieren und ansehen")));
+
         inventory.setItem(SLOT_MONITOR_LABEL, named(Material.LIGHT_BLUE_STAINED_GLASS_PANE, "§bÜberblick §7▶", List.of()));
         inventory.setItem(SLOT_PLAYERS, named(Material.PLAYER_HEAD, "§bSpieler online", List.of(
                 "§7Konto, Kredit, Schulden, Einnahmen der letzten",
@@ -302,6 +341,51 @@ public final class AdminView implements InventoryHolder {
         boolean stopped = AdminSettings.stopped(STOP_SLOTS.get(slot));
         inventory.setItem(slot, named(stopped ? Material.BARRIER : icon, (stopped ? "§c§lGESTOPPT: §f" : "§a") + what, List.of(
                 "§7" + detail, "", stopped ? "§e» Klick: wieder freigeben" : "§e» Shift + Klick: stoppen")));
+    }
+
+    // the frames at the Händler's stall: mark them, see them, new offers
+    private void renderFrames() {
+        inventory.setItem(SLOT_BACK, named(Material.ARROW, "§7Zurück", List.of()));
+        boolean marking = viewer() != null && OfferFrames.marking(viewer());
+        inventory.setItem(SLOT_MARK, named(marking ? Material.LIME_DYE : Material.ITEM_FRAME, "§fRahmen markieren: " + (marking ? "§aan" : "§caus"), marking
+                ? List.of("§7Du markierst gerade.", "", "§e» Klick: beenden")
+                : List.of("§7Schließt das Menü. Danach markiert ein", "§7Rechtsklick einen leeren Rahmen: der erste",
+                        "§7zeigt das 1. Tagesangebot, der zweite das 2.", "§7und so weiter. Ein Rechtsklick auf einen",
+                        "§7markierten nimmt ihn wieder heraus.", "§7Zurück ins Menü: der Knopf im Chat.", "", "§e» Klick: markieren")));
+        inventory.setItem(SLOT_ROTATE, named(Material.SUNFLOWER, "§fNeue Tagesangebote ziehen", List.of(
+                "§7Der Händler bekommt sofort neue Angebote", "§7(sonst jeden Tag um 0 Uhr), die Rahmen", "§7zeigen sie gleich.", "",
+                "§e» Shift + Klick: neu ziehen")));
+        inventory.setItem(SLOT_CLEAR, named(Material.BUCKET, "§fAlle Markierungen aufheben", List.of(
+                "§7Die Rahmen unten sind dann wieder leere,", "§7gewöhnliche Rahmen.", "", "§e» Shift + Klick: aufheben")));
+        inventory.setItem(SLOT_FRAMES_HELP, named(Material.BOOK, "§fSo geht es", List.of(
+                "§7Ein markierter Rahmen zeigt ein Stück des", "§7Angebots; den Namen sieht, wer hinschaut.",
+                "§7Spieler können es nicht herausnehmen, drehen", "§7oder den Rahmen abbauen, es fällt nie heraus.",
+                "§7Mehr Rahmen als Angebote: die letzten", "§7bleiben für den Tag leer.",
+                "§7Hier stehen nur Rahmen in geladenen Chunks.")));
+        List<OfferFrames.Marked> marked = OfferFrames.marked();
+        int slot = FRAMES_FIRST;
+        for (OfferFrames.Marked frame : marked) {
+            // the last slot says so if not everything fits
+            if (slot == FRAMES_LAST && marked.size() > FRAMES_LAST - FRAMES_FIRST + 1) {
+                inventory.setItem(slot, named(Material.GRAY_DYE, "§7+" + (marked.size() - (FRAMES_LAST - FRAMES_FIRST)) + " weitere Rahmen",
+                        List.of("§7Alle: §f/shopadmin rahmen liste")));
+                break;
+            }
+            Location at = frame.at();
+            frameSlots.put(slot, frame.id());
+            inventory.setItem(slot++, named(frame.offer() == null ? Material.ITEM_FRAME : frame.offer().material(), "§eRahmen " + (frame.index() + 1), List.of(
+                    frame.offer() == null ? "§7Heute leer: Es gibt weniger Angebote." : "§7Zeigt das " + (frame.index() + 1) + ". Tagesangebot.",
+                    "§7" + at.getWorld().getName() + " " + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ(), "",
+                    "§e» Klick: hingehen", "§e» Shift + Klick: Markierung aufheben")));
+        }
+        if (marked.isEmpty()) {
+            inventory.setItem(31, named(Material.GRAY_DYE, "§7Noch kein Rahmen markiert", List.of("§7Häng Rahmen auf und markier sie oben links.")));
+        }
+    }
+
+    // who looks at this menu (one player per view)
+    private @Nullable Player viewer() {
+        return inventory.getViewers().isEmpty() ? lastViewer : (Player) inventory.getViewers().getFirst();
     }
 
     private void renderPlayers() {
@@ -473,6 +557,10 @@ public final class AdminView implements InventoryHolder {
             });
             return;
         }
+        if (page == Page.FRAMES && slot != SLOT_BACK) {
+            framesClicked(player, slot, click == ClickType.SHIFT_LEFT || click == ClickType.SHIFT_RIGHT);
+            return;
+        }
         if (page != Page.MAIN) {
             if (slot == SLOT_BACK) {
                 load(player, AdminView::info, fresh -> {
@@ -490,6 +578,12 @@ public final class AdminView implements InventoryHolder {
                     lines.forEach(player::sendMessage);
                 });
             }
+            return;
+        }
+        if (slot == SLOT_FRAMES) {
+            page = Page.FRAMES;
+            render();
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
             return;
         }
         if (slot == SLOT_PLAYERS) {
@@ -572,6 +666,64 @@ public final class AdminView implements InventoryHolder {
             }
         }
         store(player, key, reset ? null : value);
+    }
+
+    private void framesClicked(Player player, int slot, boolean shift) {
+        if (slot == SLOT_MARK) {
+            if (!OfferFrames.toggleMarking(player)) {
+                render();
+                return;
+            }
+            // the frames are clicked in the world: out of the menu, with a button in the chat to come back
+            Tasks.sync(player::closeInventory);
+            player.sendMessage(Main.getChatPrefix() + "§fRahmen markieren ist §aan§f.");
+            OfferFrames.explain(player);
+            player.sendMessage(Text.section("§e» ").append(Component.text("[Fertig, zurück ins Menü]", NamedTextColor.GREEN)
+                    .clickEvent(ClickEvent.runCommand("/wirtschaft rahmen"))
+                    .hoverEvent(HoverEvent.showText(Component.text("Beendet das Markieren und zeigt die markierten Rahmen.")))));
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 2f);
+            return;
+        }
+        if (slot == SLOT_ROTATE) {
+            if (!shift) return;
+            load(player, () -> {
+                Market.rotate();
+                return info();
+            }, fresh -> {
+                info = fresh;
+                ShopView.refreshAll();
+                OfferFrames.refresh();
+                player.sendMessage(Main.getChatPrefix() + "§fDer Händler hat neue Tagesangebote.");
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
+            });
+            return;
+        }
+        if (slot == SLOT_CLEAR) {
+            if (!shift) return;
+            player.sendMessage(Main.getChatPrefix() + "§f" + OfferFrames.clear() + " Rahmen sind nicht mehr markiert und wieder leer.");
+            render();
+            return;
+        }
+        UUID frame = frameSlots.get(slot);
+        if (frame == null) return;
+        if (shift) {
+            if (OfferFrames.unmark(frame)) player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1.2f);
+            render();
+            return;
+        }
+        for (OfferFrames.Marked marked : OfferFrames.marked()) {
+            if (!marked.id().equals(frame)) continue;
+            Location to = marked.at();
+            to.setYaw(player.getLocation().getYaw());
+            to.setPitch(player.getLocation().getPitch());
+            Tasks.sync(() -> {
+                player.closeInventory();
+                player.teleport(to);
+            });
+            return;
+        }
+        // gone meanwhile
+        render();
     }
 
     // stores a setting on a worker, then shows the menu again
