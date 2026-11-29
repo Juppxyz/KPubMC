@@ -139,7 +139,12 @@ public final class Nomad {
         for (Task task : TASK_POOL) TASK_THEMES.put(task.material(), task.theme());
     }
 
-    // items that need an adventure (structures, bosses, rare mobs); plain items only, so nothing with variants or damage
+    /*
+     * Items that need an adventure (structures, bosses, rare mobs); plain items only, so nothing with variants or damage.
+     * Nothing that has a crafting recipe from everyday goods: the saddle (3 leather, 1 iron ingot) and the name tag
+     * (paper and a metal nugget) were here until the game made them craftable, 250 and 300 points for a few Schilling.
+     * Check data/minecraft/recipe in the server jar before adding one.
+     */
     private static final List<Special> SPECIALS = List.of(
             new Special(Material.TOTEM_OF_UNDYING, 1, 300),
             new Special(Material.HEART_OF_THE_SEA, 1, 450),
@@ -155,8 +160,6 @@ public final class Nomad {
             new Special(Material.MUSIC_DISC_PIGSTEP, 1, 500),
             new Special(Material.MUSIC_DISC_OTHERSIDE, 1, 450),
             new Special(Material.MUSIC_DISC_RELIC, 1, 400),
-            new Special(Material.SADDLE, 2, 250),
-            new Special(Material.NAME_TAG, 3, 300),
             new Special(Material.EXPERIENCE_BOTTLE, 32, 300),
             new Special(Material.RABBIT_FOOT, 6, 250),
             new Special(Material.TURTLE_SCUTE, 8, 350),
