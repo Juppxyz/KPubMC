@@ -23,7 +23,7 @@ public class CommandBlockListener implements Listener {
             "/money", "/geld", "/schilling", "/config", "/hilfe", "/help", "/sc", "/slimechunk",
             "/einladungen", "/invites", "/team", "/ranking", "/warp", "/head", "/kopf", "/donate",
             "/spenden", "/spawn", "/regeln", "/rules", "/ec", "/enderchest", "/wanted", "/sit",
-            "/removechunk", "/staatskasse", "/kasse", "/extrablatt", "/geruecht"
+            "/removechunk", "/staatskasse", "/kasse", "/extrablatt", "/geruecht", "/ausgeben", "/spendieren"
     );
     /**
      * A word to a villager of the town is allowed with any text, under every name plugin.yml gives /sag: asked from the
@@ -44,6 +44,8 @@ public class CommandBlockListener implements Listener {
         String command = msg.split(" ", 2)[0].toLowerCase(java.util.Locale.ROOT);
         return ALLOWED_COMMANDS.contains(msg)
                 || isTownTalk(command)
+                // the button under a keeper's words names the keeper
+                || command.equals("/ausgeben") || command.equals("/spendieren")
                 || msg.startsWith("/team")
                 || msg.startsWith("/msg")
                 || msg.startsWith("/head")

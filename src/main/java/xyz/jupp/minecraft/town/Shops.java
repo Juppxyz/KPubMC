@@ -25,6 +25,7 @@ import static xyz.jupp.minecraft.town.Goods.brew;
 import static xyz.jupp.minecraft.town.Goods.crafted;
 import static xyz.jupp.minecraft.town.Goods.effect;
 import static xyz.jupp.minecraft.town.Goods.enchant;
+import static xyz.jupp.minecraft.town.Goods.journal;
 import static xyz.jupp.minecraft.town.Goods.named;
 import static xyz.jupp.minecraft.town.Goods.plain;
 import static xyz.jupp.minecraft.town.Goods.potion;
@@ -34,7 +35,7 @@ import static xyz.jupp.minecraft.town.Goods.stew;
  * The catalogs of the town shops. Prices are net per bundle in Schilling, limits are bundles per day. The scale: an
  * active hour of play earns about 500 to 1.000, so a drink costs a few minutes and a master's boot an evening.
  * <p>
- * Tents sell tax free, the houses (saloon, shoemaker, bakery, butcher, doctor, smithy) with tax. Nothing here is a combat
+ * Tents sell tax free, the houses (saloon, shoemaker, bakery, butcher, print shop, doctor, smithy) with tax. Nothing here is a combat
  * upgrade beyond iron.
  * <p>
  * Plain goods are worth something elsewhere, so they are chosen with care: what the shop (the "Händler") has in its
@@ -360,6 +361,23 @@ public final class Shops {
                         .addAs(Material.COOKED_BEEF, "rind_roh", "Rohes Rindfleisch", plain(Material.BEEF, 8), 60)
                         .addAs(Material.COOKED_PORKCHOP, "schwein_roh", "Rohes Schweinefleisch", plain(Material.PORKCHOP, 8), 60));
 
+        /*
+         * The print shop of the town's paper: paper every day (the owner: "he offers paper"), two more things in turn,
+         * all of it at the shop's price. No ink: the shop only has it on some days and Nomad asks for it in contracts,
+         * a stall would be a steady source for them. The paper itself is a written book, nothing is crafted from it.
+         */
+        register("druckerei", "Druckerei", Material.PAPER, List.of("§7Papier, Bücher und Schreibzeug.", "§7Schwarz auf weiß."), 3, 3,
+                new Pool(TaxClass.STANDARD, 12, 2)
+                        .always("papier", "Papier", plain(Material.PAPER, 16), 25, 40, 4)
+                        .add("buch", "Buch", plain(Material.BOOK, 4), 50)
+                        .add("regal", "Bücherregal", plain(Material.BOOKSHELF, 2), 80, 6, 2)
+                        .add("federn", "Feder", plain(Material.FEATHER, 16), 30)
+                        .add("bote", journal("§fKlotzscher Bote", "Die Zeitung der Stadt.", "Klotzscher Bote", "Theobald", List.of(
+                                "KLOTZSCHER BOTE\nZeitung für Stadt\nund Umland\n\nErscheint, sobald\ngenug passiert ist.\n\nHerausgeber:\nTheobald, Druckerei\n\nWas hier steht,\nist geprüft. Alles\nandere ist Gerede.",
+                                "BEKANNTMACHUNG\n\nWer nachts vor die\nStadt geht, nimmt\nLicht und Schwert\nmit. Die Ärztin\ndankt.\n\nIN EIGENER SACHE\nFür das Extrablatt\nvon Fritzi haftet\ndie Druckerei\nnicht.",
+                                "KLEINANZEIGEN\n\nProf. Balduin:\nWundertinkturen.\nWirken garantiert.\nMeistens.\n\nGustav, Meister:\nStiefel nach Maß.\nPreis steht fest.\n\nHedda: Pflanzen\nnur in gute Hände.",
+                                "Wanda, Saloon:\nAngeschrieben\nwird nicht.\n\nKasimir nimmt Maß,\nrein vorsorglich.\nBis bald.\n\nSPRUCH ZUM SCHLUSS\nGerüchte laufen,\nGedrucktes bleibt.")), 8, 24, 2));
+
         // healing and regeneration only here, a few a day; soups and the golden apple at the shop's price
         register("praxis", "Arztpraxis", Material.GLISTERING_MELON_SLICE, List.of("§7Was dich wieder auf die Beine bringt.", "§7Vorsicht wäre billiger gewesen."), 1, 3,
                 new Pool(TaxClass.STANDARD, 8, 2)
@@ -437,6 +455,11 @@ public final class Shops {
         // on the board every day, in front of the rotating ones
         Pool always(String key, ItemStack item, int price, int stock, int perPlayer) {
             return put(Offer.of(key, label(item), item, price, stock, perPlayer, tax, false).everyDay());
+        }
+
+        // a plain good on the board every day: it has no name of its own, so the label is given
+        Pool always(String key, String label, ItemStack item, int price, int stock, int perPlayer) {
+            return put(Offer.of(key, label, item, price, stock, perPlayer, tax, false).everyDay());
         }
 
         // held to the catalog prices of another good (what it can be crafted into)

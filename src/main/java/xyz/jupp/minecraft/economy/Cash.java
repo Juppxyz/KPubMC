@@ -156,6 +156,20 @@ public final class Cash {
         return true;
     }
 
+    /**
+     * Whether the change of a payment fits into the slots its notes free up and the empty ones, so nothing drops at the
+     * player's feet ({@link #pay} takes all notes and hands the rest back in others). True if the cash is not enough.
+     */
+    public static boolean changeFits(@NotNull Player player, long price) {
+        long change = total(player) - price;
+        if (change <= 0) return true;
+        int free = 0;
+        for (ItemStack stack : player.getInventory().getStorageContents()) {
+            if (stack == null || stack.isEmpty() || value(stack) > 0) free++;
+        }
+        return notes(change).size() <= free;
+    }
+
     /** Hands out the amount in as few notes as possible (a rest below 10 is lost); what does not fit is dropped. */
     public static void give(@NotNull Player player, long amount) {
         for (ItemStack stack : notes(amount)) {

@@ -37,7 +37,8 @@ public final class TownListener implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Player player = event.getPlayer();
         if (JailHandler.isCaughtPrisoner(player) || !Loading.allow(player.getUniqueId())) return;
-        if (resident.keeper() && !player.isSneaking()) {
+        // after closing time a keeper only talks
+        if (resident.keeper() && !player.isSneaking() && !TownNpcs.offDuty(resident)) {
             TownShopView.open(player, resident);
         } else {
             Talk.speak(player, resident, null);

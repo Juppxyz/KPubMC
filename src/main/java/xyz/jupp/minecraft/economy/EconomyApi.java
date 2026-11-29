@@ -253,13 +253,7 @@ public final class EconomyApi implements KPubEconomy, CashNotes, CasinoBank {
 
     // the change of a bet must fit into the slots the notes free up and the empty ones, never drop at the player's feet
     private static boolean changeFits(Player player, long amount) {
-        long change = Cash.total(player) - amount;
-        if (change <= 0) return true;
-        int free = 0;
-        for (ItemStack stack : player.getInventory().getStorageContents()) {
-            if (stack == null || stack.isEmpty() || Cash.value(stack) > 0) free++;
-        }
-        return Cash.notes(change).size() <= free;
+        return Cash.changeFits(player, amount);
     }
 
     private static CasinoResult result(CasinoResult.Status status, long amount) {

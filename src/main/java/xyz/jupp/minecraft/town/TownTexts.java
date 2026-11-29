@@ -47,7 +47,11 @@ public final class TownTexts {
         /** after a purchase */
         THANKS,
         /** how they pass on a hint, with {hint} */
-        HINT
+        HINT,
+        /** a keeper after closing time, standing somewhere else than at the stall */
+        OFF,
+        /** what a keeper tells about tomorrow's wares after a round, with {wares} */
+        TIP
     }
 
     public record Persona(@NotNull String about, @NotNull String persona, @NotNull String style, @NotNull List<String> topics) {}
@@ -62,7 +66,9 @@ public final class TownTexts {
             Kind.HIT, List.of("He! Lass das.", "Aua! Was soll das?"),
             Kind.SHOP, List.of("Schau dich ruhig um."),
             Kind.THANKS, List.of("Danke dir!"),
-            Kind.HINT, List.of("Hab ich neulich gehört: {hint}"));
+            Kind.HINT, List.of("Hab ich neulich gehört: {hint}"),
+            Kind.OFF, List.of("Feierabend. Der Laden macht morgen früh wieder auf.", "Heute verkaufe ich nichts mehr. Morgen wieder."),
+            Kind.TIP, List.of("Unter uns: Morgen gibt es bei mir {wares}."));
 
     /**
      * The texts of Fritzi's Extrablatt (rumors.json): per kind of news its sentences ({team} or {player} is filled in),

@@ -77,9 +77,28 @@ public final class TownShopView implements InventoryHolder {
 
     /* open / render (main thread) */
 
+    /** Whether the player has this keeper's counter open (main thread). */
+    static boolean openWith(@NotNull Player player, @NotNull Resident keeper) {
+        return player.getOpenInventory().getTopInventory().getHolder(false) instanceof TownShopView view && view.keeper == keeper;
+    }
+
+    /** Closing time: shuts the counter for everyone who has it open with this keeper (main thread). */
+    static void closeFor(@NotNull Resident keeper) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!openWith(player, keeper)) continue;
+            player.closeInventory();
+            player.sendMessage(keeper.prefix() + "Feierabend! Morgen früh ist wieder offen.");
+        }
+    }
+
     public static void open(@NotNull Player player, @NotNull Resident keeper) {
         Shop shop = Shops.get(keeper.shop());
         if (shop == null) return;
+        if (TownNpcs.offDuty(keeper)) {
+            // after closing time a keeper only talks
+            Talk.speak(player, keeper, null);
+            return;
+        }
         if (TownRepository.closed()) {
             player.sendMessage(keeper.prefix() + "Heute bleibt der Laden zu. Komm ein andermal wieder.");
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
@@ -87,7 +106,7 @@ public final class TownShopView implements InventoryHolder {
         }
         UUID uuid = player.getUniqueId();
         Tasks.supplyAsync(() -> new State(Shop.day(), TownRepository.boughtToday(uuid, shop), PlayerRepository.getMoney(uuid)), state -> {
-            if (!player.isOnline()) return;
+            if (!player.isOnline() || TownNpcs.offDuty(keeper)) return;
             TownShopView view = new TownShopView(keeper, shop, state.day(), state.bought(), state.balance());
             view.render();
             player.openInventory(view.inventory);
@@ -184,6 +203,10 @@ public final class TownShopView implements InventoryHolder {
         event.setCancelled(true);
         if (event.getClickedInventory() != inventory || busy) return;
         if (System.currentTimeMillis() < ignoreClicksUntil) return;
+        if (TownNpcs.offDuty(keeper)) {
+            Tasks.sync(player::closeInventory);
+            return;
+        }
         // only a plain left click: no shift, double, number key, drop or swap clicks
         if (event.getClick() != ClickType.LEFT) return;
         int slot = event.getRawSlot();

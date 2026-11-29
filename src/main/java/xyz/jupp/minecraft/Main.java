@@ -129,6 +129,7 @@ public final class Main extends JavaPlugin {
         this.getCommand("dorf").setTabCompleter(town);
         this.getCommand("sag").setExecutor(new SayCommand());
         this.getCommand("extrablatt").setExecutor(new RumourCommand());
+        this.getCommand("ausgeben").setExecutor(new TreatCommand());
     }
 
     private void registerListener() {

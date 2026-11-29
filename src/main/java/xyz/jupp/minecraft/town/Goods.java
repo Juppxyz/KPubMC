@@ -5,6 +5,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -84,6 +85,20 @@ final class Goods {
         ItemStack item = new ItemStack(Material.SUSPICIOUS_STEW);
         SuspiciousStewMeta meta = (SuspiciousStewMeta) item.getItemMeta();
         meta.addCustomEffect(effect.potion(), true);
+        describe(meta, name, lore);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /** A printed paper to read: a written book with its own name (not a plain item, nothing is crafted from it). */
+    static ItemStack journal(String name, @Nullable String lore, String title, String author, List<String> pages) {
+        ItemStack item = new ItemStack(Material.WRITTEN_BOOK);
+        BookMeta meta = (BookMeta) item.getItemMeta();
+        meta.setTitle(title);
+        meta.setAuthor(author);
+        List<net.kyori.adventure.text.Component> leaves = new java.util.ArrayList<>();
+        for (String page : pages) leaves.add(net.kyori.adventure.text.Component.text(page));
+        meta.pages(leaves);
         describe(meta, name, lore);
         item.setItemMeta(meta);
         return item;

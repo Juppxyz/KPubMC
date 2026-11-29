@@ -104,6 +104,12 @@ public final class Talk {
         SESSIONS.remove(player);
     }
 
+    /** The villager the player spoke with a moment ago, null if that is too long ago (main thread). */
+    static @Nullable Resident lastSpokenTo(@NotNull Player player) {
+        Session session = SESSIONS.get(player.getUniqueId());
+        return session == null || System.currentTimeMillis() - session.lastAt > ANSWER_WINDOW_MILLIS ? null : session.lastResident;
+    }
+
     /** Whether the player spoke with this villager a moment ago and may still be answering (main thread). */
     static boolean talkingTo(@NotNull Player player, @NotNull Resident resident) {
         Session session = SESSIONS.get(player.getUniqueId());
@@ -156,8 +162,12 @@ public final class Talk {
      *
      * @param look what the villager sees of the player
      * @param near the other villagers standing close by, null if none
+     * @param offDuty a keeper after closing time: not at the stall, only talking
+     * @param spot how the admins call the spot the villager stands at, null if it is no spot or the name says nothing
+     * @param resting the other keepers who are off duty right now, null if none
      */
-    private record Scene(String player, String daytime, String weather, @Nullable String offers, String look, @Nullable String near) {
+    private record Scene(String player, String daytime, String weather, @Nullable String offers, String look, @Nullable String near,
+                         boolean offDuty, @Nullable String spot, @Nullable String resting) {
 
         static Scene of(Player player, Resident resident) {
             World world = player.getWorld();
@@ -165,7 +175,15 @@ public final class Talk {
             Location at = villager != null && villager.getWorld() == world ? villager.getLocation() : player.getLocation();
             Shop shop = Shops.get(resident.shop());
             String offers = null;
-            if (shop != null && TownRepository.closed()) {
+            boolean off = shop != null && TownNpcs.offDuty(resident);
+            if (off) {
+                // "not at your stall" only if that is so: a keeper in a talk at closing time still stands there
+                offers = "nichts. Du hast Feierabend: Dein Laden ist bis zum Morgen geschlossen"
+                        + (TownNpcs.spotOf(resident) != null ? ", du stehst nicht an deinem Stand" : "")
+                        + " und du verkaufst gerade nichts. Was es morgen bei dir gibt, verrätst du im Gespräch nicht: Das erfährt nur, wer dir "
+                        + "über den Knopf „einen ausgeben\" unter deinen Worten eine Runde ausgibt. Will dir jemand etwas ausgeben oder fragt "
+                        + "nach morgen, verweist du auf diesen Knopf, ohne einen Preis zu nennen";
+            } else if (shop != null && TownRepository.closed()) {
                 offers = "nichts, der Laden bleibt heute geschlossen (warum, weißt du nicht)";
             } else if (shop != null) {
                 List<String> names = new ArrayList<>();
@@ -177,9 +195,28 @@ public final class Talk {
             List<String> near = new ArrayList<>();
             for (Resident other : TownNpcs.near(resident, NEAR_BLOCKS)) near.add(other.name());
             // Talk.: inside the record the plain names are its accessors
+            List<String> resting = new ArrayList<>();
+            for (Resident other : Resident.ALL) {
+                if (other != resident && TownNpcs.offDuty(other) && !TownNpcs.away(other)) resting.add(other.name());
+            }
             return new Scene(player.getName(), Talk.daytime(world.getTime()), Talk.weather(world, at), offers, Talk.look(player),
-                    near.isEmpty() ? null : String.join(", ", near));
+                    near.isEmpty() ? null : String.join(", ", near), off, placeName(TownNpcs.spotOf(resident)),
+                    resting.isEmpty() ? null : String.join(", ", resting));
         }
+    }
+
+    // names an admin gives a spot without meaning a place by them
+    private static final Set<String> NO_PLACE = Set.of("nacht", "runde", "platz", "plaetze", "spot", "abend", "feierabend", "test", "stand", "eigen");
+
+    /**
+     * The admins' name of a spot as a hint where the villager stands ("saloon2" gives "Saloon"); null if it says
+     * nothing about a place (too short, a word like "nacht", a resident's name).
+     */
+    public static @Nullable String placeName(@Nullable String spot) {
+        if (spot == null) return null;
+        String name = spot.replaceAll("[^\\p{L}]+", " ").trim();
+        if (name.length() < 4 || NO_PLACE.contains(name.toLowerCase(Locale.ROOT)) || Resident.byId(name) != null) return null;
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
     private static String daytime(long time) {
@@ -346,6 +383,8 @@ public final class Talk {
             }
             // the newspaper girl sells her Extrablatt under whatever she says
             if (i == lines.size() - 1 && resident.id().equals(Rumours.SELLER)) line = line.append(Rumours.button());
+            // a keeper after closing time can be treated to a round
+            if (i == lines.size() - 1 && resident.keeper() && TownNpcs.offDuty(resident)) line = line.append(Treat.button(resident));
             player.sendMessage(line);
         }
         sound(player, resident, Sound.ENTITY_VILLAGER_YES);
@@ -460,6 +499,8 @@ public final class Talk {
         List<String> lines = new ArrayList<>();
         TownTexts.Kind kind;
         if (words != null) kind = TownTexts.Kind.DEFLECT;
+        // after closing time a keeper does not talk as if they stood at the counter, also not to someone new
+        else if (scene.offDuty()) kind = TownTexts.Kind.OFF;
         else if (memory.talks() == 0) kind = TownTexts.Kind.FIRST;
         else if (now - memory.lastTalk() > GREET_AGAIN_MILLIS) kind = TownTexts.Kind.GREET;
         else kind = TownTexts.Kind.CHAT;
@@ -649,6 +690,13 @@ public final class Talk {
         builder.append("Tageszeit: ").append(scene.daytime()).append(". Wetter: ").append(scene.weather()).append(".\n");
         builder.append("Der Spieler ").append(scene.look()).append(".\n");
         if (scene.near() != null) builder.append("In deiner Nähe stehen: ").append(scene.near()).append(".\n");
+        if (scene.spot() != null) {
+            builder.append("Wo du gerade stehst, nennen die Leute „").append(scene.spot()).append("\" (nur ein grober Hinweis auf den Ort).\n");
+        }
+        if (scene.resting() != null) {
+            builder.append("Feierabend haben gerade (ihre Läden sind bis zum Morgen zu): ")
+                    .append(scene.resting()).append(".\n");
+        }
         if (scene.offers() != null) builder.append("Heute bei dir am Tresen: ").append(scene.offers().isEmpty() ? "nichts" : scene.offers()).append('\n');
         // the same mood for a whole day, a different one per villager
         int mood = Math.floorMod(resident.id().hashCode() * 31 + (int) Shop.day().toEpochDay(), MOODS.length);
@@ -681,7 +729,7 @@ public final class Talk {
     public static void test(@NotNull CommandSender sender, @NotNull Resident resident, int count) {
         Scene scene = sender instanceof Player player ? Scene.of(player, resident)
                 : new Scene(sender.getName(), "Nachmittag", "Sonnenschein, trocken, kein Regen, kein Gewitter",
-                Shops.get(resident.shop()) == null ? null : "Testware", "trägt keine Rüstung", null);
+                Shops.get(resident.shop()) == null ? null : "Testware", "trägt keine Rüstung", null, false, null, null);
         Tasks.async(() -> {
             List<String> report = new ArrayList<>();
             long totalMillis = 0;

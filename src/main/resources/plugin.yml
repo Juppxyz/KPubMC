@@ -64,12 +64,15 @@ commands:
   mvload:
   tabtps: # TEMPORARY debug
   dorf:
-    usage: /<command> [liste|spawn|entfernen|angebot|laeden|ki|texte|vergessen|extrablatt|platz]
+    usage: /<command> [liste|spawn|entfernen|angebot|laeden|ki|texte|vergessen|extrablatt|platz|nacht]
   sag:
     aliases: [sagen, antworten, antwort, reden, rede, sprich, plaudern]
     usage: /<command> <Text>
   extrablatt: # an Easter egg at Fritzi's, reached through the button under her words; not in /help
     aliases: [geruecht]
+    usage: /<command>
+  ausgeben: # a round in cash for a keeper who is off duty, reached through the button under their words
+    aliases: [spendieren]
     usage: /<command>
   leistung:
     aliases: [perf]

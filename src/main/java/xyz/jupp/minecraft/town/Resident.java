@@ -78,13 +78,20 @@ public record Resident(@NotNull String id, @NotNull String name, @NotNull String
             // two at one counter: the master and his helper open the same shop (one stock, one limit per player)
             new Resident("wenzel", "Wenzel", "§4", "Fleischer", Villager.Profession.BUTCHER, Villager.Type.PLAINS, false, "fleischerei", Place.HOUSE),
             new Resident("lene", "Lene", "§c", "Gesellin", Villager.Profession.BUTCHER, Villager.Type.TAIGA, false, "fleischerei", Place.HOUSE),
+            new Resident("theobald", "Theobald", "§9", "Zeitungsverleger", Villager.Profession.CARTOGRAPHER, Villager.Type.TAIGA, false, "druckerei", Place.HOUSE),
             // the townsfolk
             new Resident("alma", "Alma", "§f", null, Villager.Profession.NONE, Villager.Type.PLAINS, false, null, Place.TOWN),
             new Resident("jakob", "Jakob", "§f", null, Villager.Profession.TOOLSMITH, Villager.Type.DESERT, false, null, Place.TOWN),
             new Resident("fritzi", "Fritzi", "§f", null, Villager.Profession.NONE, Villager.Type.PLAINS, true, null, Place.TOWN),
             new Resident("kasimir", "Kasimir", "§f", null, Villager.Profession.NITWIT, Villager.Type.SWAMP, false, null, Place.TOWN),
             new Resident("ottokar", "Ottokar", "§f", null, Villager.Profession.ARMORER, Villager.Type.DESERT, false, null, Place.TOWN),
-            new Resident("lola", "Lola", "§f", null, Villager.Profession.NITWIT, Villager.Type.JUNGLE, false, null, Place.TOWN));
+            new Resident("lola", "Lola", "§f", null, Villager.Profession.NITWIT, Villager.Type.JUNGLE, false, null, Place.TOWN),
+            // ordinary citizens (the owner: no officials for now)
+            new Resident("enno", "Enno", "§f", null, Villager.Profession.NONE, Villager.Type.SAVANNA, false, null, Place.TOWN),
+            new Resident("konrad", "Konrad", "§f", null, Villager.Profession.FARMER, Villager.Type.DESERT, false, null, Place.TOWN),
+            new Resident("piet", "Piet", "§f", null, Villager.Profession.NONE, Villager.Type.SAVANNA, true, null, Place.TOWN),
+            new Resident("mathilde", "Mathilde", "§f", null, Villager.Profession.SHEPHERD, Villager.Type.SNOW, false, null, Place.TOWN),
+            new Resident("elsbeth", "Elsbeth", "§f", null, Villager.Profession.LIBRARIAN, Villager.Type.TAIGA, false, null, Place.TOWN));
 
     public static @Nullable Resident byId(@Nullable String id) {
         if (id == null) return null;
