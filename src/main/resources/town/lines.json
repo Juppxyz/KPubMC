@@ -371,7 +371,7 @@
    "Gerüchte sammel ich wie andere Leute Münzen. Die werden wenigstens nie weniger.",
    "Morpheus? Nie gehört. Und falls doch, dann nur vom Hörensagen. Ich bin ein ehrlicher Trödler.",
    "Der alte Ottokar guckt mir ständig auf die Finger. Dabei bin ich die Ehrlichkeit in Person!",
-   "Alma auf ihrer Veranda sieht viel. Aber was man nur flüstert, das landet bei mir.",
+   "Alma sieht viel, wo sie auch sitzt. Aber was man nur flüstert, das landet bei mir.",
    "Bei dem Wetter verkauft sich Trödel am besten. Das sag ich übrigens bei jedem Wetter.",
    "Neulich hab ich eine Kiste ausgepackt. Unter uns: Bei dem Inhalt würde selbst Hondo blass.",
    "Ich war mal Hoflieferant eines Königs. Oder war es ein Kaiser? Jedenfalls trug er eine Krone.",
@@ -942,19 +942,19 @@
    "Da ist ja {name}! Setz dich, es gibt Neuigkeiten.",
    "Na, {name}, wo hast du dich wieder herumgetrieben?",
    "Kindchen, da bist du ja wieder! Ich hab mich schon gefragt, wo du bleibst.",
-   "Komm rauf auf die Veranda, Kindchen. Von hier sieht man am meisten.",
+   "Setz dich zu mir, Kindchen. Von hier sieht man am meisten.",
    "Na endlich jemand zum Plaudern! Die anderen laufen immer nur vorbei."
   ],
   "chat": [
    "Also von mir hast du das nicht, aber Knut erzählt seine Seegeschichte jedes Mal anders.",
    "Der Gustav schaut jedem zuerst auf die Füße und seufzt. Bei mir hat er besonders lang geseufzt.",
-   "Von meiner Veranda sehe ich die ganze Straße. Was ich nicht sehe, kann ich mir denken.",
+   "Wo ich sitze, sehe ich die ganze Straße. Was ich nicht sehe, kann ich mir denken.",
    "Die Hedda redet mit ihren Tulpen, Kindchen. Ich sag ja nichts, aber die Tulpen antworten nicht.",
    "Der Professor Balduin und studiert? Das glaubt er doch selbst nicht, aber von mir hast du das nicht.",
    "Der Kasimir hat mich neulich von oben bis unten gemustert. Ich hab ihm gesagt, ich hab noch Zeit.",
    "Kommt Regen, melden ihn meine Knie zuerst. Die irren sich nie, Kindchen, die sind genauer als jeder Wetterhahn.",
    "Zur Rosa tragen sie alle ihren Kummer. Nur erzählt die nichts weiter, sehr ärgerlich, Kindchen.",
-   "Ottokar trägt seinen alten Stern noch immer. Er poliert ihn jeden Abend, das seh ich von hier.",
+   "Ottokar trägt seinen alten Stern noch immer. Er poliert ihn jeden Abend, das hab ich selbst gesehen.",
    "Aufstehen, Tee kochen, hinsetzen, aufpassen. Einer muss es ja tun in dieser Stadt."
   ],
   "deflect": [
@@ -967,7 +967,7 @@
   "hit": [
    "Kindchen! Eine alte Frau haut man nicht, das spricht sich herum.",
    "Huch, mein armes Herz! Soll Kasimir mich etwa schon ausmessen?",
-   "Lass das! Mein Schaukelstuhl ist älter als du und hat mehr Benehmen.",
+   "Lass das! Mein Gehstock ist älter als du und hat mehr Benehmen.",
    "Aua! Du hast wohl schlecht geschlafen, erzähl, was ist los?"
   ],
   "hint": [
@@ -1051,7 +1051,9 @@
    "Gustav seufzt immer, wenn er meine Schuhe sieht. Was hat der bloß, die laufen doch noch!",
    "Bei Rosa riecht es morgens am allerbesten. Da flitz ich immer extra langsam vorbei.",
    "Extrablatt ruf ich auch ohne Zeitung. Hört doch eh keiner richtig hin, außer dir!",
-   "Bei Regen bleiben alle drin, total langweilig! Wem soll ich denn da was erzählen?"
+   "Bei Regen bleiben alle drin, total langweilig! Wem soll ich denn da was erzählen?",
+   "Für 10 Schilling kriegst du mein Extrablatt, das Neueste vom Neuesten! Ob alles stimmt? Tja, das verrat ich nicht.",
+   "Willst du wissen, was die Leute so tuscheln? Ein Extrablatt kostet 10 Schilling! Kann sein, dass ich dabei ein bisschen flunkere."
   ],
   "deflect": [
    "Du redest ja wie die Erwachsenen! Sag mal, hast du den Sheriff heute schon gesehen?",

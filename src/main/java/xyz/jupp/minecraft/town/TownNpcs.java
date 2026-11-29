@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -21,10 +22,14 @@ import xyz.jupp.minecraft.utils.Tasks;
 import xyz.jupp.minecraft.utils.Text;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -56,6 +61,12 @@ public final class TownNpcs {
 
     /** Blocking, in onEnable. */
     public static void load() {
+        SPOTS.clear();
+        Database.query("SELECT key, value FROM market_meta WHERE key LIKE 'town\\_spot.%'", row -> {
+            Spot spot = Spot.parse(row.getString(1).substring(SPOT_META.length()), row.getString(2));
+            if (spot != null) SPOTS.put(spot.name(), spot);
+            return null;
+        });
         CURRENT.clear();
         Database.query("SELECT key, value FROM market_meta WHERE key LIKE 'town\\_npc.%'", row -> {
             try {
@@ -237,6 +248,214 @@ public final class TownNpcs {
     }
 
 
+    /* wandering: the townsfolk without a shop stand somewhere else every few hours (the owner: every two to three) */
+
+    /** A place a wandering resident can stand at, set by the admins ({@code /dorf platz}). */
+    public record Spot(@NotNull String name, @NotNull String world, double x, double y, double z, float yaw) {
+
+        static @Nullable Spot parse(String name, String stored) {
+            String[] parts = stored.split(";");
+            if (parts.length != 5 || name.isEmpty()) return null;
+            try {
+                return new Spot(name, parts[0], Double.parseDouble(parts[1]), Double.parseDouble(parts[2]), Double.parseDouble(parts[3]),
+                        Float.parseFloat(parts[4]));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+
+        String stored() {
+            return world + ";" + x + ";" + y + ";" + z + ";" + yaw;
+        }
+
+        /** Null while its world is not loaded. */
+        @Nullable Location location() {
+            World there = Bukkit.getWorld(world);
+            return there == null ? null : new Location(there, x, y, z, yaw, 0);
+        }
+    }
+
+    private static final String SPOT_META = "town_spot.";
+    private static final Map<String, Spot> SPOTS = new ConcurrentHashMap<>();
+    // how long a wanderer stays at one spot
+    private static final long WANDER_MILLIS = 150 * 60_000L;
+    private static final long WANDER_CHECK_TICKS = 1_200;
+    // nobody walks off in the middle of a talk: while the player they spoke with a moment ago still stands this close
+    private static final double TALKING_SQUARED = 8 * 8;
+    // the admins' "next round now" (/dorf platz wechsel); gone with a restart, the clock decides again then
+    private static volatile long wanderShift;
+
+    /** Whether the admins set any spot, so the wanderers wander (any thread). */
+    public static boolean hasSpots() {
+        return !SPOTS.isEmpty();
+    }
+
+    /** The spots, by name. */
+    public static List<Spot> spots() {
+        List<Spot> spots = new ArrayList<>(SPOTS.values());
+        spots.sort(Comparator.comparing(Spot::name));
+        return spots;
+    }
+
+    /** Main thread: a spot where the admin stands, facing the same way; one of that name is replaced. */
+    public static void setSpot(@NotNull String name, @NotNull Location at) {
+        Spot spot = new Spot(name, at.getWorld().getName(), Math.floor(at.getX()) + 0.5, at.getY(), Math.floor(at.getZ()) + 0.5, at.getYaw());
+        SPOTS.put(name, spot);
+        Tasks.asyncOrNow(() -> {
+            try {
+                Database.update("INSERT INTO market_meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+                        SPOT_META + name, spot.stored());
+            } catch (RuntimeException e) {
+                Main.getInstance().getSLF4JLogger().warn("town spot {} could not be stored: {}", name, e.toString());
+            }
+        });
+    }
+
+    /** Main thread. False if there was none of that name. */
+    public static boolean removeSpot(@NotNull String name) {
+        if (SPOTS.remove(name) == null) return false;
+        Tasks.asyncOrNow(() -> {
+            try {
+                Database.update("DELETE FROM market_meta WHERE key = ?", SPOT_META + name);
+            } catch (RuntimeException e) {
+                Main.getInstance().getSLF4JLogger().warn("town spot {} could not be removed: {}", name, e.toString());
+            }
+        });
+        return true;
+    }
+
+    /** Until the wanderers change their spots the next time. */
+    public static long untilWanderMillis() {
+        return WANDER_MILLIS - Math.floorMod(System.currentTimeMillis(), WANDER_MILLIS);
+    }
+
+    /** Main thread, admins: the next round right now, also for those a player is standing with. */
+    public static void wanderNow() {
+        wanderShift++;
+        wander(true);
+    }
+
+    /**
+     * Who stands where in this period (any thread). The spots are walked through in an order that is shuffled anew
+     * once everyone could have stood at each of them, and everyone moves one spot on per period: within such a round
+     * nobody stays and no two share a spot; when the order is shuffled anew, one may happen to keep its spot for
+     * another period. It follows from the clock alone, a restart changes nothing. With fewer spots than wanderers
+     * some have none for a period: they are out of town then ({@link #away}); who that is changes every period.
+     */
+    public static Map<Resident, Spot> places() {
+        Map<Resident, Spot> places = new LinkedHashMap<>();
+        List<Spot> spots = spots();
+        if (spots.isEmpty()) return places;
+        long period = Math.floorDiv(System.currentTimeMillis(), WANDER_MILLIS) + wanderShift;
+        int size = spots.size();
+        long round = Math.floorDiv(period, (long) size);
+        // neighbouring seeds give neighbouring first numbers in java.util.Random: spread them first
+        long seed = (round ^ (round >>> 33)) * 0xff51afd7ed558ccdL;
+        Collections.shuffle(spots, new Random(seed ^ (seed >>> 33)));
+        List<Resident> wanderers = new ArrayList<>();
+        for (Resident resident : Resident.ALL) {
+            if (resident.wanders() && inTown(resident)) wanderers.add(resident);
+        }
+        int count = wanderers.size();
+        if (count <= size) {
+            // a spot for everyone: each one a spot further per period
+            int shift = (int) Math.floorMod(period, (long) size);
+            for (int i = 0; i < count; i++) places.put(wanderers.get(i), spots.get((i + shift) % size));
+        } else {
+            // too few spots: the spots go round among the wanderers, so everyone has one again and again
+            int first = (int) Math.floorMod(period, (long) count);
+            for (int i = 0; i < size; i++) places.put(wanderers.get((i + first) % count), spots.get(i));
+        }
+        return places;
+    }
+
+    /**
+     * A wanderer who has no spot in this period (fewer spots than wanderers): out of town until their turn comes, not
+     * standing in someone else's spot. Any thread.
+     */
+    public static boolean away(@NotNull Resident resident) {
+        return resident.wanders() && !SPOTS.isEmpty() && inTown(resident) && !places().containsKey(resident);
+    }
+
+    private static boolean at(Location one, Location other) {
+        if (one.getWorld() != other.getWorld()) return false;
+        double dx = one.getX() - other.getX(), dz = one.getZ() - other.getZ();
+        return dx * dx + dz * dz < 0.5 && Math.abs(one.getY() - other.getY()) < 2;
+    }
+
+    // only a real talk holds a wanderer, and only for as long as an answer would still reach them: someone who merely
+    // stands near would otherwise hold up the whole round (each one's next spot is the one another one leaves)
+    private static boolean inTalk(Resident resident, Location at) {
+        for (Player player : at.getWorld().getPlayers()) {
+            if (player.getLocation().distanceSquared(at) <= TALKING_SQUARED && Talk.talkingTo(player, resident)) return true;
+        }
+        return false;
+    }
+
+    // once a minute: whoever does not stand where the period puts them goes there, if nothing speaks against it now
+    private static void wander(boolean now) {
+        if (SPOTS.isEmpty()) return;
+        Map<Resident, Location> moves = new LinkedHashMap<>();
+        Map<Resident, Spot> places = places();
+        // who has no spot this period leaves the town (the villager goes; whoever has a spot again gets a new one there)
+        for (Resident resident : Resident.ALL) {
+            if (!resident.wanders() || places.containsKey(resident) || !inTown(resident)) continue;
+            Villager villager = find(resident);
+            if (villager == null || (!now && inTalk(resident, villager.getLocation()))) continue;
+            puff(villager.getLocation());
+            removeLoaded(resident);
+        }
+        for (Map.Entry<Resident, Spot> place : places.entrySet()) {
+            Location target = place.getValue().location();
+            // only into a chunk that is loaded anyway: nothing here loads one
+            if (target == null || !target.getWorld().isChunkLoaded(target.getBlockX() >> 4, target.getBlockZ() >> 4)) continue;
+            Villager villager = find(place.getKey());
+            if (villager != null && at(villager.getLocation(), target)) continue;
+            if (!now && villager != null && inTalk(place.getKey(), villager.getLocation())) continue;
+            moves.put(place.getKey(), target);
+        }
+        // nobody steps onto a spot whose wanderer stays for now; who leaves in this same round makes room, and one
+        // who has no spot this period is on the way out of town
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Iterator<Map.Entry<Resident, Location>> it = moves.entrySet().iterator(); it.hasNext(); ) {
+                Map.Entry<Resident, Location> move = it.next();
+                for (Standing standing : LOADED.values()) {
+                    if (standing.resident == move.getKey() || !places.containsKey(standing.resident) || !standing.villager.isValid()) continue;
+                    if (at(standing.villager.getLocation(), move.getValue()) && !moves.containsKey(standing.resident)) {
+                        it.remove();
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+        }
+        for (Map.Entry<Resident, Location> move : moves.entrySet()) moveTo(move.getKey(), move.getValue());
+    }
+
+    private static void moveTo(Resident resident, Location target) {
+        Villager villager = find(resident);
+        if (villager == null) {
+            // stands in a chunk that is not loaded: a new one here, the old one goes when its chunk loads
+            if (spawn(target, resident) != null) puff(target);
+            return;
+        }
+        puff(villager.getLocation());
+        villager.getPersistentDataContainer().set(HOME_YAW, PersistentDataType.FLOAT, target.getYaw());
+        if (!villager.teleport(target)) return;
+        villager.setRotation(target.getYaw(), 0);
+        // its place is read once per villager: read it again
+        track(villager, resident);
+        puff(target);
+    }
+
+    // a little dust where one left and where one arrived
+    private static void puff(Location at) {
+        at.getWorld().spawnParticle(Particle.POOF, at.getX(), at.getY() + 1, at.getZ(), 8, 0.2, 0.5, 0.2, 0.01);
+    }
+
+
     /* loaded villagers */
 
     /** In onEnable: the villagers already loaded, and the glance. */
@@ -246,6 +465,7 @@ public final class TownNpcs {
             for (Villager villager : world.getEntitiesByClass(Villager.class)) loadedEntity(villager);
         }
         Bukkit.getScheduler().runTaskTimer(Main.getInstance(), TownNpcs::glance, 40L, LOOK_TICKS);
+        Bukkit.getScheduler().runTaskTimer(Main.getInstance(), () -> wander(false), WANDER_CHECK_TICKS, WANDER_CHECK_TICKS);
     }
 
     static void loadedEntity(@NotNull Entity entity) {

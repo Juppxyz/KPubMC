@@ -43,11 +43,14 @@ import java.util.stream.Stream;
  * /dorf ki [an|aus|test [Name] [Anzahl]]   the smalltalk model: state and cost, switch, a live test
  * /dorf texte                  reads the town texts again (plugins/kpub/town/*.json or the built-in ones)
  * /dorf vergessen &lt;Spieler&gt;    the villagers forget what they know about the player
+ * /dorf extrablatt             what Fritzi would tell right now for her 10 Schilling, with what is true and what is a lie
+ * /dorf platz [setzen|entfernen &lt;Name&gt;|wechsel]   the spots the townsfolk without a shop take turns at
  * </pre>
  */
 public class TownCommand implements CommandExecutor, TabCompleter {
 
-    private static final List<String> ACTIONS = List.of("liste", "spawn", "entfernen", "angebot", "laeden", "ki", "texte", "vergessen");
+    private static final List<String> ACTIONS = List.of("liste", "spawn", "entfernen", "angebot", "laeden", "ki", "texte", "vergessen", "extrablatt",
+            "platz");
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
     @Override
@@ -70,8 +73,10 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                 Tasks.sync(() -> say(sender, "§fTexte neu gelesen: §7" + summary));
             });
             case "vergessen" -> forget(sender, args);
+            case "extrablatt" -> xyz.jupp.minecraft.town.Rumours.preview(sender, 8);
+            case "platz", "plaetze", "plätze" -> spots(sender, args);
             default -> say(sender, "§f/dorf liste §7| §fspawn <Name> §7| §fentfernen [Name] §7| §fangebot [Name] §7| §flaeden an|aus "
-                    + "§7| §fki [an|aus|test] §7| §ftexte §7| §fvergessen <Spieler>");
+                    + "§7| §fki [an|aus|test] §7| §ftexte §7| §fvergessen <Spieler> §7| §fextrablatt §7| §fplatz");
         }
         return true;
     }
@@ -128,6 +133,8 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                     .hoverEvent(HoverEvent.showText(LEGACY.deserialize(hover)))
                     .clickEvent(ClickEvent.suggestCommand("/dorf spawn " + resident.id())));
         }
+        sender.sendMessage("§7Die Bewohner ohne Laden (außer Fritzi) wechseln alle zweieinhalb Stunden den Platz: "
+                + (TownNpcs.hasSpots() ? "§f" + counted(TownNpcs.spots().size()) : "§fnoch keine Plätze") + " §7(/dorf platz)");
         sender.sendMessage("§7Aufstellen: §f/dorf spawn <Name> §7an deinem Platz, mit deiner Blickrichtung."
                 + (inGame ? " §7Maus über eine Zeile zeigt mehr, ein Klick schreibt den Befehl vor." : ""));
     }
@@ -149,7 +156,10 @@ public class TownCommand implements CommandExecutor, TabCompleter {
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 2f);
         say(sender, resident.color() + resident.name() + " §fsteht jetzt hier."
-                + (resident.keeper() ? "" : " §7(Der Name erscheint nur, wenn man hinschaut.)"));
+                + (resident.keeper() ? "" : " §7(Der Name erscheint nur, wenn man hinschaut.)")
+                + (resident.wanders() ? TownNpcs.away(resident) ? " §7Hat diese Runde keinen Platz (zu wenige Plätze) und ist gleich wieder weg (§f/dorf platz§7)."
+                : TownNpcs.hasSpots() ? " §7Geht gleich an den Platz der laufenden Runde und wechselt dann alle zweieinhalb Stunden (§f/dorf platz§7)."
+                : " §7Bleibt hier stehen, bis es Plätze zum Wechseln gibt: §f/dorf platz" : ""));
     }
 
     private void remove(CommandSender sender, String[] args) {
@@ -229,6 +239,78 @@ public class TownCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private static String counted(int spots) {
+        return spots + (spots == 1 ? " Platz" : " Plätze");
+    }
+
+    private void spots(CommandSender sender, String[] args) {
+        String action = args.length < 2 ? "liste" : args[1].toLowerCase(Locale.ROOT);
+        String name = args.length < 3 ? "" : args[2].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "setzen" -> {
+                if (!(sender instanceof Player player)) {
+                    say(sender, "§cNur im Spiel: der Platz ist da, wo du stehst.");
+                    return;
+                }
+                if (!name.matches("[a-z0-9_-]{1,24}")) {
+                    say(sender, "§f/dorf platz setzen <Name> §7(Buchstaben, Ziffern, - und _)");
+                    return;
+                }
+                TownNpcs.setSpot(name, player.getLocation());
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 2f);
+                say(sender, "§fPlatz §e" + name + " §fist hier, mit deiner Blickrichtung. §7Jetzt " + counted(TownNpcs.spots().size()) + ".");
+                // two spots on one block would put two wanderers into each other
+                for (TownNpcs.Spot other : TownNpcs.spots()) {
+                    if (!other.name().equals(name) && other.world().equals(player.getWorld().getName())
+                            && Math.floor(other.x()) == player.getLocation().getBlockX() && Math.floor(other.z()) == player.getLocation().getBlockZ()
+                            && Math.abs(other.y() - player.getLocation().getY()) < 2) {
+                        say(sender, "§7Achtung: Platz §e" + other.name() + " §7liegt auf demselben Block. Einen davon entfernen: §f/dorf platz entfernen <Name>");
+                    }
+                }
+            }
+            case "entfernen" -> {
+                if (name.isEmpty()) {
+                    say(sender, "§f/dorf platz entfernen <Name>");
+                    return;
+                }
+                say(sender, TownNpcs.removeSpot(name) ? "§fPlatz §e" + name + " §fist weg." : "§cDen Platz §f" + name + " §cgibt es nicht. §7/dorf platz");
+            }
+            case "wechsel" -> {
+                TownNpcs.wanderNow();
+                say(sender, "§fNächste Runde: Wer einen Platz in einem geladenen Chunk hat, steht jetzt dort.");
+                spotList(sender);
+            }
+            default -> spotList(sender);
+        }
+    }
+
+    private void spotList(CommandSender sender) {
+        List<TownNpcs.Spot> spots = TownNpcs.spots();
+        if (spots.isEmpty()) {
+            say(sender, "§fNoch keine Plätze. §7Stell dich hin und setz einen: §f/dorf platz setzen <Name>§7. Die Bewohner ohne Laden "
+                    + "(außer Fritzi) wechseln dann alle zweieinhalb Stunden reihum den Platz.");
+            return;
+        }
+        java.util.Map<Resident, TownNpcs.Spot> places = TownNpcs.places();
+        say(sender, "§fPlätze der Bewohner ohne Laden §7(nächster Wechsel in " + (TownNpcs.untilWanderMillis() / 60_000 + 1) + " Min)");
+        for (TownNpcs.Spot spot : spots) {
+            String who = "";
+            for (java.util.Map.Entry<Resident, TownNpcs.Spot> place : places.entrySet()) {
+                if (place.getValue().equals(spot)) who = " §8· §f" + place.getKey().name();
+            }
+            sender.sendMessage(" §e" + spot.name() + " §8» §7" + spot.world() + " " + (int) Math.floor(spot.x()) + " " + (int) Math.floor(spot.y())
+                    + " " + (int) Math.floor(spot.z()) + who);
+        }
+        List<String> without = new ArrayList<>();
+        for (Resident resident : Resident.ALL) {
+            if (resident.wanders() && TownNpcs.inTown(resident) && !places.containsKey(resident)) without.add(resident.name());
+        }
+        if (!without.isEmpty()) {
+            sender.sendMessage("§7Zu wenige Plätze: diese Runde nicht in der Stadt, später wieder: §f" + String.join("§7, §f", without));
+        }
+        sender.sendMessage("§7/dorf platz setzen <Name> §8| §7entfernen <Name> §8| §7wechsel (sofort die nächste Runde)");
+    }
+
     private void forget(CommandSender sender, String[] args) {
         if (args.length < 2) {
             say(sender, "§f/dorf vergessen <Spieler>");
@@ -261,8 +343,11 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                 case "laeden" -> Stream.of("an", "aus");
                 case "ki" -> Stream.of("an", "aus", "test");
                 case "vergessen" -> Bukkit.getOnlinePlayers().stream().map(Player::getName);
+                case "platz" -> Stream.of("liste", "setzen", "entfernen", "wechsel");
                 default -> Stream.empty();
             };
+        } else if (args.length == 3 && args[0].equalsIgnoreCase("platz") && args[1].equalsIgnoreCase("entfernen")) {
+            options = TownNpcs.spots().stream().map(TownNpcs.Spot::name);
         } else if (args.length == 3 && args[0].equalsIgnoreCase("ki") && args[1].equalsIgnoreCase("test")) {
             options = Resident.ALL.stream().map(Resident::id);
         }

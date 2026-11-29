@@ -23,7 +23,7 @@ public class CommandBlockListener implements Listener {
             "/money", "/geld", "/schilling", "/config", "/hilfe", "/help", "/sc", "/slimechunk",
             "/einladungen", "/invites", "/team", "/ranking", "/warp", "/head", "/kopf", "/donate",
             "/spenden", "/spawn", "/regeln", "/rules", "/ec", "/enderchest", "/wanted", "/sit",
-            "/removechunk", "/staatskasse", "/kasse"
+            "/removechunk", "/staatskasse", "/kasse", "/extrablatt", "/geruecht"
     );
     /**
      * A word to a villager of the town is allowed with any text, under every name plugin.yml gives /sag: asked from the

@@ -48,6 +48,14 @@ public record Resident(@NotNull String id, @NotNull String name, @NotNull String
         return shop != null;
     }
 
+    /**
+     * The townsfolk without a shop stand somewhere else every few hours ({@link TownNpcs}, the admins' spots). Not the
+     * newspaper girl: she has her corner, where she sells her Extrablatt.
+     */
+    public boolean wanders() {
+        return shop == null && !id.equals(Rumours.SELLER);
+    }
+
     public static final List<Resident> ALL = List.of(
             // the saloon
             // aprons, but not the butcher's: that look belongs to the two in the butcher's shop

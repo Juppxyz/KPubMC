@@ -104,6 +104,12 @@ public final class Talk {
         SESSIONS.remove(player);
     }
 
+    /** Whether the player spoke with this villager a moment ago and may still be answering (main thread). */
+    static boolean talkingTo(@NotNull Player player, @NotNull Resident resident) {
+        Session session = SESSIONS.get(player.getUniqueId());
+        return session != null && session.lastResident == resident && System.currentTimeMillis() - session.lastAt <= ANSWER_WINDOW_MILLIS;
+    }
+
     /** Blocking, admins: every villager forgets the player. Returns how many knew them. */
     public static int forgetAll(@NotNull UUID player) {
         int forgotten = TalkMemory.forget(player);
@@ -338,17 +344,19 @@ public final class Talk {
                         .clickEvent(ClickEvent.suggestCommand("/sag "))
                         .hoverEvent(HoverEvent.showText(Component.text("Klick, dann schreib, was du sagen willst."))));
             }
+            // the newspaper girl sells her Extrablatt under whatever she says
+            if (i == lines.size() - 1 && resident.id().equals(Rumours.SELLER)) line = line.append(Rumours.button());
             player.sendMessage(line);
         }
         sound(player, resident, Sound.ENTITY_VILLAGER_YES);
     }
 
     // the villager's words are plain text: no colour codes, links or click actions can hide in them
-    private static Component line(Resident resident, String words) {
+    static Component line(Resident resident, String words) {
         return Text.section(resident.prefix()).append(Component.text(words, NamedTextColor.WHITE));
     }
 
-    private static void sound(Player player, Resident resident, Sound sound) {
+    static void sound(Player player, Resident resident, Sound sound) {
         Villager villager = TownNpcs.find(resident);
         Location at = villager != null && villager.getWorld() == player.getWorld() ? villager.getLocation() : player.getLocation();
         player.playSound(at, sound, 1f, resident.child() ? 1.6f : 1f);
@@ -477,17 +485,18 @@ public final class Talk {
 
     /* who is there */
 
-    // the residents who were placed and not removed; everyone as long as nobody was placed (a test before the town stands)
+    // the residents who were placed and not removed, without the wanderers who are out of town this period; everyone
+    // as long as nobody was placed (a test before the town stands)
     private static List<Resident> inTown() {
         List<Resident> town = new ArrayList<>();
         for (Resident resident : Resident.ALL) {
-            if (TownNpcs.inTown(resident)) town.add(resident);
+            if (TownNpcs.inTown(resident) && !TownNpcs.away(resident)) town.add(resident);
         }
         return town.isEmpty() ? Resident.ALL : town;
     }
 
     // the lines without those about someone who does not stand in the town (nobody is sent to a Knut who is not there)
-    private static List<String> present(List<String> lines) {
+    static List<String> present(List<String> lines) {
         List<Resident> town = inTown();
         if (town.size() == Resident.ALL.size()) return lines;
         List<Pattern> away = new ArrayList<>();
@@ -603,6 +612,9 @@ public final class Talk {
         if (resident.child()) builder.append(" (ein Kind)");
         builder.append(".\n").append(persona.persona());
         if (!persona.style().isEmpty()) builder.append("\nSo sprichst du: ").append(persona.style());
+        if (resident.wanders() && TownNpcs.hasSpots()) {
+            builder.append("\nDu hast keinen festen Platz in der Stadt: Alle paar Stunden stehst du woanders.");
+        }
         Shop shop = Shops.get(resident.shop());
         if (shop != null) {
             builder.append("\nDer Laden, in dem du verkaufst: ").append(shop.title()).append(". Die Ware wechselt jeden Tag und ist begrenzt; was heute da ist, "

@@ -14,6 +14,11 @@ public class PermissionsUtil {
             UUID.fromString("520be392-80da-4e7c-8cb4-4f264701417f"),
             UUID.fromString("1a9a6f68-f6e7-4f5b-9c79-4c15fbae08d8"));
 
+    /** One of the fixed admins, online or not (operators are the server's list, see Bukkit.getOperators). Any thread. */
+    public static boolean isAdmin(@NotNull UUID uuid) {
+        return ADMINS.contains(uuid);
+    }
+
     public static boolean isPlayerAdmin(@NotNull Player player){
         return player.isOp() || ADMINS.contains(player.getUniqueId());
     }

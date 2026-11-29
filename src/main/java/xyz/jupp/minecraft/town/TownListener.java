@@ -108,6 +108,7 @@ public final class TownListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Talk.forget(event.getPlayer().getUniqueId());
+        Rumours.forget(event.getPlayer().getUniqueId());
     }
 
 }

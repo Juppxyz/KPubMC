@@ -64,6 +64,19 @@ public final class TownTexts {
             Kind.THANKS, List.of("Danke dir!"),
             Kind.HINT, List.of("Hab ich neulich gehört: {hint}"));
 
+    /**
+     * The texts of Fritzi's Extrablatt (rumors.json): per kind of news its sentences ({team} or {player} is filled in),
+     * and the small lists around them.
+     */
+    public record Rumours(@NotNull Map<String, List<String>> kinds, @NotNull List<String> gossip, @NotNull List<String> broke,
+                          @NotNull List<String> nothing, @NotNull List<String> inventedTeams) {}
+
+    private static volatile Rumours rumours = new Rumours(Map.of(), List.of(), List.of(), List.of(), List.of());
+
+    public static @NotNull Rumours rumours() {
+        return rumours;
+    }
+
     private static volatile Map<String, Persona> personas = Map.of();
     private static volatile Map<String, Map<Kind, List<String>>> lines = Map.of();
     private static volatile List<Hint> hints = List.of();
@@ -115,11 +128,24 @@ public final class TownTexts {
             }
         }
 
+        Map<String, List<String>> kinds = new HashMap<>();
+        JsonObject told = read("rumors.json");
+        if (told != null && told.has("kinds") && told.get("kinds").isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : told.getAsJsonObject("kinds").entrySet()) {
+                List<String> sentences = strings(entry.getValue());
+                if (!sentences.isEmpty()) kinds.put(entry.getKey(), sentences);
+            }
+        }
+        rumours = told == null ? new Rumours(Map.of(), List.of(), List.of(), List.of(), List.of())
+                : new Rumours(Map.copyOf(kinds), strings(told.get("gossip")), strings(told.get("broke")), strings(told.get("nothing")),
+                strings(told.get("inventedTeams")));
+
         personas = Map.copyOf(loadedPersonas);
         lines = Map.copyOf(loadedLines);
         hints = List.copyOf(loadedHints);
         world = loadedWorld;
-        return loadedPersonas.size() + " personas, " + loadedLines.size() + " line sets, " + loadedHints.size() + " hints";
+        return loadedPersonas.size() + " personas, " + loadedLines.size() + " line sets, " + loadedHints.size() + " hints, "
+                + kinds.size() + " kinds of rumours";
     }
 
     public static @NotNull Persona persona(@NotNull Resident resident) {

@@ -1,0 +1,96 @@
+{
+ "kinds": {
+  "team_new": [
+   "Extrablatt! Es gibt ein nagelneues Team, {team} heißt es. Hast du die schon gesehen?",
+   "Hast du schon gehört? Da hat sich ein neues Team gegründet, {team} nennen die sich!",
+   "Frisch aufgeschnappt: Das Team {team} soll erst vor Kurzem gegründet worden sein. Kennst du da wen?",
+   "Psst, Neuigkeit! Ein Team namens {team} ist ganz neu dabei, sagt man. Mal sehen, was die so anstellen!"
+  ],
+  "team_points": [
+   "Das Team {team} soll einen ganzen Haufen Team-Punkte haben. Mehr als die meisten, sagt man!",
+   "Extrablatt! Beim Team {team} stapeln sich die Team-Punkte, hab ich gehört. Die müssen ja fleißig sein!",
+   "Weißt du, wer richtig viele Team-Punkte hat? Das Team {team}, erzählt man sich!",
+   "Man munkelt, das Team {team} schwimmt nur so in Team-Punkten. Da staunst du, was?"
+  ],
+  "team_big": [
+   "Beim Team {team} sollen ziemlich viele Leute mitmachen. Mehr als bei den meisten, hab ich gehört!",
+   "He, wusstest du das? Das Team {team} hat einen ganzen Haufen Mitglieder, sagt man.",
+   "Extrablatt! Im Team {team} ist ganz schön was los, die sollen richtig viele sein!",
+   "Rat mal, wer viele Leute beisammenhat! Das Team {team}, erzählt man sich. Die kann ich mir kaum alle merken."
+  ],
+  "rich": [
+   "Extrablatt! {player} soll ziemlich viele Schilling auf dem Konto haben. Hättest du das gedacht?",
+   "Weißt du, wer ganz schön reich ist? {player}, sagt man! Das Konto soll richtig voll sein.",
+   "Man munkelt, {player} hat mehr Geld auf dem Konto als die meisten hier. So viel hätt ich auch gern!",
+   "Psst, frisch aufgeschnappt: Bei {player} liegt ein ganzer Haufen Schilling auf dem Konto. Nicht schlecht, oder?"
+  ],
+  "deaths": [
+   "Stell dir vor: {player} soll öfter gestorben sein als fast alle anderen hier!",
+   "Extrablatt! Kaum einer beißt so oft ins Gras wie {player}, erzählt man sich. Autsch!",
+   "Man sagt, {player} stirbt öfter als die meisten hier. Da draußen ist es aber auch gefährlich!",
+   "Nicht weitersagen: {player} soll beim Sterben ganz vorne mit dabei sein. Ist nicht böse gemeint, ehrlich!"
+  ],
+  "wanted": [
+   "Extrablatt! Der Sheriff soll {player} suchen. Wenn ich schon groß wär, würd ich sofort losrennen!",
+   "Hast du schon gehört? {player} wird gesucht, sagt man. Da gibt es bestimmt Kopfgeld!",
+   "Psst! Der Sheriff ist hinter {player} her, hab ich aufgeschnappt. Spannend, oder?",
+   "Man munkelt, {player} steht beim Sheriff auf der Liste. Gesucht, stell dir das mal vor!"
+  ],
+  "newcomer": [
+   "Extrablatt! {player} soll ganz neu in der Gegend sein. Hast du schon Hallo gesagt?",
+   "Hier läuft jemand Neues rum, hab ich gehört: {player}! Kennt sich bestimmt noch gar nicht aus.",
+   "Frisch aufgeschnappt: {player} ist gerade erst hier angekommen, sagt man. Sei nett, ja?",
+   "Man erzählt sich, {player} ist brandneu in der Gegend. Ob ich da wohl schon ein Extrablatt verkaufen kann?"
+  ],
+  "morpheus_here": [
+   "Psst, nicht weitersagen! Morpheus soll gerade Ware dahaben. Von dem Kerl halt ich mich aber lieber fern!",
+   "Hast du schon gehört? Bei Morpheus gibt es gerade was zu holen, munkelt man. Erzähl das bloß nicht dem Sheriff!",
+   "Extrablatt! Der Schwarzmarkt läuft gerade, sagt man. Morpheus soll was ganz Besonderes unterm Mantel haben!",
+   "Ganz heiße Sache: Morpheus macht gerade Geschäfte, hab ich aufgeschnappt. Wer hinwill, sollte sich beeilen!"
+  ],
+  "morpheus_away": [
+   "Zu Morpheus brauchst du gerade gar nicht erst zu laufen. Der hat nichts anzubieten, sagt man.",
+   "Extrablatt! Beim Schwarzmarkt ist gerade nix los, heißt es. Morpheus rückt keine Ware raus!",
+   "Man munkelt, bei Morpheus ist gerade nichts zu holen. Vielleicht hat er Angst vorm Sheriff?",
+   "Psst, falls du zum Schwarzmarkt willst: Spar dir den Weg! Morpheus soll gerade nichts dahaben."
+  ]
+ },
+ "gossip": [
+  "Knut lacht über seine eigenen Witze am lautesten. Ich hör ihn bis auf die Straße, und den Witz versteh ich nie!",
+  "Professor Balduin redet immer schneller, wenn man ihm nicht glaubt. Ich guck dann extra ungläubig, das ist wie ein Wettrennen!",
+  "Hedda hat für jede Pflanze einen Namen. Ob die auch Nachnamen haben, muss sie erst mal nachfragen, sagt sie!",
+  "Hinnerk sagt nie mehr als drei Wörter am Stück. Ich zähl immer mit, einmal waren es sogar vier!",
+  "Marit nennt mich Stadtkind und sagt, ich verlauf mich schon hinter dem letzten Haus. Pah, ich kenn hier jede Ecke!",
+  "Ole sagt bei jedem Fundstück, das hat mal einem König gehört. So viele Könige gibt es ja gar nicht!",
+  "Greta hat immer drei Farben an den Händen. Ich glaub, die gehen gar nicht mehr ab, nicht mal mit Schrubben!",
+  "Tjark zeigt mit den Armen, wie groß sein größter Fisch war. Jedes Mal braucht er dafür längere Arme!",
+  "Doc Adelheid wundert sich über gar nichts mehr. Ich hab ihr meinen Wackelzahn gezeigt, da hat sie bloß genickt!",
+  "Bruno hört am Klang, ob was gut geschmiedet ist. Ich hab auf einen Eimer gehauen, da hat er nur den Kopf geschüttelt.",
+  "Wenzel putzt seine Theke, bis man sich drin spiegeln kann. Ich schneid da immer Grimassen rein!",
+  "Lene spart jeden Schilling für einen eigenen Laden. Ich hab schon gefragt, ob ich dann das Schild malen darf!",
+  "Jakob sagt jedes Mal, die nächste Goldader ist die ganz große. Das hat er letztes Mal auch gesagt, und davor auch!",
+  "Lola verrät nie, was sie auf der Hand hat. Ich hab es mit Kitzeln probiert, hat auch nicht geholfen!"
+ ],
+ "broke": [
+  "Nix da, ohne 10 Schilling auf dem Konto gibt es kein Extrablatt! Komm wieder, wenn du sie zusammenhast.",
+  "Auf deinem Konto ist ja Ebbe! Umsonst erzähl ich nix, nicht mal ein klitzekleines Gerücht.",
+  "He, erst 10 Schilling aufs Konto, dann das Extrablatt! So herum geht das, nicht andersrum."
+ ],
+ "nothing": [
+  "So was Blödes, gerade gibt es echt nix Neues! Hier, deine 10 Schilling kriegst du zurück.",
+  "Extrablatt fällt aus, mir ist kein einziges Gerücht zugeflogen! Dein Geld geb ich dir wieder, Ehrensache.",
+  "Nix los, gar nix! Für nix nehm ich aber auch nix, da hast du deine Schilling zurück."
+ ],
+ "inventedTeams": [
+  "Kaktuskönige",
+  "Lassolümmel",
+  "Bohnenbarone",
+  "Kojotenchor",
+  "Sattelmuffel",
+  "Westwichtel",
+  "Saloonlöwen",
+  "Nuggetnasen",
+  "Kuhflüsterer",
+  "Bison-Bande"
+ ]
+}
