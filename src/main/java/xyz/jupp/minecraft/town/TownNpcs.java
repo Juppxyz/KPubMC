@@ -22,6 +22,7 @@ import xyz.jupp.minecraft.utils.Tasks;
 import xyz.jupp.minecraft.utils.Text;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -32,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -78,6 +80,20 @@ public final class TownNpcs {
         CLOSING.clear();
         Database.query("SELECT key FROM market_meta WHERE key LIKE 'town\\_night.%'", row -> {
             CLOSING.add(row.getString(1).substring(NIGHT_META.length()));
+            return null;
+        });
+        STAYING.clear();
+        Database.query("SELECT key FROM market_meta WHERE key LIKE 'town\\_round.%'", row -> {
+            STAYING.add(row.getString(1).substring(ROUND_META.length()));
+            return null;
+        });
+        CHOICE.clear();
+        Database.query("SELECT key, value FROM market_meta WHERE key LIKE 'town\\_only.%'", row -> {
+            Set<String> names = new TreeSet<>();
+            for (String name : row.getString(2).split(",")) {
+                if (!name.isBlank()) names.add(name.trim());
+            }
+            if (!names.isEmpty()) CHOICE.put(row.getString(1).substring(ONLY_META.length()), Collections.unmodifiableSet(names));
             return null;
         });
         CURRENT.clear();
@@ -264,10 +280,15 @@ public final class TownNpcs {
     /*
      * Where everyone stands. Nobody walks (no pathfinding, nothing per tick): a villager just stands somewhere else
      * from time to time.
-     *  - The townsfolk without a shop take turns at the spots of the round, a spot further every period.
+     *  - The townsfolk without a shop take turns at the spots of the round, a spot further every period. The admins
+     *    can take one of them out of the round: that one stands where they were put.
      *  - A resident with spots of their own takes turns at those (a keeper behind the counter, then at the door).
-     *  - A keeper the admins marked closes at night (the in-game night) and stands at one of the evening spots until
-     *    morning, only to talk; without an evening spot they are out of town for the night.
+     *  - Whoever the admins marked stands somewhere else at night (the in-game night): at one of the evening spots
+     *    until morning. A keeper closes for that and only talks, and without an evening spot is out of town for the
+     *    night; someone without a shop then stays where the day has them. "Only changes at night" is: out of the
+     *    round, somewhere else at night.
+     *  - The admins can give a resident a choice of spots: of the spots of the round and of the evening they then only
+     *    stand at the chosen ones.
      * Who gets no spot in a pool that is too small is out of town for that time. All of it follows from the clock
      * and the admins' settings; a pass every few seconds puts whoever stands wrong where they belong.
      */
@@ -281,7 +302,7 @@ public final class TownNpcs {
 
         /** The spots the townsfolk without a shop take turns at. */
         public static final String ROUND = "runde";
-        /** The spots where keepers stand after closing time. */
+        /** The spots of the evening: where keepers stand after closing time, and whoever else is somewhere else at night. */
         public static final String NIGHT = "nacht";
 
         static @Nullable Spot parse(String name, String stored) {
@@ -315,11 +336,17 @@ public final class TownNpcs {
     private static final String SPOT_META = "town_spot.";
     private static final String HOME_META = "town_home.";
     private static final String NIGHT_META = "town_night.";
+    private static final String ROUND_META = "town_round.";
+    private static final String ONLY_META = "town_only.";
     private static final Map<String, Spot> SPOTS = new ConcurrentHashMap<>();
     // where the admins put a resident (/dorf spawn): a keeper's stall, to come back to in the morning
     private static final Map<String, Spot> HOMES = new ConcurrentHashMap<>();
-    // the keepers who close at night
+    // who stands somewhere else at night (a keeper closes for that)
     private static final Set<String> CLOSING = ConcurrentHashMap.newKeySet();
+    // the townsfolk without a shop the admins took out of the round
+    private static final Set<String> STAYING = ConcurrentHashMap.newKeySet();
+    // the spots a resident is limited to, by resident id: names of spots of the round and of the evening (never empty, never changed)
+    private static final Map<String, Set<String>> CHOICE = new ConcurrentHashMap<>();
     // how long a wanderer stays at one spot
     private static final long WANDER_MILLIS = 150 * 60_000L;
     private static final long ARRANGE_TICKS = 100;
@@ -367,25 +394,136 @@ public final class TownNpcs {
     /** Main thread: a spot where the admin stands, facing the same way; one of that name is replaced. */
     public static void setSpot(@NotNull String name, @NotNull String use, @NotNull Location at) {
         Spot spot = Spot.at(name, use, at);
-        SPOTS.put(name, spot);
+        Spot before = SPOTS.put(name, spot);
         store(SPOT_META + name, spot.stored());
+        // moved, it stays in the choices; used for something else now, it is another spot that happens to have the name
+        if (before != null && !before.use().equals(use)) unchoose(name);
     }
 
-    /** Main thread. False if there was none of that name. */
+    /** Main thread. False if there was none of that name. Nobody's choice of spots keeps a spot that is gone. */
     public static boolean removeSpot(@NotNull String name) {
         if (SPOTS.remove(name) == null) return false;
         store(SPOT_META + name, null);
+        unchoose(name);
         return true;
     }
 
-    /** Whether the admins marked the keeper as closing at night (any thread). */
-    public static boolean closesAtNight(@NotNull Resident resident) {
+    private static void unchoose(String name) {
+        for (Map.Entry<String, Set<String>> choice : List.copyOf(CHOICE.entrySet())) {
+            if (!choice.getValue().contains(name)) continue;
+            Set<String> left = new TreeSet<>(choice.getValue());
+            left.remove(name);
+            choose(choice.getKey(), left);
+        }
+    }
+
+    /**
+     * Whether the admins marked the resident as standing somewhere else at night: a keeper closes and stands at an
+     * evening spot, someone without a shop just stands at one (any thread).
+     */
+    public static boolean changesAtNight(@NotNull Resident resident) {
         return CLOSING.contains(resident.id());
     }
 
     /** Main thread, admins. */
-    public static void setClosesAtNight(@NotNull Resident resident, boolean closes) {
-        if (closes ? CLOSING.add(resident.id()) : CLOSING.remove(resident.id())) store(NIGHT_META + resident.id(), closes ? "1" : null);
+    public static void setChangesAtNight(@NotNull Resident resident, boolean changes) {
+        if (changes ? CLOSING.add(resident.id()) : CLOSING.remove(resident.id())) store(NIGHT_META + resident.id(), changes ? "1" : null);
+    }
+
+    /** Whether the resident takes turns at the spots of the round: someone without a shop the admins did not take out of it (any thread). */
+    public static boolean inRound(@NotNull Resident resident) {
+        return resident.wanders() && !STAYING.contains(resident.id());
+    }
+
+    /** Main thread, admins: out of the round, the resident stands where they were put (and somewhere else at night, if that is set). */
+    public static void setInRound(@NotNull Resident resident, boolean in) {
+        if (!resident.wanders()) return;
+        if (in ? STAYING.remove(resident.id()) : STAYING.add(resident.id())) store(ROUND_META + resident.id(), in ? null : "0");
+    }
+
+    /** The spots the resident is limited to, by name; empty if the admins chose none, so every spot will do (any thread). */
+    public static Set<String> choice(@NotNull Resident resident) {
+        return CHOICE.getOrDefault(resident.id(), Set.of());
+    }
+
+    /**
+     * Main thread, admins: the only spots of the round and of the evening the resident stands at from now on; none
+     * means every spot again. A choice counts per kind of spot: someone with chosen spots of the round only still
+     * stands at any spot of the evening.
+     */
+    public static void setChoice(@NotNull Resident resident, @NotNull Collection<String> names) {
+        choose(resident.id(), names);
+    }
+
+    private static void choose(String id, Collection<String> names) {
+        Set<String> chosen = Collections.unmodifiableSet(new TreeSet<>(names));
+        if (chosen.isEmpty()) {
+            if (CHOICE.remove(id) != null) store(ONLY_META + id, null);
+        } else if (!chosen.equals(CHOICE.put(id, chosen))) {
+            store(ONLY_META + id, String.join(",", chosen));
+        }
+    }
+
+    /** The spot of that name, null if there is none (any thread). */
+    public static @Nullable Spot spot(@NotNull String name) {
+        return SPOTS.get(name);
+    }
+
+    /**
+     * Whether a spot can be part of the resident's choice: a spot of the evening for anyone, a spot of the round for
+     * the townsfolk without a shop. A resident's own spots are theirs alone anyway.
+     */
+    public static boolean choosable(@NotNull Resident resident, @NotNull Spot spot) {
+        return spot.use().equals(Spot.NIGHT) || (spot.use().equals(Spot.ROUND) && resident.wanders());
+    }
+
+    /**
+     * Whether the resident really stands somewhere else every few hours: in the round, with spots to go to, and not
+     * limited to a single one of them (any thread).
+     */
+    public static boolean roams(@NotNull Resident resident) {
+        if (!inRound(resident) || !hasSpots()) return false;
+        int chosen = 0;
+        for (String name : choice(resident)) {
+            Spot spot = SPOTS.get(name);
+            if (spot != null && spot.use().equals(Spot.ROUND)) chosen++;
+        }
+        return chosen != 1;
+    }
+
+    /** A spot that lies where the admins put the resident, null if there is none (any thread). */
+    public static @Nullable Spot spotAtHome(@NotNull Resident resident) {
+        Spot home = HOMES.get(resident.id());
+        if (home == null) return null;
+        for (Spot spot : SPOTS.values()) {
+            if (on(spot, home.world(), home.x(), home.y(), home.z())) return spot;
+        }
+        return null;
+    }
+
+    /** Another resident in town who was put at the very same place, null if there is none: only one of them can stand there (any thread). */
+    public static @Nullable Resident sharesHome(@NotNull Resident resident) {
+        Spot home = HOMES.get(resident.id());
+        if (home == null) return null;
+        for (Resident other : Resident.ALL) {
+            Spot theirs = other == resident || !inTown(other) ? null : HOMES.get(other.id());
+            if (theirs != null && on(theirs, home.world(), home.x(), home.y(), home.z())) return other;
+        }
+        return null;
+    }
+
+    // the same test as at(): two villagers there would stand in each other
+    private static boolean on(Spot spot, String world, double x, double y, double z) {
+        double dx = spot.x() - x, dz = spot.z() - z;
+        return spot.world().equals(world) && dx * dx + dz * dz < 0.5 && Math.abs(spot.y() - y) < 2;
+    }
+
+    /** Whether the admins set any spot of the evening (any thread). */
+    public static boolean hasEveningSpots() {
+        for (Spot spot : SPOTS.values()) {
+            if (spot.use().equals(Spot.NIGHT)) return true;
+        }
+        return false;
     }
 
     /**
@@ -422,7 +560,7 @@ public final class TownNpcs {
         arrange(true);
     }
 
-    /** Out of town right now: no spot in a pool that is too small, or a keeper at home for the night (any thread). */
+    /** Out of town right now: no spot in a pool that is too small or among the chosen ones, or a keeper at home for the night (any thread). */
     public static boolean away(@NotNull Resident resident) {
         return away.contains(resident.id());
     }
@@ -466,9 +604,23 @@ public final class TownNpcs {
 
     // the spots of one use in the order of this round: shuffled anew once everyone could have stood at each of them
     private static List<Spot> ring(String use, long period) {
+        return ring(use, period, List.of());
+    }
+
+    /*
+     * ... without the spots on which someone stands who is not part of this turn-taking (a stall, the place of someone
+     * the admins took out of the round, or wherever such a one stands for lack of a place of their own): nobody could
+     * step onto such a spot, and whoever waits for a spot keeps the next one waiting for theirs.
+     */
+    private static List<Spot> ring(String use, long period, List<Location> occupied) {
         List<Spot> spots = new ArrayList<>();
         for (Spot spot : SPOTS.values()) {
-            if (spot.use().equals(use)) spots.add(spot);
+            if (!spot.use().equals(use)) continue;
+            boolean free = true;
+            for (Location there : occupied) {
+                if (on(spot, there.getWorld().getName(), there.getX(), there.getY(), there.getZ())) free = false;
+            }
+            if (free) spots.add(spot);
         }
         if (spots.size() < 2) return spots;
         spots.sort(Comparator.comparing(Spot::name));
@@ -499,6 +651,64 @@ public final class TownNpcs {
         return places;
     }
 
+    /*
+     * Who of them stands at which spot of the pool in this period, going by the admins' choice of spots. Those with a
+     * choice among these spots are placed first, the smallest choice before the others; residents with the same choice
+     * take turns at it the way everyone else does at what is left. All keepers go before everyone without a shop (only
+     * the evening has both): a keeper without a spot is out of town for the night, the other one just stays where they
+     * are, even if a keeper stands at the only spot chosen for them. Without any choice, and with keepers only or none
+     * at all, this is share() and nothing else.
+     */
+    private static Map<Resident, Spot> assign(List<Spot> pool, List<Resident> who, long period) {
+        Map<Resident, Spot> places = new LinkedHashMap<>();
+        if (pool.isEmpty() || who.isEmpty()) return places;
+        Map<Set<String>, List<Resident>> keepers = new LinkedHashMap<>();
+        Map<Set<String>, List<Resident>> others = new LinkedHashMap<>();
+        List<Resident> freeKeepers = new ArrayList<>();
+        List<Resident> free = new ArrayList<>();
+        for (Resident resident : who) {
+            Set<String> chosen = CHOICE.get(resident.id());
+            Set<String> here = new TreeSet<>();
+            if (chosen != null) {
+                for (Spot spot : pool) {
+                    if (chosen.contains(spot.name())) here.add(spot.name());
+                }
+            }
+            // a choice that names no spot of this pool does not limit them here
+            if (here.isEmpty()) (resident.keeper() ? freeKeepers : free).add(resident);
+            else (resident.keeper() ? keepers : others).computeIfAbsent(here, names -> new ArrayList<>()).add(resident);
+        }
+        List<List<Resident>> turns = new ArrayList<>();
+        List<Set<String>> choices = new ArrayList<>();
+        for (Map<Set<String>, List<Resident>> limited : List.of(keepers, others)) {
+            // a stable sort: among equally small choices the one of the resident named first goes first
+            List<Map.Entry<Set<String>, List<Resident>>> groups = new ArrayList<>(limited.entrySet());
+            groups.sort(Comparator.comparingInt(group -> group.getKey().size()));
+            for (Map.Entry<Set<String>, List<Resident>> group : groups) {
+                turns.add(group.getValue());
+                choices.add(group.getKey());
+            }
+            turns.add(limited == keepers ? freeKeepers : free);
+            choices.add(Set.of());
+        }
+        Set<String> taken = new HashSet<>();
+        for (int i = 0; i < turns.size(); i++) {
+            if (turns.get(i).isEmpty()) continue;
+            Set<String> chosen = choices.get(i);
+            List<Spot> theirs = new ArrayList<>();
+            for (Spot spot : pool) {
+                if ((chosen.isEmpty() || chosen.contains(spot.name())) && !taken.contains(spot.name())) theirs.add(spot);
+            }
+            // chosen spots by name, not in the order of the round: with two of them that is one, then the other, every period
+            if (!chosen.isEmpty()) theirs.sort(Comparator.comparing(Spot::name));
+            for (Map.Entry<Resident, Spot> place : share(theirs, turns.get(i), period).entrySet()) {
+                places.put(place.getKey(), place.getValue());
+                taken.add(place.getValue().name());
+            }
+        }
+        return places;
+    }
+
     // night where the resident's stall is
     private static boolean isNight(Resident resident) {
         Spot home = HOMES.get(resident.id());
@@ -516,7 +726,11 @@ public final class TownNpcs {
         long period = Math.floorDiv(System.currentTimeMillis(), WANDER_MILLIS) + wanderShift;
         Map<Resident, Wish> wishes = new LinkedHashMap<>();
         List<Resident> wanderers = new ArrayList<>();
-        List<Resident> resting = new ArrayList<>();
+        // who has a place to come back to in the morning: only they leave for the night
+        Set<Resident> settled = new HashSet<>();
+        // where those stand who are not part of the round
+        List<Location> fixed = new ArrayList<>();
+        boolean round = hasSpots();
         for (Resident resident : Resident.ALL) {
             if (!inTown(resident)) continue;
             /*
@@ -534,36 +748,72 @@ public final class TownNpcs {
                     setHome(resident, here);
                 }
             }
-            if (resident.wanders()) {
+            if (HOMES.containsKey(resident.id())) settled.add(resident);
+            if (inRound(resident)) {
                 wanderers.add(resident);
+                if (round) settled.add(resident);
                 continue;
             }
-            List<Spot> own = ring(resident.id(), period);
-            // only who has a place to come back to in the morning leaves for the night
-            if (resident.keeper() && CLOSING.contains(resident.id()) && isNight(resident) && (!own.isEmpty() || HOMES.containsKey(resident.id()))) {
-                resting.add(resident);
-                continue;
-            }
-            // at work: the own spots in turn, else where the admins put them
+            // someone without a shop who is out of the round has no spots of their own: they stand where they were put
+            List<Spot> own = resident.wanders() ? List.of() : ring(resident.id(), period);
+            // the own spots in turn, else where the admins put them
+            Wish wish;
             if (!own.isEmpty()) {
-                wishes.put(resident, Wish.at(own.get((int) Math.floorMod(period, (long) own.size())), false, true));
+                settled.add(resident);
+                wish = Wish.at(own.get((int) Math.floorMod(period, (long) own.size())), false, true);
             } else {
-                wishes.put(resident, home(resident, false));
+                wish = home(resident, false);
+            }
+            // two who were put at the very same place: the one named first stands there, the other stays where they are
+            if (wish.at() != null) {
+                for (Location taken : fixed) {
+                    if (!at(taken, wish.at())) continue;
+                    wish = Wish.stay(false);
+                    break;
+                }
+            }
+            if (wish.at() != null) fixed.add(wish.at());
+            wishes.put(resident, wish);
+        }
+        // the round goes on by day and by night for everyone in it: who is somewhere else at night leaves their spot
+        // empty until morning, so nobody else has to move at dusk and at dawn
+        List<Location> occupied = new ArrayList<>();
+        if (round) {
+            // where those stand who are not part of the round, by day and by night alike (nothing changes at dusk and dawn)
+            for (Map.Entry<Resident, Wish> other : wishes.entrySet()) {
+                Location stands = other.getValue().at();
+                if (stands == null && !other.getValue().gone()) {
+                    Villager villager = find(other.getKey());
+                    if (villager != null) stands = villager.getLocation();
+                }
+                if (stands != null) occupied.add(stands);
             }
         }
-        List<Spot> round = ring(Spot.ROUND, period);
-        Map<Resident, Spot> walking = share(round, wanderers, period);
+        List<Spot> spots = ring(Spot.ROUND, period, occupied);
+        Map<Resident, Spot> walking = assign(spots, wanderers, period);
         for (Resident resident : wanderers) {
             Spot spot = walking.get(resident);
-            wishes.put(resident, round.isEmpty() ? home(resident, false) : spot == null ? Wish.gone(false) : Wish.at(spot, false, true));
+            wishes.put(resident, !round ? home(resident, false) : spot == null ? Wish.gone(false) : Wish.at(spot, false, true));
         }
-        if (!resting.isEmpty()) {
-            // another order every night; who gets no evening spot is at home until morning
+        List<Resident> out = new ArrayList<>();
+        for (Resident resident : Resident.ALL) {
+            if (wishes.containsKey(resident) && settled.contains(resident) && CLOSING.contains(resident.id()) && isNight(resident)) out.add(resident);
+        }
+        if (!out.isEmpty()) {
+            // another order every night
             long night = Math.floorDiv(Bukkit.getWorlds().getFirst().getFullTime(), 24_000L);
-            Map<Resident, Spot> evening = share(ring(Spot.NIGHT, night), resting, night);
-            for (Resident resident : resting) {
+            // as with the round: no spot on which someone stands who does not leave tonight
+            List<Location> staying = new ArrayList<>();
+            for (Map.Entry<Resident, Wish> other : wishes.entrySet()) {
+                if (other.getValue().at() != null && !out.contains(other.getKey())) staying.add(other.getValue().at());
+            }
+            Map<Resident, Spot> evening = assign(ring(Spot.NIGHT, night, staying), out, night);
+            for (Resident resident : out) {
                 Spot spot = evening.get(resident);
-                wishes.put(resident, spot == null ? Wish.gone(true) : Wish.at(spot, true, true));
+                // a keeper has closed: at an evening spot, or at home until morning. Someone without a shop is
+                // somewhere else only if there is a spot for them, else the night changes nothing for them.
+                if (resident.keeper()) wishes.put(resident, spot == null ? Wish.gone(true) : Wish.at(spot, true, true));
+                else if (spot != null && spot.location() != null) wishes.put(resident, Wish.at(spot, false, true));
             }
         }
         return wishes;

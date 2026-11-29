@@ -3,6 +3,7 @@ package xyz.jupp.minecraft.town;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
@@ -25,17 +26,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * The admins' menu of the town ({@code /dorf}): everyone at a glance, one page of settings per resident (place here,
- * remove, closed at night, spots of their own), and the spots. It only calls what the {@code /dorf} commands call;
+ * remove, somewhere else at night, in the round or not, spots of their own, the choice of spots), and the spots. It only
+ * calls what the {@code /dorf} commands call;
  * a spot's name is asked for in the chat, because the villagers are told it as the name of the place.
  * Main thread; nothing here waits (what is stored goes to a worker in the classes behind it).
  */
 public final class TownAdminView implements InventoryHolder {
 
     private static final int SIZE = 54;
-    private static final String NAME_RULE = "[a-z0-9_-]{1,24}";
+    private static final String NAME_RULE = "[a-z0-9äöüß_-]{1,32}";
 
     // clicks right after a new layout are ignored: the second click of a double click would hit the new page's button
     private static final long CLICK_COOLDOWN_MILLIS = 300;
@@ -50,6 +54,7 @@ public final class TownAdminView implements InventoryHolder {
     private static final int SLOT_RUMOURS = 5;
     private static final int SLOT_AI = 6;
     private static final int SLOT_TEXTS = 7;
+    private static final int SLOT_FORGET = 8;
     private static final int LIST_FROM = 9;
     private static final int LIST_UNTIL = 44;
     // a resident's page
@@ -59,14 +64,19 @@ public final class TownAdminView implements InventoryHolder {
     private static final int SLOT_NIGHT = 21;
     private static final int SLOT_OFFERS = 22;
     private static final int SLOT_OWN_SPOT = 23;
+    private static final int SLOT_CHOICE = 24;
     private static final int SLOT_REMOVE = 25;
+    private static final int SLOT_TEST = 40;
     private static final int OWN_FROM = 28;
     private static final int OWN_UNTIL = 34;
     // the spots' page
     private static final int SLOT_ADD_ROUND = 0;
     private static final int SLOT_ADD_NIGHT = 1;
+    // a resident's choice of spots
+    private static final int SLOT_HELP = 0;
+    private static final int SLOT_CLEAR = 8;
 
-    private enum Page { MAIN, RESIDENT, SPOTS }
+    private enum Page { MAIN, RESIDENT, SPOTS, CHOICE }
 
     private final Inventory inventory;
     private Page page = Page.MAIN;
@@ -74,9 +84,13 @@ public final class TownAdminView implements InventoryHolder {
     // what the slots of the page shown right now stand for
     private final Map<Integer, Resident> residents = new HashMap<>();
     private final Map<Integer, String> spots = new HashMap<>();
+    // the spots to choose from on the page of a resident's choice
+    private final Map<Integer, String> choices = new HashMap<>();
     private long ignoreClicksUntil;
     // what the resident's page showed, so a click on a view that is out of date does not do the opposite
     private boolean shownCloses;
+    private boolean shownInRound;
+    private Set<String> shownChoice = Set.of();
 
     private TownAdminView() {
         this.inventory = Bukkit.createInventory(this, SIZE, Text.section("§8Dorf: Bewohner und Plätze"));
@@ -110,11 +124,13 @@ public final class TownAdminView implements InventoryHolder {
         inventory.clear();
         residents.clear();
         spots.clear();
+        choices.clear();
         inventory.setItem(SLOT_CLOSE, Items.named(Material.BARRIER, "§cSchließen", List.of()));
         switch (page) {
             case MAIN -> renderMain();
             case RESIDENT -> renderResident();
             case SPOTS -> renderSpots();
+            case CHOICE -> renderChoice();
         }
     }
 
@@ -130,7 +146,7 @@ public final class TownAdminView implements InventoryHolder {
             else own++;
         }
         inventory.setItem(SLOT_SPOTS, Items.named(Material.COMPASS, "§fPlätze", List.of(
-                "§7Runde der Bewohner ohne Laden: §f" + round, "§7Feierabend der Ladenbesitzer: §f" + night, "§7Eigene Plätze: §f" + own, "",
+                "§7Runde der Bewohner ohne Laden: §f" + round, "§7Abend-Plätze: §f" + night, "§7Eigene Plätze: §f" + own, "",
                 "§e» Klick: Plätze ansehen und setzen")));
         inventory.setItem(SLOT_ROUND, Items.named(Material.CLOCK, "§fRunde", List.of(
                 "§7Die Bewohner ohne Laden und wer eigene Plätze", "§7hat, stehen alle zweieinhalb Stunden woanders.",
@@ -140,14 +156,26 @@ public final class TownAdminView implements InventoryHolder {
         inventory.setItem(SLOT_RUMOURS, Items.named(Material.PAPER, "§fExtrablatt", List.of(
                 "§7Was Fritzi gerade für 10 Schilling erzählen", "§7würde, mit wahr, gelogen oder Klatsch.", "", "§e» Klick: acht Beispiele in den Chat")));
         List<String> ai = new ArrayList<>();
-        // the status lines are written for the chat: cut to the width of a tooltip
+        // the status lines are written for the chat: wrapped to the width of a tooltip
         for (String line : TownAi.status()) {
-            String plain = line.replaceAll("§.", "");
-            for (int from = 0; from < plain.length(); from += 44) ai.add("§7" + plain.substring(from, Math.min(plain.length(), from + 44)));
+            StringBuilder row = new StringBuilder();
+            for (String word : line.replaceAll("§.", "").split(" ")) {
+                if (!row.isEmpty() && row.length() + 1 + word.length() > 44) {
+                    ai.add("§7" + row);
+                    row.setLength(0);
+                }
+                if (!row.isEmpty()) row.append(' ');
+                row.append(word);
+            }
+            if (!row.isEmpty()) ai.add("§7" + row);
         }
+        boolean off = TownAi.switchedOff();
         ai.add("");
-        ai.add("§7Schalten und testen: §f/dorf ki an|aus|test");
-        inventory.setItem(SLOT_AI, Items.named(Material.ENCHANTED_BOOK, "§fGespräche mit KI", ai));
+        ai.add(off ? "§e» Klick: wieder einschalten" : "§e» Shift + Klick: ausschalten §7(bis zum Neustart)");
+        ai.add("§7Testen: auf der Seite eines Bewohners.");
+        inventory.setItem(SLOT_AI, Items.named(Material.ENCHANTED_BOOK, "§fGespräche mit KI" + (off ? " §c(ausgeschaltet)" : ""), ai));
+        inventory.setItem(SLOT_FORGET, Items.named(Material.SPONGE, "§fSpieler vergessen", List.of(
+                "§7Alle Bewohner vergessen, was sie aus", "§7Gesprächen über einen Spieler wissen.", "", "§e» Klick: Namen im Chat eingeben")));
         inventory.setItem(SLOT_TEXTS, Items.named(Material.WRITABLE_BOOK, "§fTexte neu lesen", List.of(
                 "§7Rollen, feste Sprüche, Wissen und Gerüchte", "§7aus plugins/kpub/town/ oder dem Plugin.", "", "§e» Klick: neu lesen")));
 
@@ -173,13 +201,38 @@ public final class TownAdminView implements InventoryHolder {
         lore.add(state(resident));
         String spot = TownNpcs.spotOf(resident);
         if (spot != null) lore.add("§7Steht am Platz §e" + spot);
-        if (resident.keeper()) lore.add("§7Nachts geschlossen: " + (TownNpcs.closesAtNight(resident) ? "§aja" : "§fnein"));
-        if (resident.wanders()) lore.add(TownNpcs.hasSpots() ? "§7Wechselt in der Runde mit" : "§7Würde in der Runde wechseln (noch keine Plätze)");
+        if (resident.keeper()) lore.add("§7Nachts geschlossen: " + (TownNpcs.changesAtNight(resident) ? "§aja" : "§fnein"));
+        else if (TownNpcs.changesAtNight(resident)) lore.add("§7Nachts woanders: §aja");
+        if (resident.wanders()) {
+            lore.add(!TownNpcs.inRound(resident) ? "§7Aus der Runde genommen: fester Platz"
+                    : TownNpcs.hasSpots() ? "§7Wechselt in der Runde mit" : "§7Würde in der Runde wechseln (noch keine Plätze)");
+        }
+        if (!TownNpcs.choice(resident).isEmpty()) lore.add("§7Nur an: " + listed(TownNpcs.choice(resident)));
+        // two at one fixed place: only one of them can stand there
+        Resident shares = resident.wanders() && !TownNpcs.inRound(resident) ? TownNpcs.sharesHome(resident) : null;
+        if (shares != null) lore.add("§cFester Platz doppelt belegt (mit " + shares.name() + ")");
         if (action != null) {
             lore.add("");
             lore.add(action);
         }
         return Items.named(material, resident.entityName(), lore);
+    }
+
+    // a few names, and how many more there are
+    private static String listed(Set<String> names) {
+        List<String> shown = new ArrayList<>(names);
+        int more = Math.max(0, shown.size() - 3);
+        return "§e" + String.join("§7, §e", shown.subList(0, shown.size() - more)) + (more > 0 ? " §7+" + more : "");
+    }
+
+    // what the resident's choice says about one kind of spots: all of them, or the chosen ones
+    private static String chosenOf(Resident resident, String use) {
+        Set<String> here = new TreeSet<>();
+        for (String name : TownNpcs.choice(resident)) {
+            TownNpcs.Spot spot = TownNpcs.spot(name);
+            if (spot != null && spot.use().equals(use)) here.add(name);
+        }
+        return here.isEmpty() ? "§falle" : listed(here);
     }
 
     private static String state(Resident resident) {
@@ -202,12 +255,20 @@ public final class TownAdminView implements InventoryHolder {
         inventory.setItem(SLOT_VISIT, Items.named(Material.ENDER_PEARL, "§fHingehen", List.of(
                 "§7Bringt dich zu " + who.name() + " oder an den festen Platz.", "", "§e» Klick: teleportieren")));
         Shop shop = Shops.get(who.shop());
+        boolean closes = TownNpcs.changesAtNight(who);
+        shownCloses = closes;
         if (who.keeper()) {
-            boolean closes = TownNpcs.closesAtNight(who);
-            shownCloses = closes;
             inventory.setItem(SLOT_NIGHT, Items.named(closes ? Material.RED_BED : Material.LANTERN, "§fNachts geschlossen: " + (closes ? "§aja" : "§fnein"), List.of(
-                    "§7In der Nacht (im Spiel) ist der Laden zu und", "§7" + who.name() + " steht an einem Feierabend-Platz und", "§7redet nur. Ohne freien Platz: nicht in der Stadt.",
+                    "§7In der Nacht (im Spiel) ist der Laden zu und", "§7" + who.name() + " steht an einem Abend-Platz und", "§7redet nur. Ohne freien Platz: nicht in der Stadt.",
                     "§7Am Morgen wieder am Stand.", "", "§e» Klick: umschalten §7(wirkt in ein paar Sekunden)")));
+        } else {
+            List<String> lore = new ArrayList<>(List.of(
+                    "§7In der Nacht (im Spiel) steht " + who.name() + " an", "§7einem Abend-Platz, am Morgen wieder wie am Tag.",
+                    "§7Ohne freien Abend-Platz ändert die Nacht nichts."));
+            if (who.wanders()) lore.add("§7Nur nachts wechseln: das hier an, Runde aus.");
+            lore.add("");
+            lore.add("§e» Klick: umschalten §7(wirkt in ein paar Sekunden)");
+            inventory.setItem(SLOT_NIGHT, Items.named(closes ? Material.RED_BED : Material.LANTERN, "§fNachts woanders: " + (closes ? "§aja" : "§fnein"), lore));
         }
         if (shop != null) {
             List<String> lore = new ArrayList<>();
@@ -220,9 +281,22 @@ public final class TownAdminView implements InventoryHolder {
             if (TownRepository.closed()) lore.add("§cDie Stadtläden sind gestoppt.");
             inventory.setItem(SLOT_OFFERS, Items.named(shop.icon(), "§fAngebot heute: " + shop.title(), lore));
         }
+        List<String> choice = new ArrayList<>();
+        choice.add("§7An welchen Plätzen " + who.name() + " stehen darf.");
+        if (who.wanders()) choice.add("§7Runde: " + chosenOf(who, TownNpcs.Spot.ROUND));
+        choice.add("§7Abend: " + chosenOf(who, TownNpcs.Spot.NIGHT));
+        choice.add("");
+        choice.add("§e» Klick: Plätze auswählen");
+        inventory.setItem(SLOT_CHOICE, Items.named(Material.MAP, "§fNur bestimmte Plätze", choice));
         if (who.wanders()) {
-            inventory.setItem(SLOT_OWN_SPOT, Items.named(Material.OAK_SIGN, "§fWechselt in der Runde", List.of(
-                    "§7" + who.name() + " steht alle zweieinhalb Stunden an", "§7einem anderen Platz der Runde.", "", "§e» Klick: Plätze ansehen und setzen")));
+            boolean in = TownNpcs.inRound(who);
+            shownInRound = in;
+            Location home = TownNpcs.homeOf(who);
+            inventory.setItem(SLOT_OWN_SPOT, Items.named(in ? Material.OAK_SIGN : Material.OAK_FENCE, "§fWechselt in der Runde: " + (in ? "§aja" : "§fnein"), List.of(
+                    "§7Mit ja steht " + who.name() + " alle zweieinhalb", "§7Stunden an einem anderen Platz der Runde.",
+                    "§7Mit nein am festen Platz (wo aufgestellt):", home == null ? "§7noch keiner, bleibt stehen wie jetzt"
+                            : "§f" + home.getWorld().getName() + " " + home.getBlockX() + " " + home.getBlockY() + " " + home.getBlockZ(),
+                    "", "§e» Klick: umschalten §7(wirkt in ein paar Sekunden)")));
         } else {
             inventory.setItem(SLOT_OWN_SPOT, Items.named(Material.OAK_SIGN, "§fEigenen Platz hier setzen", List.of(
                     "§7Mit eigenen Plätzen wechselt " + who.name(), "§7alle zweieinhalb Stunden zwischen ihnen.", "§7Der Stand selbst gehört nicht dazu: Setz",
@@ -241,6 +315,10 @@ public final class TownAdminView implements InventoryHolder {
             }
             if (more > 0) inventory.setItem(OWN_UNTIL + 1, Items.named(Material.GRAY_DYE, "§7+" + more + " weitere Plätze", List.of("§7Alle: §f/dorf platz")));
         }
+        inventory.setItem(SLOT_TEST, Items.named(Material.ENCHANTED_BOOK, "§fGespräch testen", List.of(
+                "§7Fragt das Sprachmodell dreimal als " + who.name(), "§7und zeigt Antworten, Dauer und Kosten im Chat.",
+                TownAi.ready() ? "§7Die Gespräche mit KI sind bereit." : "§cDie Gespräche mit KI sind gerade nicht bereit.", "",
+                "§e» Klick: testen")));
         if (placed) {
             inventory.setItem(SLOT_REMOVE, Items.named(Material.TNT, "§cAus der Stadt nehmen", List.of(
                     "§7Entfernt " + who.name() + ". Plätze und", "§7Einstellungen bleiben erhalten.", "", "§e» Shift + Klick: entfernen")));
@@ -251,11 +329,19 @@ public final class TownAdminView implements InventoryHolder {
         Material material = spot.use().equals(TownNpcs.Spot.ROUND) ? Material.OAK_SIGN : spot.use().equals(TownNpcs.Spot.NIGHT) ? Material.LANTERN : Material.NAME_TAG;
         Resident owner = Resident.byId(spot.use());
         List<String> lore = new ArrayList<>();
-        lore.add("§7" + (spot.use().equals(TownNpcs.Spot.ROUND) ? "Runde der Bewohner ohne Laden" : spot.use().equals(TownNpcs.Spot.NIGHT) ? "Feierabend der Ladenbesitzer"
+        lore.add("§7" + (spot.use().equals(TownNpcs.Spot.ROUND) ? "Runde der Bewohner ohne Laden" : spot.use().equals(TownNpcs.Spot.NIGHT) ? "Abend-Platz"
                 : "Eigener Platz von " + (owner == null ? spot.use() : owner.name())));
         lore.add("§7" + spot.world() + " " + (int) Math.floor(spot.x()) + " " + (int) Math.floor(spot.y()) + " " + (int) Math.floor(spot.z()));
         for (Map.Entry<Resident, TownNpcs.Spot> place : places.entrySet()) {
             if (place.getValue().equals(spot)) lore.add("§7Gerade dran: §f" + place.getKey().name());
+        }
+        List<String> chosenBy = new ArrayList<>();
+        for (Resident each : Resident.ALL) {
+            if (TownNpcs.choice(each).contains(spot.name())) chosenBy.add(each.name());
+        }
+        if (!chosenBy.isEmpty()) {
+            int more = Math.max(0, chosenBy.size() - 3);
+            lore.add("§7Ausgewählt für: §f" + String.join("§7, §f", chosenBy.subList(0, chosenBy.size() - more)) + (more > 0 ? " §7+" + more : ""));
         }
         String told = Talk.placeName(spot.name());
         lore.add(told == null ? "§7Der Name sagt den Bewohnern nichts über den Ort." : "§7Die Bewohner erfahren als Ort: §f" + told);
@@ -270,8 +356,9 @@ public final class TownAdminView implements InventoryHolder {
         inventory.setItem(SLOT_ADD_ROUND, Items.named(Material.OAK_SIGN, "§fPlatz der Runde hier setzen", List.of(
                 "§7Für die Bewohner ohne Laden (außer Fritzi):", "§7Sie stehen reihum an diesen Plätzen. Bei zu", "§7wenigen setzt jede Runde jemand aus.", "",
                 "§e» Klick: Namen im Chat eingeben")));
-        inventory.setItem(SLOT_ADD_NIGHT, Items.named(Material.LANTERN, "§fFeierabend-Platz hier setzen", List.of(
-                "§7Für Ladenbesitzer, die nachts schließen,", "§7zum Beispiel im Saloon.", "", "§e» Klick: Namen im Chat eingeben")));
+        inventory.setItem(SLOT_ADD_NIGHT, Items.named(Material.LANTERN, "§fAbend-Platz hier setzen", List.of(
+                "§7Für Ladenbesitzer, die nachts schließen, und", "§7alle, die nachts woanders stehen sollen,", "§7zum Beispiel im Saloon.", "",
+                "§e» Klick: Namen im Chat eingeben")));
         inventory.setItem(SLOT_ROUND, Items.named(Material.CLOCK, "§fRunde", List.of(
                 "§7Nächster Wechsel in §f" + (TownNpcs.untilWanderMillis() / 60_000 + 1) + " Min", "", "§e» Shift + Klick: jetzt wechseln")));
         Map<Resident, TownNpcs.Spot> places = TownNpcs.places();
@@ -291,6 +378,72 @@ public final class TownAdminView implements InventoryHolder {
         }
     }
 
+    // the spots the resident can be limited to: click one, and they only stand at the chosen ones
+    private void renderChoice() {
+        Resident who = resident;
+        if (who == null) return;
+        inventory.setItem(SLOT_BACK, Items.named(Material.ARROW, "§7Zurück zu " + who.name(), List.of()));
+        inventory.setItem(SLOT_WHO, icon(who, null));
+        inventory.setItem(SLOT_HELP, Items.named(Material.BOOK, "§fNur bestimmte Plätze", who.wanders() ? List.of(
+                "§7Klick einen Platz an, und " + who.name() + " steht", "§7nur noch an den ausgewählten.", "§7Die Auswahl gilt je Art von Platz: Ohne",
+                "§7Auswahl bei den Plätzen der Runde bleiben", "§7dort alle, dasselbe für den Abend.") : List.of(
+                "§7Klick einen Abend-Platz an, und " + who.name(), "§7steht nachts nur noch an den ausgewählten.", "§7Ohne Auswahl bleiben es alle Abend-Plätze.")));
+        Set<String> chosen = TownNpcs.choice(who);
+        shownChoice = chosen;
+        if (!chosen.isEmpty()) {
+            inventory.setItem(SLOT_CLEAR, Items.named(Material.BUCKET, "§fAuswahl aufheben", List.of(
+                    "§7" + who.name() + " steht dann wieder an allen Plätzen.", "", "§e» Shift + Klick: aufheben")));
+        }
+        // the round first, then the evening
+        List<TownNpcs.Spot> all = new ArrayList<>();
+        boolean roundChosen = false, nightChosen = false;
+        for (String use : List.of(TownNpcs.Spot.ROUND, TownNpcs.Spot.NIGHT)) {
+            for (TownNpcs.Spot spot : TownNpcs.spots()) {
+                if (!spot.use().equals(use) || !TownNpcs.choosable(who, spot)) continue;
+                all.add(spot);
+                if (chosen.contains(spot.name())) {
+                    if (use.equals(TownNpcs.Spot.ROUND)) roundChosen = true;
+                    else nightChosen = true;
+                }
+            }
+        }
+        int slot = LIST_FROM;
+        for (TownNpcs.Spot spot : all) {
+            // the last slot says so if not everything fits
+            if (slot == LIST_UNTIL && all.size() > LIST_UNTIL - LIST_FROM + 1) {
+                inventory.setItem(slot, Items.named(Material.GRAY_DYE, "§7+" + (all.size() - (LIST_UNTIL - LIST_FROM)) + " weitere Plätze",
+                        List.of("§7Auswählen: §f/dorf nur " + who.id() + " <Platz> ...")));
+                break;
+            }
+            boolean ofRound = spot.use().equals(TownNpcs.Spot.ROUND);
+            boolean selected = chosen.contains(spot.name());
+            boolean limited = ofRound ? roundChosen : nightChosen;
+            List<String> lore = new ArrayList<>();
+            lore.add(ofRound ? "§7Platz der Runde" : "§7Abend-Platz");
+            lore.add("§7" + spot.world() + " " + (int) Math.floor(spot.x()) + " " + (int) Math.floor(spot.y()) + " " + (int) Math.floor(spot.z()));
+            if (selected) {
+                lore.add("§aAusgewählt: §7" + who.name() + " steht hier.");
+            } else if (limited) {
+                lore.add("§7Nicht ausgewählt: " + who.name() + " steht hier nie.");
+            } else {
+                lore.add("§7Keine Auswahl bei " + (ofRound ? "den Plätzen der Runde:" : "den Abend-Plätzen:"));
+                lore.add("§7" + who.name() + " steht an allen, auch hier.");
+            }
+            // a choice among spots the resident does not use right now is kept for later
+            if (ofRound && !TownNpcs.inRound(who)) lore.add("§7(" + who.name() + " ist gerade aus der Runde genommen.)");
+            if (!ofRound && !TownNpcs.changesAtNight(who)) lore.add(who.keeper() ? "§7(Nachts geschlossen ist gerade aus.)" : "§7(Nachts woanders ist gerade aus.)");
+            lore.add("");
+            lore.add(selected ? "§e» Klick: abwählen" : limited ? "§e» Klick: auswählen" : "§e» Klick: nur noch hier (und wo du sonst auswählst)");
+            choices.put(slot, spot.name());
+            inventory.setItem(slot++, Items.named(selected ? Material.LIME_DYE : limited ? Material.GRAY_DYE : Material.PAPER,
+                    (selected ? "§a✔ " : limited ? "§7✘ " : "") + "§e" + spot.name(), lore));
+        }
+        if (slot == LIST_FROM) {
+            inventory.setItem(22, Items.named(Material.GRAY_DYE, "§7Noch keine Plätze zur Auswahl", List.of(
+                    who.wanders() ? "§7Setz zuerst Plätze der Runde oder des Abends:" : "§7Setz zuerst Abend-Plätze:", "§7Übersicht, dann Plätze.")));
+        }
+    }
+
 
     /* clicks (main thread) */
 
@@ -306,7 +459,9 @@ public final class TownAdminView implements InventoryHolder {
             return;
         }
         if (slot == SLOT_BACK && page != Page.MAIN) {
-            show(player, Page.MAIN, null);
+            // from a resident's choice back to the resident
+            if (page == Page.CHOICE) show(player, Page.RESIDENT, resident);
+            else show(player, Page.MAIN, null);
             return;
         }
         String spot = spots.get(slot);
@@ -318,6 +473,7 @@ public final class TownAdminView implements InventoryHolder {
             case MAIN -> mainClicked(player, slot, shift);
             case RESIDENT -> residentClicked(player, slot, shift);
             case SPOTS -> spotsClicked(player, slot, shift);
+            case CHOICE -> choiceClicked(player, slot, shift);
         }
     }
 
@@ -375,7 +531,42 @@ public final class TownAdminView implements InventoryHolder {
                 Tasks.sync(() -> player.sendMessage(Main.getChatPrefix() + "§fTexte neu gelesen: §7" + summary));
             });
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
+        } else if (slot == SLOT_AI) {
+            // the click says what is wanted, whatever the view showed: shift switches off (no accident), a plain click on
+            boolean off = shift;
+            if (TownAi.switchedOff() != off) {
+                TownAi.switchOff(off);
+                player.sendMessage(Main.getChatPrefix() + "§fGespräche mit KI sind jetzt " + (off ? "§caus §7(bis zum Neustart, oder bis du sie hier "
+                        + "wieder einschaltest)§f. Die Bewohner reden solange mit ihren festen Sprüchen." : "§aan§f."));
+            }
+            show(player, page, resident);
+        } else if (slot == SLOT_FORGET) {
+            askForget(player);
         }
+    }
+
+    // whom the villagers shall forget is typed into the chat
+    private void askForget(Player player) {
+        Tasks.sync(player::closeInventory);
+        ChatPrompt.ask(player, Main.getChatPrefix(), "§fWen sollen die Bewohner vergessen? §7Der Name eines Spielers.", answer -> {
+            if (!PermissionsUtil.isPlayerAdmin(player)) return;
+            String name = answer.trim();
+            // no lookup on the main thread: only a player who is online or was here before
+            OfflinePlayer online = Bukkit.getPlayerExact(name);
+            OfflinePlayer target = online != null ? online : Bukkit.getOfflinePlayerIfCached(name);
+            if (target == null) {
+                player.sendMessage(Main.getChatPrefix() + "§cDen Spieler §f" + name + " §ckennt der Server nicht.");
+                reopen(player, Page.MAIN, null);
+                return;
+            }
+            Tasks.async(() -> {
+                int forgotten = Talk.forgetAll(target.getUniqueId());
+                Tasks.sync(() -> {
+                    player.sendMessage(Main.getChatPrefix() + "§f" + forgotten + " Bewohner haben §e" + target.getName() + " §fvergessen.");
+                    reopen(player, Page.MAIN, null);
+                });
+            });
+        });
     }
 
     private void round(Player player, boolean shift) {
@@ -412,17 +603,26 @@ public final class TownAdminView implements InventoryHolder {
                 });
             }
             case SLOT_NIGHT -> {
-                if (!who.keeper()) return;
                 // the opposite of what the page showed; if someone else switched meanwhile, the page is just shown anew
-                if (TownNpcs.closesAtNight(who) == shownCloses) TownNpcs.setClosesAtNight(who, !shownCloses);
+                if (TownNpcs.changesAtNight(who) == shownCloses) TownNpcs.setChangesAtNight(who, !shownCloses);
                 show(player, page, who);
             }
             case SLOT_OWN_SPOT -> {
                 if (who.wanders()) {
-                    show(player, Page.SPOTS, null);
+                    if (TownNpcs.inRound(who) == shownInRound) {
+                        TownNpcs.setInRound(who, !shownInRound);
+                        if (shownInRound) fixedPlaceNotes(who).forEach(note -> player.sendMessage(Main.getChatPrefix() + note));
+                    }
+                    show(player, page, who);
                 } else {
                     askName(player, who.id(), Page.RESIDENT, who);
                 }
+            }
+            case SLOT_CHOICE -> show(player, Page.CHOICE, who);
+            case SLOT_TEST -> {
+                Tasks.sync(player::closeInventory);
+                player.sendMessage(Main.getChatPrefix() + "§fFrage das Modell 3-mal als " + who.name() + " …");
+                Talk.test(player, who, 3);
             }
             case SLOT_REMOVE -> {
                 if (!shift || !TownNpcs.inTown(who)) return;
@@ -434,9 +634,40 @@ public final class TownAdminView implements InventoryHolder {
         }
     }
 
+    /**
+     * What an admin should know about the place a resident stands at once they are out of the round: where it is, and
+     * what is in the way there (the same notes for the menu and for /dorf runde).
+     */
+    public static List<String> fixedPlaceNotes(@NotNull Resident who) {
+        List<String> notes = new ArrayList<>();
+        if (!TownNpcs.inTown(who)) {
+            notes.add("§7" + who.name() + " ist noch nicht aufgestellt: §f/dorf spawn " + who.id());
+            return notes;
+        }
+        Location home = TownNpcs.homeOf(who);
+        if (home == null) {
+            notes.add("§7Einen festen Platz gibt es für " + who.name() + " noch nicht: " + who.name() + " bleibt stehen wie jetzt. Festlegen: §f/dorf spawn "
+                    + who.id() + " §7oder im Menü „Hierher versetzen“.");
+            return notes;
+        }
+        notes.add("§7Fester Platz von " + who.name() + ": §f" + home.getWorld().getName() + " " + home.getBlockX() + " " + home.getBlockY() + " "
+                + home.getBlockZ() + " §7(ändern: §f/dorf spawn " + who.id() + " §7oder im Menü „Hierher versetzen“)");
+        TownNpcs.Spot spot = TownNpcs.spotAtHome(who);
+        if (spot != null) {
+            notes.add("§7Dort liegt auch der Platz §e" + spot.name() + "§7: Solange " + who.name() + " da steht, kommt dort niemand anderes hin.");
+        }
+        Resident other = TownNpcs.sharesHome(who);
+        if (other != null) {
+            notes.add("§cAchtung: §7" + other.name() + " hat denselben festen Platz. Dort kann nur einer von beiden stehen; wer ihn nicht bekommt, "
+                    + "bleibt stehen wie jetzt oder fehlt ganz. Stell einen von beiden neu auf.");
+        }
+        return notes;
+    }
+
     // what happens next to someone who was just placed (the same cases as /dorf spawn)
     private static String placedNote(Resident who) {
         if (who.wanders()) {
+            if (!TownNpcs.inRound(who)) return " §7Das ist jetzt der feste Platz (aus der Runde genommen).";
             return TownNpcs.hasSpots() ? " §7Geht gleich an den Platz der laufenden Runde; bei zu wenigen Plätzen setzt jede Runde jemand aus."
                     : " §7Bleibt hier stehen, bis es Plätze der Runde gibt.";
         }
@@ -450,6 +681,29 @@ public final class TownAdminView implements InventoryHolder {
         if (slot == SLOT_ADD_ROUND) askName(player, TownNpcs.Spot.ROUND, Page.SPOTS, null);
         else if (slot == SLOT_ADD_NIGHT) askName(player, TownNpcs.Spot.NIGHT, Page.SPOTS, null);
         else if (slot == SLOT_ROUND) round(player, shift);
+    }
+
+    private void choiceClicked(Player player, int slot, boolean shift) {
+        Resident who = resident;
+        if (who == null) return;
+        if (slot == SLOT_CLEAR) {
+            if (!shift || TownNpcs.choice(who).isEmpty()) return;
+            TownNpcs.setChoice(who, List.of());
+            show(player, page, who);
+            return;
+        }
+        String name = choices.get(slot);
+        if (name == null) return;
+        TownNpcs.Spot spot = TownNpcs.spot(name);
+        Set<String> chosen = new TreeSet<>(TownNpcs.choice(who));
+        boolean shown = shownChoice.contains(name);
+        // the opposite of what the page showed; a spot that is gone meanwhile, or a choice someone else changed, is just shown anew
+        if (spot != null && TownNpcs.choosable(who, spot) && chosen.contains(name) == shown) {
+            if (shown) chosen.remove(name);
+            else chosen.add(name);
+            TownNpcs.setChoice(who, chosen);
+        }
+        show(player, page, who);
     }
 
     private void spotClicked(Player player, String name, boolean shift) {
@@ -478,7 +732,7 @@ public final class TownAdminView implements InventoryHolder {
         for (TownNpcs.Spot spot : TownNpcs.spots()) {
             if (!spot.name().equals(name) || spot.use().equals(use)) continue;
             Resident owner = Resident.byId(spot.use());
-            return spot.use().equals(TownNpcs.Spot.ROUND) ? "Runde" : spot.use().equals(TownNpcs.Spot.NIGHT) ? "Feierabend"
+            return spot.use().equals(TownNpcs.Spot.ROUND) ? "Runde" : spot.use().equals(TownNpcs.Spot.NIGHT) ? "Abend"
                     : "eigener Platz von " + (owner == null ? spot.use() : owner.name());
         }
         return null;
@@ -488,12 +742,13 @@ public final class TownAdminView implements InventoryHolder {
     private void askName(Player player, String use, Page back, @Nullable Resident backTo) {
         Location here = player.getLocation();
         Tasks.sync(player::closeInventory);
-        ChatPrompt.ask(player, Main.getChatPrefix(), "§fWie soll der Platz heißen? §7Ein Wort wie §fsaloon2 §7oder §fbrunnen§7: Der Name sagt den "
-                + "Bewohnern, wo sie stehen.", answer -> {
+        ChatPrompt.ask(player, Main.getChatPrefix(), "§fWie soll der Platz heißen? §7Klein geschrieben, Wörter mit §f_ §7getrennt, etwa §fbrunnen§7, "
+                + "§fsaloon_theke §7oder §fbank_am_markt§7. Die Bewohner erfahren den Namen als Ort (§fBank am Markt§7) und reden danach; "
+                + "eine Ziffer zählt nur durch (§fsaloon1§7, §fsaloon2§7).", answer -> {
             String name = answer.toLowerCase(Locale.ROOT).trim();
             if (!PermissionsUtil.isPlayerAdmin(player)) return;
             if (!name.matches(NAME_RULE)) {
-                player.sendMessage(Main.getChatPrefix() + "§cDer Name darf nur Buchstaben (a-z), Ziffern, - und _ haben, höchstens 24 Zeichen.");
+                player.sendMessage(Main.getChatPrefix() + "§cDer Name darf nur kleine Buchstaben (a-z, ä ö ü ß), Ziffern, - und _ haben, höchstens 32 Zeichen.");
             } else if (taken(name, use) != null) {
                 player.sendMessage(Main.getChatPrefix() + "§cDen Platz §e" + name + " §cgibt es schon für etwas anderes (" + taken(name, use)
                         + "). §7Nimm einen anderen Namen oder entferne ihn zuerst.");

@@ -64,7 +64,7 @@ commands:
   mvload:
   tabtps: # TEMPORARY debug
   dorf:
-    usage: /<command> [menu|liste|spawn|entfernen|angebot|laeden|ki|texte|vergessen|extrablatt|platz|nacht]
+    usage: /<command> [menu|liste|spawn|entfernen|angebot|laeden|ki|texte|vergessen|extrablatt|platz|nacht|runde|nur]
   sag:
     aliases: [sagen, antworten, antwort, reden, rede, sprich, plaudern]
     usage: /<command> <Text>

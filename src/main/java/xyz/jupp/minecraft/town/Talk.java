@@ -167,7 +167,7 @@ public final class Talk {
      * @param resting the other keepers who are off duty right now, null if none
      */
     private record Scene(String player, String daytime, String weather, @Nullable String offers, String look, @Nullable String near,
-                         boolean offDuty, @Nullable String spot, @Nullable String resting) {
+                         boolean offDuty, @Nullable String spot, @Nullable String resting, @Nullable String others) {
 
         static Scene of(Player player, Resident resident) {
             World world = player.getWorld();
@@ -199,24 +199,44 @@ public final class Talk {
             for (Resident other : Resident.ALL) {
                 if (other != resident && TownNpcs.offDuty(other) && !TownNpcs.away(other)) resting.add(other.name());
             }
+            // where the others stand right now, as far as the admins' names of the spots say it
+            List<String> others = new ArrayList<>();
+            for (Resident other : Resident.ALL) {
+                if (other == resident || others.size() >= MAX_PLACES || !TownNpcs.inTown(other) || TownNpcs.away(other)) continue;
+                String place = placeName(TownNpcs.spotOf(other));
+                if (place != null) others.add(other.name() + ": " + place);
+            }
             return new Scene(player.getName(), Talk.daytime(world.getTime()), Talk.weather(world, at), offers, Talk.look(player),
                     near.isEmpty() ? null : String.join(", ", near), off, placeName(TownNpcs.spotOf(resident)),
-                    resting.isEmpty() ? null : String.join(", ", resting));
+                    resting.isEmpty() ? null : String.join(", ", resting), others.isEmpty() ? null : String.join("; ", others));
         }
     }
 
     // names an admin gives a spot without meaning a place by them
     private static final Set<String> NO_PLACE = Set.of("nacht", "runde", "platz", "plaetze", "spot", "abend", "feierabend", "test", "stand", "eigen");
 
+    // words that stay small inside the name of a place ("Bank am Markt")
+    private static final Set<String> SMALL_WORDS = Set.of("am", "an", "auf", "bei", "beim", "das", "dem", "den", "der", "des", "die", "hinter",
+            "im", "in", "neben", "über", "unter", "und", "vom", "von", "vor", "zum", "zur", "zwischen");
+    // how many of the others' places a villager is told at most
+    private static final int MAX_PLACES = 14;
+
     /**
-     * The admins' name of a spot as a hint where the villager stands ("saloon2" gives "Saloon"); null if it says
-     * nothing about a place (too short, a word like "nacht", a resident's name).
+     * The admins' name of a spot as the name of the place, which the villagers are told: "saloon2" gives "Saloon",
+     * "bank_am_markt" gives "Bank am Markt" (digits only count spots at one place, _ and - part the words). Null if
+     * the name says nothing about a place (under four letters, a word like "nacht", a resident's name).
      */
     public static @Nullable String placeName(@Nullable String spot) {
         if (spot == null) return null;
         String name = spot.replaceAll("[^\\p{L}]+", " ").trim();
         if (name.length() < 4 || NO_PLACE.contains(name.toLowerCase(Locale.ROOT)) || Resident.byId(name) != null) return null;
-        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        StringBuilder told = new StringBuilder();
+        for (String word : name.split(" ")) {
+            boolean small = !told.isEmpty() && SMALL_WORDS.contains(word.toLowerCase(Locale.ROOT));
+            if (!told.isEmpty()) told.append(' ');
+            told.append(small ? word.toLowerCase(Locale.ROOT) : Character.toUpperCase(word.charAt(0)) + word.substring(1));
+        }
+        return told.toString();
     }
 
     private static String daytime(long time) {
@@ -653,8 +673,10 @@ public final class Talk {
         if (resident.child()) builder.append(" (ein Kind)");
         builder.append(".\n").append(persona.persona());
         if (!persona.style().isEmpty()) builder.append("\nSo sprichst du: ").append(persona.style());
-        if (resident.wanders() && TownNpcs.hasSpots()) {
+        if (TownNpcs.roams(resident)) {
             builder.append("\nDu hast keinen festen Platz in der Stadt: Alle paar Stunden stehst du woanders.");
+        } else if (resident.wanders() && TownNpcs.changesAtNight(resident) && TownNpcs.hasEveningSpots()) {
+            builder.append("\nAm Tag hast du deinen festen Platz in der Stadt, in der Nacht stehst du meist woanders.");
         }
         Shop shop = Shops.get(resident.shop());
         if (shop != null) {
@@ -691,7 +713,12 @@ public final class Talk {
         builder.append("Der Spieler ").append(scene.look()).append(".\n");
         if (scene.near() != null) builder.append("In deiner Nähe stehen: ").append(scene.near()).append(".\n");
         if (scene.spot() != null) {
-            builder.append("Wo du gerade stehst, nennen die Leute „").append(scene.spot()).append("\" (nur ein grober Hinweis auf den Ort).\n");
+            builder.append("Du stehst gerade hier: „").append(scene.spot()).append("\". So nennen die Leute den Platz; du darfst ihn im Gespräch "
+                    + "erwähnen, weißt über ihn aber nicht mehr als den Namen und erfindest keine Einzelheiten dazu.\n");
+        }
+        if (scene.others() != null) {
+            builder.append("Wo andere gerade stehen (so nennen die Leute die Plätze): ").append(scene.others())
+                    .append(". Dorthin kannst du jemanden schicken, der sie sucht. Von den Übrigen weißt du nur, dass sie in der Stadt sind.\n");
         }
         if (scene.resting() != null) {
             builder.append("Feierabend haben gerade (ihre Läden sind bis zum Morgen zu): ")
@@ -729,7 +756,7 @@ public final class Talk {
     public static void test(@NotNull CommandSender sender, @NotNull Resident resident, int count) {
         Scene scene = sender instanceof Player player ? Scene.of(player, resident)
                 : new Scene(sender.getName(), "Nachmittag", "Sonnenschein, trocken, kein Regen, kein Gewitter",
-                Shops.get(resident.shop()) == null ? null : "Testware", "trägt keine Rüstung", null, false, null, null);
+                Shops.get(resident.shop()) == null ? null : "Testware", "trägt keine Rüstung", null, false, null, null, null);
         Tasks.async(() -> {
             List<String> report = new ArrayList<>();
             long totalMillis = 0;

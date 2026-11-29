@@ -172,6 +172,11 @@ public final class TownAi {
         }
     }
 
+    /** Whether an admin switched the smalltalk off until the next restart (any thread). */
+    public static boolean switchedOff() {
+        return switchedOff;
+    }
+
     /** The admins' switch until the next restart (the lasting one is "npcAi" in the config). */
     public static void switchOff(boolean off) {
         switchedOff = off;
@@ -305,7 +310,7 @@ public final class TownAi {
         List<String> lines = new ArrayList<>();
         String state;
         if (!config.isNpcAi()) state = "§caus §7(npcAi in der Config)";
-        else if (switchedOff) state = "§caus §7(bis zum Neustart, /dorf ki an)";
+        else if (switchedOff) state = "§caus §7(bis zum Neustart, im Menü /dorf oder /dorf ki an)";
         else if (setup.key().isBlank()) state = "§caus §7(kein API-Schlüssel für " + setup.provider() + ")";
         else if (setup.signature().equals(brokenSignature)) state = "§caus §7(Fehler, bis die Config geändert wird)";
         else if (overBudget()) state = "§caus §7(Monatsbudget erreicht)";
