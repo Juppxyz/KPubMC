@@ -68,7 +68,7 @@ public final class AdminView implements InventoryHolder {
     private static final Map<Integer, String> STOP_SLOTS = Map.of(
             28, AdminSettings.STOP_SHOP_SELL, 29, AdminSettings.STOP_SHOP_BUY, 30, AdminSettings.STOP_CHEST_SHOPS,
             31, AdminSettings.STOP_HONDO, 32, AdminSettings.STOP_BAUAMT, 33, AdminSettings.STOP_CASH,
-            34, AdminSettings.STOP_CASINO);
+            34, AdminSettings.STOP_CASINO, 35, AdminSettings.STOP_TOWN_SHOPS);
     // main page: monitoring
     private static final int SLOT_MONITOR_LABEL = 45;
     private static final int SLOT_PLAYERS = 47;
@@ -285,6 +285,7 @@ public final class AdminView implements InventoryHolder {
         stop(32, Material.BRICKS, "Bauamt-Förderung", "Keine neuen Aufträge, keine Auszahlungen.");
         stop(33, Material.PAPER, "Bargeld bei Basil", "Abheben und Einzahlen von Bargeld.");
         stop(34, Material.GOLD_BLOCK, "Casino", "Einsätze und Gewinne im Casino-Plugin.");
+        stop(35, Material.BELL, "Stadtläden", "Käufe in den Läden und Ständen der Stadtbewohner.");
 
         inventory.setItem(SLOT_MONITOR_LABEL, named(Material.LIGHT_BLUE_STAINED_GLASS_PANE, "§bÜberblick §7▶", List.of()));
         inventory.setItem(SLOT_PLAYERS, named(Material.PLAYER_HEAD, "§bSpieler online", List.of(

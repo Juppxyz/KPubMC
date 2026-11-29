@@ -3,6 +3,7 @@ package xyz.jupp.minecraft.town;
 import org.jetbrains.annotations.NotNull;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.database.Database;
+import xyz.jupp.minecraft.economy.AdminSettings;
 import xyz.jupp.minecraft.economy.Treasury;
 
 import java.sql.Date;
@@ -33,14 +34,14 @@ public final class TownRepository {
         }
     }
 
-    private static final String CLOSED_KEY = "town_shops_closed";
+    // where the switch was stored before it became one of the admins' emergency switches
+    private static final String OLD_CLOSED_KEY = "town_shops_closed";
     // sales older than this are of no use any more (the limits only look at today)
     private static final int KEEP_DAYS = 14;
 
     // what the menus show: bundles sold today per "shop/offer"; the tables decide, this only saves the menus a query
     private static final Map<String, Integer> sold = new ConcurrentHashMap<>();
     private static volatile LocalDate soldDay = LocalDate.MIN;
-    private static volatile boolean closed;
 
 
     /** Blocking, in onEnable: today's sales for the menus, the admins' switch, and old days go. */
@@ -58,7 +59,11 @@ public final class TownRepository {
             sold.putAll(loaded);
             soldDay = today;
         }
-        closed = Database.queryOne("SELECT 1 FROM market_meta WHERE key = ?", row -> row.getInt(1), CLOSED_KEY) != null;
+        // a switch that was on under its old key stays on
+        if (Database.queryOne("SELECT 1 FROM market_meta WHERE key = ?", row -> row.getInt(1), OLD_CLOSED_KEY) != null) {
+            AdminSettings.set(AdminSettings.STOP_TOWN_SHOPS, "true", "the old switch");
+            Database.update("DELETE FROM market_meta WHERE key = ?", OLD_CLOSED_KEY);
+        }
     }
 
     /** Bundles of the offer sold today (any thread). */
@@ -78,19 +83,17 @@ public final class TownRepository {
         }
     }
 
-    /** The admins' emergency switch: no town shop sells anything while it is on. */
+    /**
+     * The admins' emergency switch (in /wirtschaft, or /dorf laeden an|aus): no town shop sells anything while it is on.
+     * Any thread.
+     */
     public static boolean closed() {
-        return closed;
+        return AdminSettings.stopped(AdminSettings.STOP_TOWN_SHOPS);
     }
 
     /** Blocking. */
     public static void setClosed(boolean value, @NotNull String by) {
-        if (value) {
-            Database.update("INSERT INTO market_meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", CLOSED_KEY, by);
-        } else {
-            Database.update("DELETE FROM market_meta WHERE key = ?", CLOSED_KEY);
-        }
-        closed = value;
+        AdminSettings.set(AdminSettings.STOP_TOWN_SHOPS, value ? "true" : null, by);
         Main.getInstance().getSLF4JLogger().warn("town shops {} by {}", value ? "closed" : "opened", by);
     }
 
@@ -110,7 +113,7 @@ public final class TownRepository {
      */
     public static Result buy(@NotNull UUID player, @NotNull Shop shop, @NotNull Offer offer, @NotNull LocalDate day,
                              int expectedNet, int expectedTax) {
-        if (closed) return new Result(Outcome.CLOSED, 0, 0);
+        if (closed()) return new Result(Outcome.CLOSED, 0, 0);
         LocalDate today = Shop.day();
         if (!day.equals(today) || !shop.picks(today).contains(offer)) return new Result(Outcome.STALE, 0, 0);
         int net = offer.net();

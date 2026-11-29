@@ -43,6 +43,8 @@ public final class AdminSettings {
     public static final String STOP_BAUAMT = "stop_bauamt";
     public static final String STOP_CASH = "stop_cash";
     public static final String STOP_CASINO = "stop_casino";
+    // the shops and stalls of the town villagers (town/TownRepository); also /dorf laeden an|aus
+    public static final String STOP_TOWN_SHOPS = "stop_town_shops";
 
     /** In automatic mode Hondo sells netherite from this day of the season on (one week after it began). */
     public static final int NETHERITE_AUTO_DAY = 8;

@@ -39,7 +39,7 @@ import java.util.stream.Stream;
  * /dorf spawn &lt;Name&gt;           puts the villager where the admin stands, facing the same way (an old one moves)
  * /dorf entfernen [Name]       removes the villager by name, or the one the admin looks at
  * /dorf angebot [Name]         today's offers with price and stock
- * /dorf laeden an|aus          the emergency switch for all town shops
+ * /dorf laeden an|aus          the emergency switch for all town shops (the same one as in /wirtschaft)
  * /dorf ki [an|aus|test [Name] [Anzahl]]   the smalltalk model: state and cost, switch, a live test
  * /dorf texte                  reads the town texts again (plugins/kpub/town/*.json or the built-in ones)
  * /dorf vergessen &lt;Spieler&gt;    the villagers forget what they know about the player
