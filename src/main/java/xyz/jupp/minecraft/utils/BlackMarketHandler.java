@@ -18,8 +18,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Morpheus, the black market dealer: every hour he is there with a chance of 1 in 3 and offers one item.
- * The price is secret (minimum price + 10-50 %); he opens the haggling with a higher asking price and pretends to
- * need more than he does.
+ * While haggling he pretends to need the minimum price + 15-55 % (in full hundreds) and opens with a higher asking
+ * price; the secret price he really accepts lies up to 9 % below the pretended one (never below the minimum price).
  * A visit lasts as long as he stays (consecutive hours); a new visit starts when he comes back.
  */
 public final class BlackMarketHandler {
@@ -35,10 +35,11 @@ public final class BlackMarketHandler {
     );
 
     private static final long HOUR_MILLIS = 3_600_000L;
-    // the secret price is at most the minimum price plus this
-    private static final double MAX_SURCHARGE_PERCENT = 50.0;
-    // while haggling he pretends to need up to this share more than his secret price
-    private static final double PRETEND_SHARE = 0.10;
+    // the price he pretends to need: the minimum price plus 15-55 %, then rounded to full hundreds
+    private static final double MIN_SURCHARGE_PERCENT = 15.0, MAX_SURCHARGE_PERCENT = 55.0;
+    // the secret price lies up to this share below the pretended one: at least about the minimum price + 4 %, on
+    // average + 19 %. No clamp to the minimum price: a known lower end is what a player could use for his guess
+    private static final double SECRET_BELOW_SHARE = 1 / 11.0;
 
     private static final AtomicLong lastRollHour    = new AtomicLong(-1);
     private static final AtomicLong lastOpenHour    = new AtomicLong(-2);
@@ -73,17 +74,22 @@ public final class BlackMarketHandler {
         int idx = ThreadLocalRandom.current().nextInt(blackMarketItems.size());
         currentItem.set(idx);
         int minPrice = blackMarketItems.get(idx).getMinCost();
-        int secret = Math.toIntExact(Math.round(minPrice + (randomProbabilitySkewed() * minPrice)));
-        secretPrice.set(secret);
         /*
-         * One value per offer, the same for every player: rolled per talk or per counter offer, several players (or
-         * second accounts) asking about the same item could take the lowest of their rolls and close in on the secret price.
+         * The price he pretends to need is rolled first, in full hundreds (the buy button shows it after two low
+         * offers anyway). The secret price lies up to 1/11 below it, so the pretended price is the secret one plus
+         * 0-10 %. How far below is one roll for every item and every price: what a player sees tells him nothing more
+         * about the secret price, whether he knows the minimum prices or not.
+         * Rolled the other way round (secret price first, then up to 10 % on top) most secret prices sat just above
+         * their known lower end and a low pretended price left little room above that end: who knew the minimum
+         * prices guessed the last offer far better than others. The top of the range needed a cap for the same reason.
+         *
+         * One pretended price per offer, the same for every player: rolled per talk or per counter offer, several
+         * players (or second accounts) asking about the same item could take the lowest of their rolls.
          */
-        int pretend = Math.toIntExact(Math.round(secret * (1 + ThreadLocalRandom.current().nextDouble() * PRETEND_SHARE)));
-        // never above the highest secret price this item can have: who knows the price range would otherwise know
-        // that the real price lies below what he pretends, and could safely offer the top of the range
-        pretend = Math.min(pretend, Math.toIntExact(Math.round(minPrice * (1 + MAX_SURCHARGE_PERCENT / 100.0))));
+        int pretend = (int) (Math.round(minPrice * (1 + randomSurchargeSkewed()) / 100.0) * 100);
         pretendPrice.set(pretend);
+        int secret = Math.toIntExact(Math.round(pretend * (1 - ThreadLocalRandom.current().nextDouble() * SECRET_BELOW_SHARE)));
+        secretPrice.set(secret);
         // he opens 20-28 % above the price he pretends to need, in full hundreds: 20-41 % above the secret price (on
         // average 30 %), and never below what a first offer needs (secret price + 20 %)
         double markup = 1.20 + ThreadLocalRandom.current().nextDouble() * 0.08;
@@ -122,9 +128,9 @@ public final class BlackMarketHandler {
         return minPercent + (maxPercent - minPercent) * biased;
     }
 
-    private static double randomProbabilitySkewed() {
-        // 10-50 % surcharge on the minimum price, skewed towards 10 %
-        return randomPercentSkewed(10.0, MAX_SURCHARGE_PERCENT, 3.0) / 100.0;
+    private static double randomSurchargeSkewed() {
+        // 15-55 % surcharge on the minimum price, skewed towards 15 %
+        return randomPercentSkewed(MIN_SURCHARGE_PERCENT, MAX_SURCHARGE_PERCENT, 3.0) / 100.0;
     }
 
     /** The lowest price Morpheus accepts for the current item (never shown). */
@@ -133,8 +139,8 @@ public final class BlackMarketHandler {
     }
 
     /**
-     * The price Morpheus pretends to be his limit while haggling: the secret price plus up to 10 % (never shown as
-     * such; his counter offers stop there, see economy.Haggle).
+     * The price Morpheus pretends to be his limit while haggling, in full hundreds: the secret price plus up to 10 %
+     * (never shown as such; his counter offers stop there, see economy.Haggle).
      */
     public static int getPretendPrice() {
         return pretendPrice.get();
