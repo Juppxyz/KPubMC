@@ -12,7 +12,7 @@ import java.util.List;
  *
  * @param color the § colour of the name
  * @param title the trade shown behind the name, null for townsfolk (their name only shows when a player looks at them)
- * @param shop  the key of their shop ({@link Shops}), null for townsfolk
+ * @param shop  the key of their shop ({@link Shops}), null for townsfolk; two residents may keep the same shop
  * @param place where they belong in the town (only tells the admin where to put them, see /dorf liste)
  */
 public record Resident(@NotNull String id, @NotNull String name, @NotNull String color, @Nullable String title,
@@ -50,8 +50,9 @@ public record Resident(@NotNull String id, @NotNull String name, @NotNull String
 
     public static final List<Resident> ALL = List.of(
             // the saloon
-            new Resident("wanda", "Wanda", "§c", "Saloon-Wirtin", Villager.Profession.BUTCHER, Villager.Type.PLAINS, false, "saloon_wanda", Place.SALOON),
-            new Resident("knut", "Knut", "§6", "Barkeeper", Villager.Profession.BUTCHER, Villager.Type.SAVANNA, false, "saloon_knut", Place.SALOON),
+            // aprons, but not the butcher's: that look belongs to the two in the butcher's shop
+            new Resident("wanda", "Wanda", "§c", "Saloon-Wirtin", Villager.Profession.LEATHERWORKER, Villager.Type.DESERT, false, "saloon_wanda", Place.SALOON),
+            new Resident("knut", "Knut", "§6", "Barkeeper", Villager.Profession.TOOLSMITH, Villager.Type.SAVANNA, false, "saloon_knut", Place.SALOON),
             // the tents
             new Resident("balduin", "Professor Balduin", "§d", "Wundertinkturen", Villager.Profession.CLERIC, Villager.Type.SWAMP, false, "tinkturen", Place.TENT),
             new Resident("hedda", "Hedda", "§a", "Gärtnerin", Villager.Profession.FARMER, Villager.Type.PLAINS, false, "pflanzen", Place.TENT),
@@ -66,6 +67,9 @@ public record Resident(@NotNull String id, @NotNull String name, @NotNull String
             new Resident("rosa", "Rosa", "§e", "Bäckerin", Villager.Profession.FARMER, Villager.Type.TAIGA, false, "baeckerei", Place.HOUSE),
             new Resident("adelheid", "Doc Adelheid", "§c", "Ärztin", Villager.Profession.LIBRARIAN, Villager.Type.PLAINS, false, "praxis", Place.HOUSE),
             new Resident("bruno", "Bruno", "§7", "Schmied", Villager.Profession.WEAPONSMITH, Villager.Type.PLAINS, false, "schmiede", Place.HOUSE),
+            // two at one counter: the master and his helper open the same shop (one stock, one limit per player)
+            new Resident("wenzel", "Wenzel", "§4", "Fleischer", Villager.Profession.BUTCHER, Villager.Type.PLAINS, false, "fleischerei", Place.HOUSE),
+            new Resident("lene", "Lene", "§c", "Gesellin", Villager.Profession.BUTCHER, Villager.Type.TAIGA, false, "fleischerei", Place.HOUSE),
             // the townsfolk
             new Resident("alma", "Alma", "§f", null, Villager.Profession.NONE, Villager.Type.PLAINS, false, null, Place.TOWN),
             new Resident("jakob", "Jakob", "§f", null, Villager.Profession.TOOLSMITH, Villager.Type.DESERT, false, null, Place.TOWN),

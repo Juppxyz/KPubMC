@@ -34,7 +34,7 @@ import static xyz.jupp.minecraft.town.Goods.stew;
  * The catalogs of the town shops. Prices are net per bundle in Schilling, limits are bundles per day. The scale: an
  * active hour of play earns about 500 to 1.000, so a drink costs a few minutes and a master's boot an evening.
  * <p>
- * Tents sell tax free, the houses (saloon, shoemaker, bakery, doctor, smithy) with tax. Nothing here is a combat
+ * Tents sell tax free, the houses (saloon, shoemaker, bakery, butcher, doctor, smithy) with tax. Nothing here is a combat
  * upgrade beyond iron.
  * <p>
  * Plain goods are worth something elsewhere, so they are chosen with care: what the shop (the "Händler") has in its
@@ -336,6 +336,29 @@ public final class Shops {
                         .add("honigkuchen", named(Material.COOKIE, 8, "§6Honigkuchen", "Klebt an den Fingern."), 24)
                         .add("torte", "Kuchen", plain(Material.CAKE, 1), 120, 6, 1)
                         .rare("sonntagstorte", named(Material.CAKE, 1, "§dRosas Sonntagstorte", "Gibt es nicht jeden Tag."), 130, 3, 1));
+
+        /*
+         * The butcher's, with two keepers at one counter (Resident: wenzel, lene). Plain meat costs what it costs at the
+         * shop; raw meat is held to the cooked price (a smoker makes one of the other, and the shop has no price for
+         * raw meat). A purchase here does not move the shop's price as a purchase there does, so there is less plain
+         * meat than specialities. The specialities are named, so they have no price floor: they are only made of cooked
+         * meat or bread, which nothing cooks or crafts into a plain good again. No rabbit (it crafts into the stew),
+         * nothing an animal leaves behind (the trapper's).
+         */
+        register("fleischerei", "Fleischerei", Material.COOKED_BEEF, List.of("§7Fleisch und Wurst vom Meister.", "§7Was weg ist, ist weg."), 2, 3,
+                new Pool(TaxClass.BASIC, 24, 4)
+                        .add("bratwurst", named(Material.COOKED_PORKCHOP, 4, "§6Bratwurst", "Frisch vom Rost."), 34)
+                        .add("mettbroetchen", named(Material.BREAD, 4, "§6Mettbrötchen", "Mit Zwiebeln, wie es sich gehört."), 16)
+                        .add("leberkaese", named(Material.COOKED_BEEF, 4, "§6Leberkäse", "Weder Leber noch Käse."), 34)
+                        .add("knacker", named(Material.COOKED_MUTTON, 8, "§6Knacker", "Knackt beim Reinbeißen."), 54)
+                        .rare("raeucherschinken", named(Material.COOKED_PORKCHOP, 16, "§dRäucherschinken", "Drei Wochen im Rauch gehangen."), 144, 3, 1)
+                        .rare("sauerbraten", named(Material.COOKED_BEEF, 8, "§dSauerbraten", "Drei Tage eingelegt."), 70, 3, 1)
+                        .with(TaxClass.BASIC, 12, 2)
+                        .add("steak", "Steak", plain(Material.COOKED_BEEF, 8), 60)
+                        .add("schwein", "Gebratenes Schweinefleisch", plain(Material.COOKED_PORKCHOP, 8), 60)
+                        .add("haehnchen", "Gebratenes Hühnchen", plain(Material.COOKED_CHICKEN, 8), 45)
+                        .addAs(Material.COOKED_BEEF, "rind_roh", "Rohes Rindfleisch", plain(Material.BEEF, 8), 60)
+                        .addAs(Material.COOKED_PORKCHOP, "schwein_roh", "Rohes Schweinefleisch", plain(Material.PORKCHOP, 8), 60));
 
         // healing and regeneration only here, a few a day; soups and the golden apple at the shop's price
         register("praxis", "Arztpraxis", Material.GLISTERING_MELON_SLICE, List.of("§7Was dich wieder auf die Beine bringt.", "§7Vorsicht wäre billiger gewesen."), 1, 3,

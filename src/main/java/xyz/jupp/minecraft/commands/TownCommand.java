@@ -171,16 +171,23 @@ public class TownCommand implements CommandExecutor, TabCompleter {
         Resident only = args.length >= 2 ? resident(sender, args[1]) : null;
         if (args.length >= 2 && only == null) return;
         say(sender, "§fHeutige Angebote" + (TownRepository.closed() ? " §c(Läden geschlossen)" : ""));
+        List<Shop> shown = new ArrayList<>();
         for (Resident resident : Resident.ALL) {
             Shop shop = Shops.get(resident.shop());
-            if (shop == null || (only != null && only != resident)) continue;
+            if (shop == null || (only != null && only != resident) || shown.contains(shop)) continue;
+            // a shop with two keepers is listed once, under both names
+            shown.add(shop);
+            StringBuilder keepers = new StringBuilder(resident.color() + resident.name());
+            for (Resident other : Resident.ALL) {
+                if (only == null && other != resident && shop.key().equals(other.shop())) keepers.append("§7, ").append(other.color()).append(other.name());
+            }
             List<String> parts = new ArrayList<>();
             for (Offer offer : shop.today()) {
                 int net = offer.net();
                 parts.add("§f" + offer.counted() + " §7" + (offer.tax() == null ? net : net + "+" + offer.taxOn(net))
                         + " (" + TownRepository.soldToday(shop, offer) + "/" + offer.stock() + ")" + (offer.rare() ? " §d✦" : ""));
             }
-            sender.sendMessage(resident.color() + resident.name() + " §8» " + String.join("§7, ", parts));
+            sender.sendMessage(keepers + " §8» " + String.join("§7, ", parts));
         }
     }
 

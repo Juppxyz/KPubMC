@@ -160,7 +160,7 @@ public final class Talk {
             Shop shop = Shops.get(resident.shop());
             String offers = null;
             if (shop != null && TownRepository.closed()) {
-                offers = "nichts, dein Laden bleibt heute geschlossen (warum, weißt du nicht)";
+                offers = "nichts, der Laden bleibt heute geschlossen (warum, weißt du nicht)";
             } else if (shop != null) {
                 List<String> names = new ArrayList<>();
                 for (Offer offer : shop.today()) {
@@ -605,7 +605,7 @@ public final class Talk {
         if (!persona.style().isEmpty()) builder.append("\nSo sprichst du: ").append(persona.style());
         Shop shop = Shops.get(resident.shop());
         if (shop != null) {
-            builder.append("\nDein Laden: ").append(shop.title()).append(". Die Ware wechselt jeden Tag und ist begrenzt; was heute da ist, "
+            builder.append("\nDer Laden, in dem du verkaufst: ").append(shop.title()).append(". Die Ware wechselt jeden Tag und ist begrenzt; was heute da ist, "
                     + "steht in der Nachricht. Preise nennst du nicht, die stehen am Tresen.");
             List<String> always = new ArrayList<>();
             for (Offer offer : shop.offers()) {

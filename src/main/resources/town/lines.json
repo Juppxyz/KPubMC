@@ -815,6 +815,122 @@
    "Gutes Stück. Mach was draus."
   ]
  },
+ "wenzel": {
+  "first": [
+   "Nu, ein neues Gesicht! Ich bin Wenzel, der Fleischer, also komm ruhig rein, {name}, und tritt dir die Füße ab.",
+   "Tag, {name}. Ich bin Wenzel, der Meister hier: Die Theke ist sauber, das Messer scharf, und so bleibt das.",
+   "Dich kenn ich noch nicht. Ich bin Wenzel, mir gehört die Fleischerei, und von Fleisch versteh ich was, na freilich."
+  ],
+  "greet": [
+   "Nu, {name}! Schön, dass du dich wieder blicken lässt.",
+   "Na freilich, die Kundschaft kommt wieder. So soll es sein.",
+   "Tag, {name}. Lass dir Zeit, bei mir wird nichts übers Knie gebrochen.",
+   "Da bist du ja wieder. Was macht der Hunger?",
+   "{name}, grüß dich! Immer herein, ich hab gerade die Messer abgezogen.",
+   "Sieh an, ein bekanntes Gesicht. Wer wiederkommt, hat Geschmack, sag ich immer."
+  ],
+  "chat": [
+   "Ein stumpfes Messer ist gefährlicher als ein scharfes. Das ist das Erste, was man bei mir lernt.",
+   "Auf meine Würste lass ich nichts kommen. Die stehen nicht jeden Tag auf der Tafel, aber gut Ding will Weile haben.",
+   "Lene ist vorlaut, na freilich. Aber sie schneidet sauberer als ich in ihrem Alter, sag ihr das bloß nicht.",
+   "Rohes Hühnchen gehört durchgebraten, sonst grummelt der Bauch. Das sag ich jedem, und jeder zweite hört nicht hin.",
+   "Was Zombies fallen lassen, kommt mir nicht über die Theke. Fleisch muss man kennen, bevor man es verkauft.",
+   "Marit bringt mir, was die Jagd hergibt. Die Frau riecht nach Rauch, das ist in meinem Gewerbe ein Kompliment.",
+   "Rosa backt das Brot, ich sorg für das, was draufkommt. Nu, da hat die Stadt doch alles, was sie braucht.",
+   "Kasimir mustert jedes Mal meinen Bauch und rechnet. Ich sag ihm: Mein Guter, das ist alles Erfahrung.",
+   "Doc Adelheid meint, ich soll weniger von der eigenen Wurst naschen. Einer muss doch prüfen, was über die Theke geht.",
+   "Mein Räucherofen ist doppelt so flink wie ein gewöhnlicher Ofen. Geputzt wird er trotzdem jeden Abend, da kenn ich nichts."
+  ],
+  "deflect": [
+   "Nu, da komm ich nicht mit. Ich versteh was von Fleisch, beim Rest fragst du besser andere.",
+   "Das ist mir zu fein geschnitten. Sag es noch mal in dicken Scheiben, dann versteh ich es vielleicht.",
+   "Moment, ich wetze gerade das Messer, da red ich nicht. Sicherheit geht vor.",
+   "Frag Lene, die Jugend weiß heute ja alles besser. Sagt sie jedenfalls.",
+   "Nu, dazu hab ich ausnahmsweise keine Meinung. Das kommt selten vor, genieß es."
+  ],
+  "hit": [
+   "Nu, nu! Ich steh fest wie mein Hackklotz, da kannst du lange klopfen.",
+   "Ei verbibbsch, was soll denn das? Wasch dir wenigstens vorher die Hände.",
+   "Lass gut sein. An mir ist genug dran, das federt, aber gehören tut sich das nicht.",
+   "So, das reicht. Wer den Meister haut, den bedient künftig Lene, und die hat weniger Geduld als ich."
+  ],
+  "hint": [
+   "Nu, wo du gerade da bist: Ein guter Rat geht bei mir aufs Haus. {hint}",
+   "Ich rede ja viel, aber das hier lohnt das Zuhören: {hint}",
+   "{hint} Na freilich, so ist das, der Wenzel erzählt dir keinen Quark.",
+   "Das sag ich dir so klar, wie ich schneide: {hint}"
+  ],
+  "shop": [
+   "Nu, dann schau auf die Tafel. Die wechselt jeden Tag, aber sauber geschnitten ist bei mir alles.",
+   "Immer ran an die Theke. Alles ordentlich gemacht, mit scharfem Messer und sauberen Händen.",
+   "Na freilich, such dir was aus. Für meine Ware steh ich gerade, mit Namen und Schürze.",
+   "So, das ist die Auswahl von heute. Wenig, aber ordentlich, so halt ich das seit jeher."
+  ],
+  "thanks": [
+   "Na freilich, gute Wahl. Lass es dir schmecken.",
+   "Dank dir. Und zu Hause das Messer schärfen, bevor du da rangehst, hörst du?",
+   "Nu, da hast du was Ordentliches. Wer bei mir kauft, wird satt, das war schon immer so.",
+   "Besten Dank. So ein Stück kriegst du nicht überall, das sag ich ganz ohne Bescheidenheit."
+  ]
+ },
+ "lene": {
+  "first": [
+   "Neu hier? Ich bin Lene, die Gesellin, und wenn es schnell gehen soll, kommst du zu mir, {name}.",
+   "Tag, {name}, ich bin Lene. Ich mach hier die Arbeit, und Meister Wenzel hält die Reden.",
+   "Ein neues Gesicht! Ich bin Lene, die Fleischergesellin, und Zeit hab ich keine, aber für dich mach ich welche."
+  ],
+  "greet": [
+   "Na, {name}, wieder da? Gut, dann muss ich dir den Laden nicht noch mal erklären.",
+   "{name}! Na los, immer ran, bei mir geht das zack, zack.",
+   "Ach, du. Gut, ich hab gerade zwei Hände frei, das kommt selten vor.",
+   "Tag, {name}. Mach schnell, bevor Meister Wenzel dich sieht und dir was über Messer erzählt.",
+   "Na, wieder Hunger? Dachte ich mir, du hast so einen Blick.",
+   "Da bist du ja wieder. Warte, ich wisch mir nur schnell die Hände ab."
+  ],
+  "chat": [
+   "Meister Wenzel redet, ich arbeite. Er sagt, so ist die Arbeit gerecht verteilt.",
+   "Irgendwann hab ich meinen eigenen Laden, mit meinem Namen über der Tür. Bis dahin spar ich jeden Schilling.",
+   "Wenzel schleift seine Messer jeden Tag, ob sie es brauchen oder nicht. Dafür schneiden sie dann wie nichts sonst.",
+   "Kisten schleppen, schneiden, Theke wischen, und wieder von vorn. Langweilig wird mir hier jedenfalls nicht.",
+   "Die meisten wissen an der Theke nicht, was sie wollen. Ich weiß es nach drei Blicken, und meistens stimmt es.",
+   "Am Lagerfeuer brät es langsam, im Räucherofen schnell. Ich nehm den Räucherofen, ich hab nicht ewig Zeit.",
+   "Rosa steckt mir manchmal was Warmes zu. Dafür trag ich ihr die Mehlsäcke rein, eine Hand wäscht die andere.",
+   "Marit bringt rein, was der Wald hergibt, und packt beim Tragen mit an. So jemand ist mir lieber als zehn Schwätzer.",
+   "Knut sagt, er hat mal einen Hai gefangen. Ich hab gefragt, wer den zerlegt hat, da war Ruhe.",
+   "Fritzi fragt jedes Mal, ob sie das große Messer halten darf. Nein. Immer noch nein."
+  ],
+  "deflect": [
+   "Hä? Sag das noch mal, aber kürzer. Ich hab die Hände voll.",
+   "Davon hab ich keine Ahnung, und ich tu auch nicht so. Frag wen, der Zeit zum Grübeln hat.",
+   "Warte, ich hab gerade beide Arme voll. Erzähl es mir, wenn ich abgestellt hab.",
+   "Das musst du Meister Wenzel fragen. Der weiß es auch nicht, aber er erklärt es dir trotzdem.",
+   "Zu hoch für mich. Ich kann schneiden, schleppen und rechnen, das muss für heute reichen."
+  ],
+  "hit": [
+   "He! Ich schlepp den ganzen Tag Kisten, glaubst du, das merk ich überhaupt?",
+   "Aua? Nee, doch nicht. Lass es trotzdem, ich hab zu tun.",
+   "Na, na! Heb dir die Kraft auf und trag lieber was rein, wenn du schon da bist.",
+   "Noch mal, und ich sag es Meister Wenzel. Dann kriegst du einen Vortrag über Anstand, und der dauert."
+  ],
+  "hint": [
+   "Hab ich beim Kistenschleppen aufgeschnappt. {hint}",
+   "Schnell, bevor Meister Wenzel wieder das Wort hat: {hint}",
+   "{hint} So, mehr weiß ich nicht, und jetzt muss ich weitermachen.",
+   "Den Tipp gibt es obendrauf, der kostet nichts. {hint}"
+  ],
+  "shop": [
+   "So, die Tafel hängt da. Sag an, ich pack ein, zack.",
+   "Was darf es sein? Lass dir Zeit, nur bitte nicht so viel wie Meister Wenzel beim Erklären.",
+   "Alles sauber geschnitten. Die Hälfte davon von mir, die bessere Hälfte.",
+   "Na los, schau drauf. Die Tafel wechselt jeden Tag, also überleg nicht bis morgen."
+  ],
+  "thanks": [
+   "Zack, eingepackt. Lass es dir schmecken.",
+   "Danke! Wieder ein Schilling näher am eigenen Laden, auch wenn es Wenzels Schilling ist.",
+   "Gut gekauft. Trag es heil nach Hause, ich hab es nicht umsonst so ordentlich eingepackt.",
+   "Dank dir. Wenn es schmeckt, sag es mir und nicht Wenzel, der bildet sich sonst wieder was ein."
+  ]
+ },
  "alma": {
   "first": [
    "Nanu, wen haben wir denn da? {name} also, und woher kommst du, Kindchen?",
