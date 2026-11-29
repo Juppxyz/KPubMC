@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -72,6 +73,11 @@ public final class TownListener implements Listener {
     }
 
     // lightning would turn a villager into a witch
+    @EventHandler(ignoreCancelled = true)
+    public void onDeath(EntityDeathEvent event) {
+        if (event.getEntityType() == EntityType.VILLAGER) TownNpcs.died(event.getEntity());
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onTransform(EntityTransformEvent event) {
         if (TownNpcs.of(event.getEntity()) != null) event.setCancelled(true);

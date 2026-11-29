@@ -88,15 +88,25 @@ public final class Shops {
         if (Nomad.isTaskGood(offer.pricedAs()) && Market.get(offer.pricedAs()) == null) {
             return "Nomad asks for it in contracts and the shop has no price to hold it to";
         }
+        // priced as something else (raw iron as iron ingots): the price holds, but the piece itself fills a contract
+        // that could only be mined until now, and a team can collect it over several days
+        if (offer.material() != offer.pricedAs() && Nomad.isTaskGood(offer.material()) && Market.get(offer.material()) == null) {
+            return "Nomad asks for it in contracts and the shop does not sell it";
+        }
         return null;
     }
 
 
-    /* the saloon: cheap drinks that mostly make things worse, taxed */
+    /*
+     * The saloon: cheap drinks that mostly make things worse, taxed. Each of the two keepers has a beer on the board
+     * every day (the owner: there has to be beer somewhere, always) and two drinks of the rotation.
+     */
 
     private static void saloon() {
-        register("saloon_wanda", "Saloon", Material.POTION, List.of("§7Wandas harte Sachen.", "§7Auf eigene Gefahr."), 3, 3,
+        register("saloon_wanda", "Saloon", Material.POTION, List.of("§7Bier und Wandas harte Sachen.", "§7Auf eigene Gefahr."), 3, 3,
                 new Pool(TaxClass.STANDARD, 30, 5)
+                        .always("helles", brew("§6Klotzscher Helles", 0xE3A72F, "Frisch gezapft. Geht immer.",
+                                effect(PotionEffectType.NAUSEA, 6), effect(PotionEffectType.SLOWNESS, 10)), 10, 60, 6)
                         .add("korn", brew("§eKlotzscher Korn", 0xE8D9A0, "Brennt zweimal.",
                                 effect(PotionEffectType.NAUSEA, 12), effect(PotionEffectType.SLOWNESS, 20)), 15)
                         .add("feuerwasser", brew("§6Feuerwasser", 0xD9541E, "Löscht den Durst, nicht das Feuer.",
@@ -108,8 +118,10 @@ public final class Shops {
                         .add("absacker", brew("§dWandas Absacker", 0x6B3FA0, "Danach siehst du klarer. Irgendwann.",
                                 effect(PotionEffectType.NIGHT_VISION, 60), effect(PotionEffectType.SLOWNESS, 25), effect(PotionEffectType.NAUSEA, 6)), 20));
 
-        register("saloon_knut", "Saloon", Material.HONEY_BOTTLE, List.of("§7Knuts Mischungen.", "§7Jede ein Experiment."), 3, 3,
+        register("saloon_knut", "Saloon", Material.HONEY_BOTTLE, List.of("§7Bier und Knuts Mischungen.", "§7Jede ein Experiment."), 3, 3,
                 new Pool(TaxClass.STANDARD, 30, 5)
+                        .always("kellerbier", brew("§eKnuts Kellerbier", 0xB8791F, "Trüb, aber ehrlich.",
+                                effect(PotionEffectType.NAUSEA, 6), effect(PotionEffectType.HUNGER, 12)), 10, 60, 6)
                         .add("huepfbrause", brew("§aHüpfbrause", 0x7ED957, "Kribbelt in den Beinen.",
                                 effect(PotionEffectType.JUMP_BOOST, 45, 2), effect(PotionEffectType.NAUSEA, 5)), 25)
                         .add("schwebeschnaps", brew("§bSchwebeschnaps", 0xBFE9FF, "Hebt die Stimmung. Und dich.",
@@ -180,9 +192,27 @@ public final class Shops {
                 .rare("fackellilie", "Fackellilie", plain(Material.TORCHFLOWER, 2), 60, 3, 1);
         register("pflanzen", "Gärtnerei", Material.POPPY, List.of("§7Setzlinge, Blumen, Saatgut.", "§7Was gerade wächst."), 2, 3, plants);
 
+        /*
+         * The miner's stall. Every good has its own entry in the shop's catalog and the shop sells it, so it costs here
+         * what it costs there (only without the tax). No raw ore: raw iron, copper and gold are contract goods of Nomad
+         * the shop does not sell, a stall would turn Schilling into team points (a whole contract in one day's stock).
+         * No lapis, gold, diamonds or emeralds: those are Hondo's, with his tax, his limits and no loan money. No ore
+         * blocks (Fortune makes more of them than the price knows) and nothing from the Nether.
+         */
+        register("erzstand", "Erzstand", Material.IRON_PICKAXE, List.of("§7Kohle, Metall und Gestein aus dem Stollen.", "§7Was die Schicht hergab."), 2, 3,
+                new Pool(null, 8, 2)
+                        .add("kohle", "Kohle", plain(Material.COAL, 16), 50, 12, 3)
+                        .add("eisen", "Eisenbarren", plain(Material.IRON_INGOT, 8), 160)
+                        .add("kupfer", "Kupferbarren", plain(Material.COPPER_INGOT, 16), 80)
+                        .add("redstone", "Redstone", plain(Material.REDSTONE, 16), 60)
+                        .add("obsidian", "Obsidian", plain(Material.OBSIDIAN, 4), 80, 6, 2)
+                        .add("tiefenschiefer", "Bruchtiefenschiefer", plain(Material.COBBLED_DEEPSLATE, 32), 20)
+                        .add("tuff", "Tuffstein", plain(Material.TUFF, 32), 40)
+                        .add("fackel", "Fackel", plain(Material.TORCH, 16), 15, 12, 3));
+
         // only what an animal leaves behind. The shop sells and buys all of it and Nomad takes it in contracts, so it costs
         // what it costs at the shop (only without the tax), and there is little of it
-        register("trapper", "Trapper", Material.LEATHER, List.of("§7Leder, Knochen, Felle, Eier.", "§7Was die Woche hergab."), 1, 2,
+        register("trapper", "Trapperzelt", Material.LEATHER, List.of("§7Leder, Knochen, Felle, Eier.", "§7Was die Woche hergab."), 1, 2,
                 new Pool(null, 20, 4)
                         .add("leder", "Leder", plain(Material.LEATHER, 8), 60)
                         .add("knochen", "Knochen", plain(Material.BONE, 16), 40)
@@ -379,6 +409,11 @@ public final class Shops {
 
         Pool add(String key, String label, ItemStack item, int price, int stock, int perPlayer) {
             return put(Offer.of(key, label, item, price, stock, perPlayer, tax, false));
+        }
+
+        // on the board every day, in front of the rotating ones
+        Pool always(String key, ItemStack item, int price, int stock, int perPlayer) {
+            return put(Offer.of(key, label(item), item, price, stock, perPlayer, tax, false).everyDay());
         }
 
         // held to the catalog prices of another good (what it can be crafted into)

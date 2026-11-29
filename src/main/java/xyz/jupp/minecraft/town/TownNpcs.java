@@ -127,6 +127,27 @@ public final class TownNpcs {
         return null;
     }
 
+    /** Whether the resident was placed and not removed since, wherever it stands (any thread). */
+    public static boolean inTown(@NotNull Resident resident) {
+        Long current = CURRENT.get(resident.id());
+        return current != null && current >= 0;
+    }
+
+    /** The other residents standing within that many blocks of this one, if it stands in a loaded chunk (main thread). */
+    public static List<Resident> near(@NotNull Resident resident, double blocks) {
+        List<Resident> near = new ArrayList<>();
+        Villager villager = find(resident);
+        if (villager == null) return near;
+        Location at = villager.getLocation();
+        for (Standing standing : LOADED.values()) {
+            if (standing.resident == resident || near.contains(standing.resident) || !standing.villager.isValid()) continue;
+            if (standing.villager.getWorld() != at.getWorld()) continue;
+            double dx = standing.x - at.getX(), dz = standing.z - at.getZ();
+            if (dx * dx + dz * dz <= blocks * blocks && Math.abs(standing.villager.getLocation().getY() - at.getY()) <= blocks) near.add(standing.resident);
+        }
+        return near;
+    }
+
     public static List<Resident> loaded() {
         List<Resident> residents = new ArrayList<>();
         for (Standing standing : LOADED.values()) {
@@ -192,6 +213,15 @@ public final class TownNpcs {
     public static int remove(@NotNull Resident resident) {
         remember(resident.id(), -System.currentTimeMillis());
         return removeLoaded(resident);
+    }
+
+    /**
+     * The villager died (the admins' /kill; nothing else hurts it): if it was the resident's last one, the resident is
+     * gone from the town, as after {@link #remove}. Otherwise the others would go on sending players to it.
+     */
+    static void died(@NotNull Entity entity) {
+        Standing standing = LOADED.remove(entity.getUniqueId());
+        if (standing != null && find(standing.resident) == null) remember(standing.resident.id(), -System.currentTimeMillis());
     }
 
     private static int removeLoaded(Resident resident) {

@@ -55,7 +55,8 @@ public record Resident(@NotNull String id, @NotNull String name, @NotNull String
             // the tents
             new Resident("balduin", "Professor Balduin", "§d", "Wundertinkturen", Villager.Profession.CLERIC, Villager.Type.SWAMP, false, "tinkturen", Place.TENT),
             new Resident("hedda", "Hedda", "§a", "Gärtnerin", Villager.Profession.FARMER, Villager.Type.PLAINS, false, "pflanzen", Place.TENT),
-            new Resident("hinnerk", "Hinnerk", "§2", "Trapper", Villager.Profession.FLETCHER, Villager.Type.TAIGA, false, "trapper", Place.TENT),
+            new Resident("hinnerk", "Hinnerk", "§b", "Bergmann", Villager.Profession.MASON, Villager.Type.TAIGA, false, "erzstand", Place.TENT),
+            new Resident("marit", "Marit", "§2", "Trapperin", Villager.Profession.FLETCHER, Villager.Type.TAIGA, false, "trapper", Place.TENT),
             new Resident("ole", "Ole", "§e", "Trödler", Villager.Profession.CARTOGRAPHER, Villager.Type.PLAINS, false, "troedel", Place.TENT),
             new Resident("lucia", "Lucia", "§f", "Kerzenzieherin", Villager.Profession.CLERIC, Villager.Type.SNOW, false, "kerzen", Place.TENT),
             new Resident("greta", "Greta", "§9", "Färberin", Villager.Profession.SHEPHERD, Villager.Type.JUNGLE, false, "farben", Place.TENT),

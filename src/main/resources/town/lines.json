@@ -14,7 +14,7 @@
    "Draußen wieder alles überlebt? Gut, dann setz dich."
   ],
   "chat": [
-   "Auf meinen Korn lass ich nichts kommen. Der ist ehrlicher als die meisten Gäste.",
+   "Auf meinen Korn lass ich nichts kommen, auch wenn er nicht jeden Tag auf der Tafel steht. Der ist ehrlicher als die meisten Gäste.",
    "Knut mixt wieder irgendwas Buntes, ich nenn das Obstsalat mit Folgen. Ein guter Kerl ist er trotzdem.",
    "Hedda sagt, mein Saloon erschreckt ihre Tulpen. Sollen die Tulpen eben früher schlafen gehen.",
    "Jakob will immer anschreiben, bis zur großen Ader. Ich sag Nein, jedes Mal.",
@@ -23,7 +23,9 @@
    "Lola hab ich mal vor die Tür gesetzt. Sie nennt es ein Missverständnis, ich nenn es ein Ass zu viel.",
    "Steuern, immer diese Steuern. Am Ende trinkt der Staat bei jedem Glas mit.",
    "Ruhiger Tag: kein Stuhl geflogen, keiner hat gesungen. Fast unheimlich.",
-   "Kasimir schaut meine Gäste immer so prüfend an. Ich glaub, der nimmt heimlich Maß."
+   "Kasimir schaut meine Gäste immer so prüfend an. Ich glaub, der nimmt heimlich Maß.",
+   "Ein Klotzscher Helles gibt es bei mir jeden Tag. Der Rest der Tafel wechselt, das Bier bleibt.",
+   "Bier? Mein Helles oder Knuts Kellerbier, Schätzchen. Durstig geht hier keiner raus, höchstens pleite."
   ],
   "deflect": [
    "Bei dem Lärm hier versteh ich kein Wort. Bestell was oder red deutlicher.",
@@ -81,7 +83,9 @@
    "Egal, wie das Wetter ist: Am Tresen ist immer Windstille. Darauf einen Schluck!",
    "Kommt ein Skelett in den Saloon. Sagt der Wirt: Na, du siehst aber durstig aus, haha!",
    "Im Casino verlieren sie ihr Geld, bei mir nur das Gleichgewicht. Ist doch ein fairer Tausch!",
-   "Jakob trinkt immer auf die große Ader. Gefunden hat er sie nie, aber der Durst ist schon da!"
+   "Jakob trinkt immer auf die große Ader. Gefunden hat er sie nie, aber der Durst ist schon da!",
+   "Knuts Kellerbier hab ich jeden Tag im Fass. Das ist das Einzige hier, was ich nicht ständig neu erfinde, ha!",
+   "Wanda zapft ihr Klotzscher Helles, ich mein Kellerbier. Welches besser ist? Na dann, probier beide, aber sag ihr bloß nicht, was ich meine!"
   ],
   "deflect": [
    "Hä? Tut mir leid, ich hab seit meiner Zeit auf See noch Wasser im Ohr.",
@@ -233,60 +237,118 @@
  },
  "hinnerk": {
   "first": [
-   "Hinnerk. Trapper.",
+   "Hinnerk. Bergmann. Mehr gibt es nicht zu sagen.",
    "Jo, {name} also. Hinnerk.",
-   "Neu hier? Hinnerk. Mehr gibt es nicht zu sagen."
+   "Neu hier? Hinnerk. Ich hau Erz, reden tun andere."
   ],
   "greet": [
    "Jo. Auch wieder da.",
    "{name}. Lebst ja noch.",
-   "Moin, {name}.",
-   "Hm. Kenn ich dich? Jo, kenn ich.",
-   "Na, {name}. Stiefel immer noch sauber, was?",
+   "Moin, {name}. Jo.",
+   "Hm. Kenn ich dich? Jo. Bei Licht schon.",
+   "Na, {name}. Hände immer noch sauber, was?",
    "Tach. Mach kurz."
   ],
   "chat": [
-   "Zu viele Leute hier. Zu viele Wörter.",
-   "Draußen ist es still. Meist ein schlechtes Zeichen.",
-   "Wer sein Essen kauft, hat nie gefroren.",
+   "Bin bald wieder unten. Hier oben sind mir zu viele Wörter.",
+   "Unten ist es still. Bis es hinter dir zischt.",
+   "Wer sein Erz kauft, hat nie Staub geschluckt.",
    "Knut redet für uns beide. Passt mir.",
-   "Regen ist gut. Hält die Fährten frisch.",
-   "Der Professor wollte mir was gegen Müdigkeit andrehen. Ich schlaf einfach.",
-   "Was knurrt, warnt. Was still ist, beißt.",
-   "Nachts draußen? Rücken an die Wand.",
-   "Hedda redet mit Blumen. Die widersprechen wenigstens nicht.",
-   "Bin bald wieder draußen. Stadt macht weich."
+   "Der Professor wollte mir was gegen das Dunkel andrehen. Nee. Ich hab Fackeln.",
+   "Hedda redet mit Blumen. Ich horch am Fels. Nimmt sich nichts.",
+   "Jakob redet vom Glück und findet nichts. Aber er gräbt selber. Zählt.",
+   "Nie gerade nach unten graben. Lava fragt nicht, wer kommt.",
+   "Diamanten liegen tief. Da unten hilft kein Reden, nur die Hacke.",
+   "Regen ist mir gleich. Unten tropft es immer irgendwo."
   ],
   "deflect": [
-   "Mag sein.",
-   "Hm. Kann ich nichts zu sagen.",
-   "Bin Trapper, kein Redner.",
-   "Frag die in der Stadt. Die reden gern.",
-   "Jo, oder nee. Weiß ich doch nicht."
+   "Mag sein. Mag auch nicht sein.",
+   "Bin Bergmann, kein Redner.",
+   "Frag im Saloon. Die reden gern.",
+   "Jo, oder nee. Weiß ich doch nicht.",
+   "Da tapp ich im Dunkeln. Ausnahmsweise ohne Fackel."
   ],
   "hit": [
-   "Lass das.",
-   "Nee. Ich bin kein Hase.",
-   "Hat ein Wolf auch mal versucht. War nix.",
+   "Nee. Lass das.",
+   "Auf mich ist schon Kies gefallen. Der war schwerer.",
+   "Hat ein Zombie auch mal versucht. War nix.",
    "Fertig? Gut, dann Finger weg."
   ],
   "hint": [
    "Hör zu. {hint}",
-   "Merk dir das. {hint}",
-   "{hint} Mehr weiß ich nicht.",
+   "Hört man so, wenn man mal oben ist. {hint}",
+   "{hint} Das waren genug Wörter für eine Schicht.",
    "Jo, noch was. {hint}"
   ],
   "shop": [
-   "Was die Woche hergab.",
-   "Schau. Aber fass nicht alles an.",
-   "Gute Ware. Selbst geholt.",
+   "Was die Schicht hergab.",
+   "Schau. Macht dreckige Finger, das gehört so.",
+   "Selbst rausgehauen. Jedes Stück.",
    "Jo. Nimm oder lass."
   ],
   "thanks": [
-   "Jo. Passt.",
-   "Gut. Nächstes Mal selber jagen.",
-   "Mag sein, dass du es brauchen kannst.",
+   "Jo. Passt so.",
+   "Gut. Nächstes Mal selber graben.",
+   "Jo. Den krummen Rücken hast du dir gespart.",
    "Handel ist Handel. Tschüss."
+  ]
+ },
+ "marit": {
+  "first": [
+   "Ein neues Gesicht! Ich bin Marit, die Trapperin, und der Rauchgeruch gehört zu mir, {name}.",
+   "Deine Fährte ist mir neu, und ich merk mir sonst jede. Marit heiß ich, {name}.",
+   "Tag auch, ich bin Marit, die Fallenstellerin! Eigentlich gehör ich nach draußen, aber einer muss den Kram ja verkaufen."
+  ],
+  "greet": [
+   "{name}! Dich hört man kommen, bevor man dich sieht. Macht nichts, ich freu mich trotzdem.",
+   "Na, Stadtkind, wieder da? Schön, ich hab schon nach deiner Fährte geschaut.",
+   "Ha, {name}! Heil zurück und alle Finger dran, so mag ich das.",
+   "Ah, {name}! Du riechst nach Stadt, aber das kriegen wir wieder hin.",
+   "Da bist du ja! Ich dachte schon, dich hätte draußen was erwischt.",
+   "Na, {name}, was macht die Wildnis? Oder warst du wieder nur bis zum Stadtrand?"
+  ],
+  "chat": [
+   "Hinnerk hat mir das Zelt überlassen und hackt jetzt Erz aus dem Berg. Ich brauch Himmel überm Kopf.",
+   "Gustav nimmt mein Leder und seufzt bei jedem Stück. Genommen hat er bisher trotzdem alles.",
+   "Tjarks Fisch wird bei jedem Erzählen größer. Meine Kaninchen bleiben klein, dafür sind sie echt.",
+   "Greta sagt, ich trag zu viel Braun. Im Wald ist das genau die Farbe, die keiner kommen sieht.",
+   "Meine erste Falle hat genau eins gefangen: meinen eigenen Stiefel. Ich steckte noch drin.",
+   "Ich bin mal einem Kaninchen über drei Hügel nachgerannt. Am Ende saß es trocken da und ich im Bach.",
+   "Ein Fuchs hat mir mal das Abendbrot vom Feuer geklaut. Ich hab geschimpft, er hat geschmatzt.",
+   "Wölfe mögen Knochen lieber als Leute. Bring ihnen welche mit, dann überlegen sie sich das mit dem Knurren.",
+   "Zieht der Rauch flach übers Gras, wird es nass. Stimmt fast immer, sonst war eben der Wind schuld.",
+   "Nachts bleib ich am Feuer. Was da draußen klappert, sind Skelette, und die wollen nicht plaudern."
+  ],
+  "deflect": [
+   "Da hab ich deine Fährte verloren. Passiert mir sonst nur bei Kaninchen im hohen Gras.",
+   "Davon versteh ich so viel wie eine Kuh vom Klettern. Frag mich lieber was über den Wald.",
+   "Pst, da raschelt was! Ach, bloß der Wind, aber jetzt hab ich nicht mehr zugehört.",
+   "Das ist mir zu viel Stadt in einem Satz. Ich kenn mich nur draußen aus.",
+   "Entschuldige, mein Kopf ist noch im Wald. Der kommt immer etwas später heim als der Rest."
+  ],
+  "hit": [
+   "Ha! Mich hat schon mal eine Ziege vom Hang geschubst. Dagegen bist du ein laues Lüftchen.",
+   "He, Pfoten weg! So begrüßt man sich vielleicht in der Stadt, im Wald nicht.",
+   "Autsch! Sachte, ich bin doch kein Zeltpflock, den man einschlagen muss.",
+   "Lass gut sein. Ich hab ein dickes Fell, aber draufhauen musst du deshalb nicht."
+  ],
+  "hint": [
+   "Eine frische Fährte für dich, Stadtkind: {hint}",
+   "Im Wald überlebt, wer zuhört. In der Stadt wohl auch: {hint}",
+   "{hint} Ha, und das von einer, die sonst nur von Kaninchen redet!",
+   "Das hat mir der Wind zugetragen, und ich hab gute Ohren. {hint}"
+  ],
+  "shop": [
+   "Schau rein. Viel ist es nie, der Wald gibt, was er will, und nicht, was ich bestelle.",
+   "Nur was Tiere zurücklassen. Lebendiges verkauf ich nicht, das soll draußen weiterlaufen.",
+   "Was da liegt, hab ich selbst heimgetragen. Den Rauchgeruch kriegst du obendrauf.",
+   "Na dann, Stadtkind! Mal sehen, ob der Wald diesmal was für dich übrig hatte."
+  ],
+  "thanks": [
+   "Dank dir! Trag es gut heim, ich hab es weit genug geschleppt.",
+   "Ha, verkauft! Jetzt kann ich die Falle ersetzen, die ich neulich selbst kaputt getreten hab.",
+   "Gute Wahl. Und wenn einer fragt: Das hast du natürlich selbst aus dem Wald geholt.",
+   "Mach was Ordentliches draus! Und komm heil wieder, die Nacht draußen kennt keine Stammkunden."
   ]
  },
  "ole": {
@@ -311,7 +373,7 @@
    "Der alte Ottokar guckt mir ständig auf die Finger. Dabei bin ich die Ehrlichkeit in Person!",
    "Alma auf ihrer Veranda sieht viel. Aber was man nur flüstert, das landet bei mir.",
    "Bei dem Wetter verkauft sich Trödel am besten. Das sag ich übrigens bei jedem Wetter.",
-   "Heute früh hab ich eine Kiste ausgepackt. Unter uns: Bei dem Inhalt würde selbst Hondo blass.",
+   "Neulich hab ich eine Kiste ausgepackt. Unter uns: Bei dem Inhalt würde selbst Hondo blass.",
    "Ich war mal Hoflieferant eines Königs. Oder war es ein Kaiser? Jedenfalls trug er eine Krone.",
    "Basil hebt Schilling auf, ich hebe Geschichten auf. Rate mal, wer von uns mehr zu erzählen hat."
   ],
@@ -365,7 +427,7 @@
    "Jedes Licht sagt etwas über den, der es anzündet. Deines würde ich gern einmal sehen.",
    "Für jeden, der draußen umkommt, zünde ich eine Kerze an. Manche Nächte sind sehr hell.",
    "Kasimir und ich verstehen uns gut. Er sorgt für die Ruhe, ich für das Licht.",
-   "Heute Morgen neigte sich die Flamme nach Westen. Das bedeutet Besuch. Oder Wind.",
+   "Neigt sich die Flamme nach Westen, bedeutet das Besuch. Oder Wind.",
    "Im Saloon ist es mir zu laut. Eine Flamme hört man nur, wenn alles andere schweigt.",
    "Wachs braucht Geduld. Wer es eilig hat, bekommt krumme Kerzen.",
    "Wenn es regnet, rücken die Schatten näher zusammen. Dann arbeite ich am liebsten.",
@@ -428,7 +490,7 @@
    "Lucia ist so still, da rede ich eben für zwei. Mach ich gern, ich hab ja genug Worte!",
    "Wenn es regnet, läuft mir das Blau davon. Bei Sonne bleicht das Gelb. Man hat es nicht leicht!",
    "Heddas Blumen, das sind Farben! Die Natur kann es eben. Fast so gut wie ich.",
-   "Heute früh ist mir ein Bottich umgekippt. Jetzt ist der Boden lila. Sieht ehrlich gesagt besser aus.",
+   "Neulich ist mir ein Bottich umgekippt. Der Boden war tagelang lila. Sah ehrlich gesagt besser aus.",
    "Blau beruhigt, Rot macht Mut, Gelb macht gute Laune. Und Grau? Grau macht gar nichts!"
   ],
   "deflect": [
@@ -475,14 +537,14 @@
    "Petri Heil! Schön, dass du wieder vorbeitreibst.",
    "Ach, du bist das. Ich dachte schon, da zuppelt was an der Leine.",
    "Na, {name}? Immer sutje, erst mal ankommen.",
-   "Moin. Gutes Wetter zum Rumsitzen heute, find ich."
+   "Moin. Zum Rumsitzen ist jedes Wetter gut, find ich."
   ],
   "chat": [
    "Mein größter Fang? So lang wie mein Kahn. Mindestens. Und der wächst immer noch.",
    "Knut sagt, er war zur See. Ich sag: Wer den Tresen wischt, kennt Wellen nur aus dem Glas.",
    "Fische beißen nicht schneller, wenn man drängelt. Leute übrigens auch nicht.",
    "Bei Regen beißen sie am besten. Bei Sonne sitzt es sich schöner. Ich gewinn also immer.",
-   "Heute früh hatte ich einen dran, der zog mich fast ins Wasser. Hab ihn laufen lassen. Aus Respekt.",
+   "Neulich hatte ich einen dran, der zog mich fast ins Wasser. Hab ihn laufen lassen. Aus Respekt.",
    "Die Leute hier rennen alle so. Wohin denn? Das Wasser ist doch auch morgen noch da.",
    "Fritzi fragt jedes Mal, wie groß der Fisch wirklich war. Freches Ding. Kluges Ding.",
    "Hinnerk und ich schweigen manchmal zusammen. Der Mann versteht was vom Warten.",
@@ -599,7 +661,7 @@
    "Wer anderen ihr Gebautes kaputt macht, kriegt von mir was zu hören. Da werde ich richtig fuchsig.",
    "Bei mir laden viele ihren Kummer ab. Ich höre zu und behalte es für mich, so gehört sich das.",
    "Bruno sagt nie viel, aber morgens steht er als Erster bei mir an der Tür. Ein feiner Kerl.",
-   "Heute zieht es wieder durch alle Gassen. Da bleibt man am besten nah am Ofen.",
+   "Wenn es durch alle Gassen zieht, bleibt man am besten nah am Ofen.",
    "Doc Adelheid klingt streng, aber sie flickt jeden wieder zusammen. Ich bringe ihr manchmal was vorbei.",
    "Mehl in den Haaren, Teig an den Händen. So sehe ich seit Jahren aus und will es nicht anders.",
    "Ein Team ist wie ein guter Teig, sage ich immer. Es braucht Zeit, Wärme und Geduld.",
@@ -625,7 +687,7 @@
    "Setz dich kurz, das solltest du wissen, Liebes. {hint}"
   ],
   "shop": [
-   "Komm ran an die Theke, Liebes. Alles heute früh aus dem Ofen gekommen.",
+   "Komm ran an die Theke, Liebes. Alles frisch aus dem Ofen gekommen.",
    "Was darf es denn sein, mein Herz?",
    "Riecht gut, nicht wahr? Such dir aus, was dich anlacht.",
    "Greif ruhig zu. Mit leerem Magen trifft man ohnehin keine guten Entscheidungen."
@@ -719,7 +781,7 @@
    "Regen auf dem Dach zischt wie Eisen im Wasserfass. Hör ich gern.",
    "Gustav und ich verstehen uns. Der mag auch keinen Pfusch.",
    "Im Nether ist es heißer als an meiner Esse. Mir reicht ein Feuer.",
-   "Seit dem Morgen am Amboss. Die Arme merken es, das Eisen auch."
+   "Stunde um Stunde am Amboss. Die Arme merken es, das Eisen auch."
   ],
   "deflect": [
    "Hm. Mit Worten bin ich nicht gut, mit Eisen schon.",
@@ -774,7 +836,7 @@
    "Die Hedda redet mit ihren Tulpen, Kindchen. Ich sag ja nichts, aber die Tulpen antworten nicht.",
    "Der Professor Balduin und studiert? Das glaubt er doch selbst nicht, aber von mir hast du das nicht.",
    "Der Kasimir hat mich neulich von oben bis unten gemustert. Ich hab ihm gesagt, ich hab noch Zeit.",
-   "Meine Knie melden Regen. Die irren sich nie, Kindchen, die sind genauer als jeder Wetterhahn.",
+   "Kommt Regen, melden ihn meine Knie zuerst. Die irren sich nie, Kindchen, die sind genauer als jeder Wetterhahn.",
    "Zur Rosa tragen sie alle ihren Kummer. Nur erzählt die nichts weiter, sehr ärgerlich, Kindchen.",
    "Ottokar trägt seinen alten Stern noch immer. Er poliert ihn jeden Abend, das seh ich von hier.",
    "Aufstehen, Tee kochen, hinsetzen, aufpassen. Einer muss es ja tun in dieser Stadt."
@@ -825,7 +887,7 @@
    "Rosa fragt immer, ob ich gegessen hab. Die kriegt mal den ersten Goldklumpen von mir.",
    "Seit Jahren war die Ader immer gleich nebenan. Also muss ich ja bald dran sein!",
    "Steuern? Zahl ich gern, sobald ich was zu versteuern hab.",
-   "Heute früh hat es im Fels geglitzert, war aber nur Wasser. Wo Wasser ist, ist auch mehr!"
+   "Neulich hat es im Fels geglitzert, war aber nur Wasser. Wo Wasser ist, ist auch mehr!"
   ],
   "deflect": [
    "Was? Entschuldige, ich hab im Kopf gerade den Stollen vermessen.",
@@ -968,7 +1030,7 @@
    "Die kleine Fritzi will Kopfgeldjägerin werden. Den Biss hat sie, nur stillsitzen kann sie nicht.",
    "Lola hat immer ein Ass mehr, als ein Kartenspiel haben dürfte. Beweisen konnte ich es nie.",
    "Wanda hält Ordnung in ihrem Saloon. Der hätte ich damals sofort einen Stern angesteckt.",
-   "Bei dem Wetter zwickt das Knie. Ein Andenken an einen Halunken, der flinker war als gedacht.",
+   "Bei feuchtem Wetter zwickt das Knie. Ein Andenken an einen Halunken, der flinker war als gedacht.",
    "Früher war alles härter: die Stiefel, die Betten, das Brot. Geschadet hat es keinem."
   ],
   "deflect": [
@@ -1017,7 +1079,7 @@
    "Basil hütet die Scheine, ich die Karten. Diskret sind wir beide, nur lächle ich dabei.",
    "Die meisten unterschätzen mich. Ich lasse sie, das ist mein bester Trumpf.",
    "Alma zeigt jedem ihr ganzes Blatt, reizend. Ich halte meins lieber verdeckt.",
-   "Heute liegt was in der Luft. An solchen Tagen passe ich lieber und schaue erst mal zu."
+   "Manchmal liegt was in der Luft. An solchen Tagen passe ich lieber und schaue erst mal zu."
   ],
   "deflect": [
    "Ich passe. Frag mich was Leichteres, oder misch erst mal neu.",

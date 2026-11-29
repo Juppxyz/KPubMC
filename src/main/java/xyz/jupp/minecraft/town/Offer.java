@@ -32,22 +32,28 @@ import xyz.jupp.minecraft.economy.Taxes;
  * @param perPlayer bundles per day for one player
  * @param tax       the tax class, null: tax free
  * @param rare      only now and then in the rotation
+ * @param always    on offer every day, in front of the rotating ones (the saloon's beer)
  */
 public record Offer(@NotNull String key, @NotNull String label, @NotNull ItemStack item, @NotNull Material material,
                     @NotNull Material pricedAs, int amount, boolean plain, int price, int stock, int perPlayer,
-                    @Nullable TaxClass tax, boolean rare) {
+                    @Nullable TaxClass tax, boolean rare, boolean always) {
 
     static final double RESALE_MARGIN = 1.1;
 
     /** Main thread (it reads the item). */
     static Offer of(String key, String label, ItemStack item, int price, int stock, int perPlayer, @Nullable TaxClass tax, boolean rare) {
         return new Offer(key, label, item, item.getType(), item.getType(), item.getAmount(), !item.hasItemMeta(), price, stock,
-                perPlayer, tax, rare);
+                perPlayer, tax, rare, false);
     }
 
     /** The same offer, held to the prices of the good it can be turned into. */
     Offer pricedAs(@NotNull Material good) {
-        return new Offer(key, label, item, material, good, amount, plain, price, stock, perPlayer, tax, rare);
+        return new Offer(key, label, item, material, good, amount, plain, price, stock, perPlayer, tax, rare, always);
+    }
+
+    /** The same offer, on the board every day. */
+    Offer everyDay() {
+        return new Offer(key, label, item, material, pricedAs, amount, plain, price, stock, perPlayer, tax, false, true);
     }
 
     /** A copy to hand out (main thread). */
