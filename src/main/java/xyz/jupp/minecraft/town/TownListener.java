@@ -96,14 +96,19 @@ public final class TownListener implements Listener {
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        if (event.getInventory().getHolder(false) instanceof TownShopView view && event.getWhoClicked() instanceof Player player) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (event.getInventory().getHolder(false) instanceof TownShopView view) {
+            view.handleClick(event, player);
+        } else if (event.getInventory().getHolder(false) instanceof TownAdminView view) {
             view.handleClick(event, player);
         }
     }
 
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
-        if (event.getInventory().getHolder(false) instanceof TownShopView) event.setCancelled(true);
+        if (event.getInventory().getHolder(false) instanceof TownShopView || event.getInventory().getHolder(false) instanceof TownAdminView) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler

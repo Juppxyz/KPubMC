@@ -405,6 +405,12 @@ public final class TownNpcs {
         store(HOME_META + resident.id(), home.stored());
     }
 
+    /** Where the admins put the resident (their stall), null if that is not known or its world is not loaded. */
+    public static @Nullable Location homeOf(@NotNull Resident resident) {
+        Spot home = HOMES.get(resident.id());
+        return home == null ? null : home.location();
+    }
+
     /** Until the round changes the next time. */
     public static long untilWanderMillis() {
         return WANDER_MILLIS - Math.floorMod(System.currentTimeMillis(), WANDER_MILLIS);

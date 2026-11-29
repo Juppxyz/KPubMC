@@ -33,7 +33,8 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * {@code /dorf} (admins and the console): the villagers of the town.
+ * {@code /dorf} (admins and the console): the villagers of the town. Without a word it opens the menu (town/TownAdminView)
+ * with all of this to click; the commands stay for the console and for those who like to type.
  * <pre>
  * /dorf liste                  who there is (name for the commands, who that is, where they belong) and who stands in a loaded chunk
  * /dorf spawn &lt;Name&gt;           puts the villager where the admin stands, facing the same way (an old one moves)
@@ -52,7 +53,7 @@ import java.util.stream.Stream;
 public class TownCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> ACTIONS = List.of("liste", "spawn", "entfernen", "angebot", "laeden", "ki", "texte", "vergessen", "extrablatt",
-            "platz", "nacht");
+            "platz", "nacht", "menu");
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
     @Override
@@ -61,8 +62,16 @@ public class TownCommand implements CommandExecutor, TabCompleter {
             PermissionsUtil.sendNoPermMsg(player);
             return true;
         }
-        String action = args.length == 0 ? "liste" : args[0].toLowerCase(Locale.ROOT);
+        // without a word: the menu for an admin in the game, the list for the console
+        String action = args.length == 0 ? sender instanceof Player ? "menu" : "liste" : args[0].toLowerCase(Locale.ROOT);
         switch (action) {
+            case "menu", "menü" -> {
+                if (sender instanceof Player player) {
+                    xyz.jupp.minecraft.town.TownAdminView.open(player);
+                } else {
+                    list(sender);
+                }
+            }
             case "liste" -> list(sender);
             case "spawn" -> spawn(sender, args);
             case "entfernen" -> remove(sender, args);
@@ -78,7 +87,7 @@ public class TownCommand implements CommandExecutor, TabCompleter {
             case "extrablatt" -> xyz.jupp.minecraft.town.Rumours.preview(sender, 8);
             case "platz", "plaetze", "plätze" -> spots(sender, args);
             case "nacht" -> night(sender, args);
-            default -> say(sender, "§f/dorf liste §7| §fspawn <Name> §7| §fentfernen [Name] §7| §fangebot [Name] §7| §flaeden an|aus "
+            default -> say(sender, "§f/dorf §7(Menü) | §fliste §7| §fspawn <Name> §7| §fentfernen [Name] §7| §fangebot [Name] §7| §flaeden an|aus "
                     + "§7| §fki [an|aus|test] §7| §ftexte §7| §fvergessen <Spieler> §7| §fextrablatt §7| §fplatz §7| §fnacht");
         }
         return true;
