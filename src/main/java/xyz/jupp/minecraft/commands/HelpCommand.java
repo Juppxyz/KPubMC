@@ -39,7 +39,7 @@ public class HelpCommand implements CommandExecutor {
         player.sendMessage("§8§l» §a/head <Spielername> §8- §fKauft den Kopf des Spielers. (100 Schilling)");
         player.sendMessage("§8§l» §a/donate §8- §fZeigt dir den Link zum freiwilligen Spenden an.");
         player.sendMessage("§8§l» §a/spawn §8- §fTeleportiert dich zum Spawn.");
-        player.sendMessage("§8§l» §a/sag <Text> §8- §fAntwortet dem Stadtbewohner, mit dem du zuletzt gesprochen hast.");
+        player.sendMessage("§8§l» §a/sag <Text> §8- §fAntwortet dem Stadtbewohner, mit dem du zuletzt gesprochen hast. §7(auch /antworten, /reden)");
 
         if (PermissionsUtil.isPlayerAdmin(player)) {
             player.sendMessage(" ");

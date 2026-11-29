@@ -66,7 +66,7 @@ commands:
   dorf:
     usage: /<command> [liste|spawn|entfernen|angebot|laeden|ki|texte|vergessen]
   sag:
-    aliases: [sagen, antworten]
+    aliases: [sagen, antworten, antwort, reden, rede, sprich, plaudern]
     usage: /<command> <Text>
   leistung:
     aliases: [perf]

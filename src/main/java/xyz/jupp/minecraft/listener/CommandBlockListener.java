@@ -1,6 +1,9 @@
 package xyz.jupp.minecraft.listener;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Sound;
+import org.bukkit.command.Command;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -22,13 +25,25 @@ public class CommandBlockListener implements Listener {
             "/spenden", "/spawn", "/regeln", "/rules", "/ec", "/enderchest", "/wanted", "/sit",
             "/removechunk", "/staatskasse", "/kasse"
     );
-    // allowed with any arguments (compared by the first word): a word to a villager of the town
-    private static final Set<String> ALLOWED_WITH_ARGUMENTS = Set.of("/sag", "/sagen", "/antworten");
+    /**
+     * A word to a villager of the town is allowed with any text, under every name plugin.yml gives /sag: asked from the
+     * command itself, so a new alias needs no second list here. A name another plugin took first is not ours.
+     */
+    private static boolean isTownTalk(String command) {
+        if (command.length() < 2) return false;
+        try {
+            Command typed = Bukkit.getCommandMap().getCommand(command.substring(1));
+            return typed instanceof PluginCommand ours && ours.getPlugin() == Main.getInstance() && ours.getName().equals("sag");
+        } catch (RuntimeException e) {
+            // an error here must refuse the command: an exception out of the listener would let it through
+            return false;
+        }
+    }
 
     private static boolean isAllowedForNormalPlayer(String msg) {
         String command = msg.split(" ", 2)[0].toLowerCase(java.util.Locale.ROOT);
         return ALLOWED_COMMANDS.contains(msg)
-                || ALLOWED_WITH_ARGUMENTS.contains(command)
+                || isTownTalk(command)
                 || msg.startsWith("/team")
                 || msg.startsWith("/msg")
                 || msg.startsWith("/head")
@@ -42,6 +57,11 @@ public class CommandBlockListener implements Listener {
 
         // every command is logged, also the blocked ones
         Tasks.async(() -> CommandLogRepository.log(player, msg));
+
+        // the server takes command names literally ("/Sag" is unknown): a word to a villager works in any case
+        String name = msg.split(" ", 2)[0];
+        String lower = name.toLowerCase(java.util.Locale.ROOT);
+        if (!name.equals(lower) && isTownTalk(lower)) event.setMessage(lower + msg.substring(name.length()));
 
         if (PermissionsUtil.isPlayerAdmin(player)) return;
 
