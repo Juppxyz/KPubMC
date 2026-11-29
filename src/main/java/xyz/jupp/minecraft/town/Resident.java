@@ -13,10 +13,26 @@ import java.util.List;
  * @param color the § colour of the name
  * @param title the trade shown behind the name, null for townsfolk (their name only shows when a player looks at them)
  * @param shop  the key of their shop ({@link Shops}), null for townsfolk
+ * @param place where they belong in the town (only tells the admin where to put them, see /dorf liste)
  */
 public record Resident(@NotNull String id, @NotNull String name, @NotNull String color, @Nullable String title,
                        @NotNull Villager.Profession profession, @NotNull Villager.Type type, boolean child,
-                       @Nullable String shop) {
+                       @Nullable String shop, @NotNull Place place) {
+
+    /** The parts of the town, in the order of {@link #ALL}. */
+    public enum Place {
+        SALOON("Saloon"), TENT("Zelte und Stände"), HOUSE("Häuser"), TOWN("Bewohner ohne Laden");
+
+        private final String title;
+
+        Place(String title) {
+            this.title = title;
+        }
+
+        public String title() {
+            return title;
+        }
+    }
 
     /** The name above the villager's head. */
     public String entityName() {
@@ -34,28 +50,28 @@ public record Resident(@NotNull String id, @NotNull String name, @NotNull String
 
     public static final List<Resident> ALL = List.of(
             // the saloon
-            new Resident("wanda", "Wanda", "§c", "Saloon-Wirtin", Villager.Profession.BUTCHER, Villager.Type.PLAINS, false, "saloon_wanda"),
-            new Resident("knut", "Knut", "§6", "Barkeeper", Villager.Profession.BUTCHER, Villager.Type.SAVANNA, false, "saloon_knut"),
+            new Resident("wanda", "Wanda", "§c", "Saloon-Wirtin", Villager.Profession.BUTCHER, Villager.Type.PLAINS, false, "saloon_wanda", Place.SALOON),
+            new Resident("knut", "Knut", "§6", "Barkeeper", Villager.Profession.BUTCHER, Villager.Type.SAVANNA, false, "saloon_knut", Place.SALOON),
             // the tents
-            new Resident("balduin", "Professor Balduin", "§d", "Wundertinkturen", Villager.Profession.CLERIC, Villager.Type.SWAMP, false, "tinkturen"),
-            new Resident("hedda", "Hedda", "§a", "Gärtnerin", Villager.Profession.FARMER, Villager.Type.PLAINS, false, "pflanzen"),
-            new Resident("hinnerk", "Hinnerk", "§2", "Trapper", Villager.Profession.FLETCHER, Villager.Type.TAIGA, false, "trapper"),
-            new Resident("ole", "Ole", "§e", "Trödler", Villager.Profession.CARTOGRAPHER, Villager.Type.PLAINS, false, "troedel"),
-            new Resident("lucia", "Lucia", "§f", "Kerzenzieherin", Villager.Profession.CLERIC, Villager.Type.SNOW, false, "kerzen"),
-            new Resident("greta", "Greta", "§9", "Färberin", Villager.Profession.SHEPHERD, Villager.Type.JUNGLE, false, "farben"),
-            new Resident("tjark", "Tjark", "§3", "Fischer", Villager.Profession.FISHERMAN, Villager.Type.PLAINS, false, "fischer"),
+            new Resident("balduin", "Professor Balduin", "§d", "Wundertinkturen", Villager.Profession.CLERIC, Villager.Type.SWAMP, false, "tinkturen", Place.TENT),
+            new Resident("hedda", "Hedda", "§a", "Gärtnerin", Villager.Profession.FARMER, Villager.Type.PLAINS, false, "pflanzen", Place.TENT),
+            new Resident("hinnerk", "Hinnerk", "§2", "Trapper", Villager.Profession.FLETCHER, Villager.Type.TAIGA, false, "trapper", Place.TENT),
+            new Resident("ole", "Ole", "§e", "Trödler", Villager.Profession.CARTOGRAPHER, Villager.Type.PLAINS, false, "troedel", Place.TENT),
+            new Resident("lucia", "Lucia", "§f", "Kerzenzieherin", Villager.Profession.CLERIC, Villager.Type.SNOW, false, "kerzen", Place.TENT),
+            new Resident("greta", "Greta", "§9", "Färberin", Villager.Profession.SHEPHERD, Villager.Type.JUNGLE, false, "farben", Place.TENT),
+            new Resident("tjark", "Tjark", "§3", "Fischer", Villager.Profession.FISHERMAN, Villager.Type.PLAINS, false, "fischer", Place.TENT),
             // the shops
-            new Resident("gustav", "Gustav", "§6", "Schuhmacher", Villager.Profession.LEATHERWORKER, Villager.Type.PLAINS, false, "schuster"),
-            new Resident("rosa", "Rosa", "§e", "Bäckerin", Villager.Profession.FARMER, Villager.Type.TAIGA, false, "baeckerei"),
-            new Resident("adelheid", "Doc Adelheid", "§c", "Ärztin", Villager.Profession.LIBRARIAN, Villager.Type.PLAINS, false, "praxis"),
-            new Resident("bruno", "Bruno", "§7", "Schmied", Villager.Profession.WEAPONSMITH, Villager.Type.PLAINS, false, "schmiede"),
+            new Resident("gustav", "Gustav", "§6", "Schuhmacher", Villager.Profession.LEATHERWORKER, Villager.Type.PLAINS, false, "schuster", Place.HOUSE),
+            new Resident("rosa", "Rosa", "§e", "Bäckerin", Villager.Profession.FARMER, Villager.Type.TAIGA, false, "baeckerei", Place.HOUSE),
+            new Resident("adelheid", "Doc Adelheid", "§c", "Ärztin", Villager.Profession.LIBRARIAN, Villager.Type.PLAINS, false, "praxis", Place.HOUSE),
+            new Resident("bruno", "Bruno", "§7", "Schmied", Villager.Profession.WEAPONSMITH, Villager.Type.PLAINS, false, "schmiede", Place.HOUSE),
             // the townsfolk
-            new Resident("alma", "Alma", "§f", null, Villager.Profession.NONE, Villager.Type.PLAINS, false, null),
-            new Resident("jakob", "Jakob", "§f", null, Villager.Profession.TOOLSMITH, Villager.Type.DESERT, false, null),
-            new Resident("fritzi", "Fritzi", "§f", null, Villager.Profession.NONE, Villager.Type.PLAINS, true, null),
-            new Resident("kasimir", "Kasimir", "§f", null, Villager.Profession.NITWIT, Villager.Type.SWAMP, false, null),
-            new Resident("ottokar", "Ottokar", "§f", null, Villager.Profession.ARMORER, Villager.Type.DESERT, false, null),
-            new Resident("lola", "Lola", "§f", null, Villager.Profession.NITWIT, Villager.Type.JUNGLE, false, null));
+            new Resident("alma", "Alma", "§f", null, Villager.Profession.NONE, Villager.Type.PLAINS, false, null, Place.TOWN),
+            new Resident("jakob", "Jakob", "§f", null, Villager.Profession.TOOLSMITH, Villager.Type.DESERT, false, null, Place.TOWN),
+            new Resident("fritzi", "Fritzi", "§f", null, Villager.Profession.NONE, Villager.Type.PLAINS, true, null, Place.TOWN),
+            new Resident("kasimir", "Kasimir", "§f", null, Villager.Profession.NITWIT, Villager.Type.SWAMP, false, null, Place.TOWN),
+            new Resident("ottokar", "Ottokar", "§f", null, Villager.Profession.ARMORER, Villager.Type.DESERT, false, null, Place.TOWN),
+            new Resident("lola", "Lola", "§f", null, Villager.Profession.NITWIT, Villager.Type.JUNGLE, false, null, Place.TOWN));
 
     public static @Nullable Resident byId(@Nullable String id) {
         if (id == null) return null;

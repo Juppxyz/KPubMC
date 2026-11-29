@@ -1,5 +1,8 @@
 package xyz.jupp.minecraft.commands;
 
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
@@ -32,7 +35,7 @@ import java.util.stream.Stream;
 /**
  * {@code /dorf} (admins and the console): the villagers of the town.
  * <pre>
- * /dorf liste                  who there is and who stands in a loaded chunk
+ * /dorf liste                  who there is (name for the commands, who that is, where they belong) and who stands in a loaded chunk
  * /dorf spawn &lt;Name&gt;           puts the villager where the admin stands, facing the same way (an old one moves)
  * /dorf entfernen [Name]       removes the villager by name, or the one the admin looks at
  * /dorf angebot [Name]         today's offers with price and stock
@@ -45,6 +48,7 @@ import java.util.stream.Stream;
 public class TownCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> ACTIONS = List.of("liste", "spawn", "entfernen", "angebot", "laeden", "ki", "texte", "vergessen");
+    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
@@ -82,17 +86,50 @@ public class TownCommand implements CommandExecutor, TabCompleter {
         return resident;
     }
 
+    /**
+     * One line per resident: the name for the commands and who that is ("rosa » Rosa, die Bäckerin"), grouped by where
+     * they belong. A player gets the rest (character, shop) as a hover text and the spawn command by a click; the
+     * console gets it all in the line.
+     */
     private void list(CommandSender sender) {
         List<Resident> loaded = TownNpcs.loaded();
+        boolean inGame = sender instanceof Player;
         say(sender, "§fBewohner der Stadt §7(§agrün§7: steht in einem geladenen Chunk)");
-        StringBuilder keepers = new StringBuilder("§7Läden: ");
-        StringBuilder folk = new StringBuilder("§7Leute: ");
+        Resident.Place place = null;
         for (Resident resident : Resident.ALL) {
-            (resident.keeper() ? keepers : folk).append(loaded.contains(resident) ? "§a" : "§f").append(resident.id()).append("§7, ");
+            if (resident.place() != place) {
+                place = resident.place();
+                sender.sendMessage("§7" + place.title() + ":");
+            }
+            // the town texts describe everyone as "Rosa, die Bäckerin: warmherzig, ..."
+            String about = TownTexts.persona(resident).about().trim();
+            int colon = about.indexOf(':');
+            String who = colon > 0 ? about.substring(0, colon).trim()
+                    : !about.isEmpty() ? about
+                    : resident.title() == null ? resident.name() : resident.name() + ", " + resident.title();
+            String character = colon > 0 ? about.substring(colon + 1).trim() : "";
+            Shop shop = Shops.get(resident.shop());
+            String trade = shop == null ? "kein Laden, nur zum Reden"
+                    : "Laden „" + shop.title() + "“, " + (shop.minPicks() == shop.maxPicks() ? "" : shop.minPicks() + "–") + shop.maxPicks()
+                    + " Angebote am Tag, " + (shop.offers().stream().anyMatch(offer -> offer.tax() != null) ? "versteuert" : "steuerfrei");
+            boolean stands = loaded.contains(resident);
+            String line = " " + (stands ? "§a" : "§f") + resident.id() + " §8» §7" + who;
+            if (!inGame) {
+                sender.sendMessage(line + (character.isEmpty() ? "" : " §8· §7" + character) + " §8· §7" + trade);
+                continue;
+            }
+            String hover = resident.entityName()
+                    + (character.isEmpty() ? "" : "\n§7" + character)
+                    + "\n§7" + Character.toUpperCase(trade.charAt(0)) + trade.substring(1) + "."
+                    + (resident.keeper() ? "" : "\n§7Der Name erscheint nur, wenn man hinschaut.")
+                    + "\n" + (stands ? "§aSteht in einem geladenen Chunk." : "§7Steht in keinem geladenen Chunk.")
+                    + "\n§7Klick: §f/dorf spawn " + resident.id();
+            sender.sendMessage(LEGACY.deserialize(line)
+                    .hoverEvent(HoverEvent.showText(LEGACY.deserialize(hover)))
+                    .clickEvent(ClickEvent.suggestCommand("/dorf spawn " + resident.id())));
         }
-        sender.sendMessage(keepers.substring(0, keepers.length() - 2));
-        sender.sendMessage(folk.substring(0, folk.length() - 2));
-        sender.sendMessage("§7Aufstellen: §f/dorf spawn <Name> §7an deinem Platz, mit deiner Blickrichtung.");
+        sender.sendMessage("§7Aufstellen: §f/dorf spawn <Name> §7an deinem Platz, mit deiner Blickrichtung."
+                + (inGame ? " §7Maus über eine Zeile zeigt mehr, ein Klick schreibt den Befehl vor." : ""));
     }
 
     private void spawn(CommandSender sender, String[] args) {
