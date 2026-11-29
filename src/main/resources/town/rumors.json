@@ -1,58 +1,58 @@
 {
  "kinds": {
   "team_new": [
-   "Extrablatt! Es gibt ein nagelneues Team, {team} heißt es. Hast du die schon gesehen?",
-   "Hast du schon gehört? Da hat sich ein neues Team gegründet, {team} nennen die sich!",
-   "Frisch aufgeschnappt: Das Team {team} soll erst vor Kurzem gegründet worden sein. Kennst du da wen?",
-   "Psst, Neuigkeit! Ein Team namens {team} ist ganz neu dabei, sagt man. Mal sehen, was die so anstellen!"
+   "Extrablatt, aber leise! Das Team {team} soll sich erst vor Kurzem gegründet haben, flüstert man sich zu.",
+   "Komm mal näher. Mir kam zu Ohren, dass es ein ganz neues Team gibt, und sein Name ist {team}.",
+   "Psst, das hab ich aufgeschnappt, wo keiner hinguckt: Das Team {team} soll erst seit Kurzem bestehen.",
+   "Die Stadt tuschelt, und ich schreib mit. Das Team {team} ist ganz frisch gegründet, heißt es."
   ],
   "team_points": [
-   "Das Team {team} soll einen ganzen Haufen Team-Punkte haben. Mehr als die meisten, sagt man!",
-   "Extrablatt! Beim Team {team} stapeln sich die Team-Punkte, hab ich gehört. Die müssen ja fleißig sein!",
-   "Weißt du, wer richtig viele Team-Punkte hat? Das Team {team}, erzählt man sich!",
-   "Man munkelt, das Team {team} schwimmt nur so in Team-Punkten. Da staunst du, was?"
+   "Man flüstert, das Team {team} sitzt auf einem ganzen Berg Team-Punkte. Von wem ich das hab, bleibt mein Geheimnis.",
+   "Extrablatt, aber psst! Beim Team {team} sollen sich die Team-Punkte nur so stapeln. Ich hab da meine Quellen.",
+   "Nicht so laut, komm her. Mir kam zu Ohren, dass das Team {team} mehr Team-Punkte hat als die meisten.",
+   "Ich hab gelauscht, wo sonst keiner lauscht. Das Team {team} soll in Team-Punkten nur so schwimmen."
   ],
   "team_big": [
-   "Beim Team {team} sollen ziemlich viele Leute mitmachen. Mehr als bei den meisten, hab ich gehört!",
-   "He, wusstest du das? Das Team {team} hat einen ganzen Haufen Mitglieder, sagt man.",
-   "Extrablatt! Im Team {team} ist ganz schön was los, die sollen richtig viele sein!",
-   "Rat mal, wer viele Leute beisammenhat! Das Team {team}, erzählt man sich. Die kann ich mir kaum alle merken."
+   "Es heißt, beim Team {team} machen richtig viele Leute mit. Frag nicht, woher ich das hab.",
+   "Extrablatt, ganz leise! Das Team {team} soll einen ganzen Haufen Mitglieder haben, munkelt man.",
+   "Das erzählt man sich nur ganz leise, aber ich hab gute Ohren: Im Team {team} sind mehr Leute als in den meisten anderen.",
+   "Mir hat ein Vögelchen gezwitschert, dass das Team {team} sehr viele Mitglieder hat. Welches Vögelchen, bleibt geheim."
   ],
   "rich": [
-   "Extrablatt! {player} soll ziemlich viele Schilling auf dem Konto haben. Hättest du das gedacht?",
-   "Weißt du, wer ganz schön reich ist? {player}, sagt man! Das Konto soll richtig voll sein.",
-   "Man munkelt, {player} hat mehr Geld auf dem Konto als die meisten hier. So viel hätt ich auch gern!",
-   "Psst, frisch aufgeschnappt: Bei {player} liegt ein ganzer Haufen Schilling auf dem Konto. Nicht schlecht, oder?"
+   "Psst, komm näher. {player} soll einen ganzen Haufen Schilling auf dem Konto haben, flüstert man.",
+   "Extrablatt! Es heißt, das Konto von {player} ist richtig voll. Wer mir das zugetragen hat, verrat ich nicht.",
+   "Ich hab läuten hören, dass {player} mehr Schilling auf dem Konto hat als die meisten hier. Meine Quelle nenn ich nicht.",
+   "Das hat mir die Stadt geflüstert, als gerade keiner hingehört hat: {player} soll auf dem Konto richtig viel Geld liegen haben."
   ],
   "deaths": [
-   "Stell dir vor: {player} soll öfter gestorben sein als fast alle anderen hier!",
-   "Extrablatt! Kaum einer beißt so oft ins Gras wie {player}, erzählt man sich. Autsch!",
-   "Man sagt, {player} stirbt öfter als die meisten hier. Da draußen ist es aber auch gefährlich!",
-   "Nicht weitersagen: {player} soll beim Sterben ganz vorne mit dabei sein. Ist nicht böse gemeint, ehrlich!"
+   "Man erzählt sich leise, {player} ist öfter gestorben als fast alle anderen hier. Wer es mir gesteckt hat, bleibt geheim.",
+   "Extrablatt, nur für deine Ohren! Kaum einer soll so oft ins Gras gebissen haben wie {player}.",
+   "Ich hab da was aufgeschnappt, frag nicht, wo. {player} soll beim Sterben ganz vorne mit dabei sein, autsch!",
+   "Es heißt, {player} stirbt da draußen öfter als die meisten. Das hat mir jemand ganz leise zugeflüstert."
   ],
   "wanted": [
-   "Extrablatt! Der Sheriff soll {player} suchen. Wenn ich schon groß wär, würd ich sofort losrennen!",
-   "Hast du schon gehört? {player} wird gesucht, sagt man. Da gibt es bestimmt Kopfgeld!",
-   "Psst! Der Sheriff ist hinter {player} her, hab ich aufgeschnappt. Spannend, oder?",
-   "Man munkelt, {player} steht beim Sheriff auf der Liste. Gesucht, stell dir das mal vor!"
+   "Psst, das bleibt unter uns! {player} soll beim Sheriff auf der Liste der Gesuchten stehen, wird getuschelt.",
+   "Extrablatt, aber nicht weitersagen! {player} wird gesucht, heißt es, und zwar vom Sheriff. Woher ich das hab, verrat ich nicht mal ihm.",
+   "Mir kam zu Ohren, dass {player} vom Sheriff gesucht wird. Wenn ich schon groß wär, würd ich sofort losrennen!",
+   "In der Stadt wird geflüstert, und ich hör zu: {player} soll Ärger mit dem Sheriff haben und wird von ihm gesucht."
   ],
   "newcomer": [
-   "Extrablatt! {player} soll ganz neu in der Gegend sein. Hast du schon Hallo gesagt?",
-   "Hier läuft jemand Neues rum, hab ich gehört: {player}! Kennt sich bestimmt noch gar nicht aus.",
-   "Frisch aufgeschnappt: {player} ist gerade erst hier angekommen, sagt man. Sei nett, ja?",
-   "Man erzählt sich, {player} ist brandneu in der Gegend. Ob ich da wohl schon ein Extrablatt verkaufen kann?"
+   "Extrablatt, ganz frisch! {player} soll gerade erst in der Gegend angekommen sein, hab ich flüstern hören.",
+   "Mir wurde zugeflüstert, dass hier jemand ganz Neues rumläuft: {player}. Wer geflüstert hat, sag ich nicht.",
+   "Psst! Es heißt, {player} ist brandneu in der Gegend. Mir flüstert man so was eben zuerst zu.",
+   "Ich hab an der richtigen Ecke die Ohren gespitzt. {player} soll ganz neu hier sein, also sei nett, ja?"
   ],
   "morpheus_here": [
-   "Psst, nicht weitersagen! Morpheus soll gerade Ware dahaben. Von dem Kerl halt ich mich aber lieber fern!",
-   "Hast du schon gehört? Bei Morpheus gibt es gerade was zu holen, munkelt man. Erzähl das bloß nicht dem Sheriff!",
-   "Extrablatt! Der Schwarzmarkt läuft gerade, sagt man. Morpheus soll was ganz Besonderes unterm Mantel haben!",
-   "Ganz heiße Sache: Morpheus macht gerade Geschäfte, hab ich aufgeschnappt. Wer hinwill, sollte sich beeilen!"
+   "Psst, ganz leise! Man flüstert, Morpheus hat gerade Ware da. Von dem Kerl halt ich mich aber lieber fern.",
+   "Extrablatt, aber nicht für die Ohren vom Sheriff! Der Schwarzmarkt soll gerade laufen, Morpheus hat was unterm Mantel, heißt es.",
+   "Mir kam was zu Ohren, frag nicht, von wem. Morpheus soll gerade etwas anzubieten haben, und wer hinwill, beeilt sich besser.",
+   "Es heißt, bei Morpheus gibt es gerade Ware. Wer mir das zugeflüstert hat, behalt ich schön für mich."
   ],
   "morpheus_away": [
-   "Zu Morpheus brauchst du gerade gar nicht erst zu laufen. Der hat nichts anzubieten, sagt man.",
-   "Extrablatt! Beim Schwarzmarkt ist gerade nix los, heißt es. Morpheus rückt keine Ware raus!",
-   "Man munkelt, bei Morpheus ist gerade nichts zu holen. Vielleicht hat er Angst vorm Sheriff?",
-   "Psst, falls du zum Schwarzmarkt willst: Spar dir den Weg! Morpheus soll gerade nichts dahaben."
+   "Psst, falls du zum Schwarzmarkt willst: Morpheus soll gerade nichts dahaben, wird gemunkelt. Spar dir den Weg.",
+   "Extrablatt im Flüsterton! Bei Morpheus soll gerade nichts zu holen sein, der rückt keine Ware raus, heißt es.",
+   "Mir hat jemand ins Ohr geflüstert, dass Morpheus gerade nichts anzubieten hat. Wer, das bleibt mein Geheimnis.",
+   "Aufgeschnappt, als mich keiner bemerkt hat: Auf dem Schwarzmarkt soll gerade gar nix los sein, Morpheus hat nichts da."
   ]
  },
  "gossip": [

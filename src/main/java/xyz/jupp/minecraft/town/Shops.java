@@ -374,7 +374,7 @@ public final class Shops {
                         .add("federn", "Feder", plain(Material.FEATHER, 16), 30)
                         .add("bote", journal("§fKlotzscher Bote", "Die Zeitung der Stadt.", "Klotzscher Bote", "Theobald", List.of(
                                 "KLOTZSCHER BOTE\nZeitung für Stadt\nund Umland\n\nErscheint, sobald\ngenug passiert ist.\n\nHerausgeber:\nTheobald, Druckerei\n\nWas hier steht,\nist geprüft. Alles\nandere ist Gerede.",
-                                "BEKANNTMACHUNG\n\nWer nachts vor die\nStadt geht, nimmt\nLicht und Schwert\nmit. Die Ärztin\ndankt.\n\nIN EIGENER SACHE\nFür das Extrablatt\nvon Fritzi haftet\ndie Druckerei\nnicht.",
+                                "BEKANNTMACHUNG\n\nWer nachts vor die\nStadt geht, nimmt\nLicht und Schwert\nmit. Die Ärztin\ndankt.\n\nIN EIGENER SACHE\nWoher Fritzi ihr\nExtrablatt hat,\nfragt sich auch\ndie Druckerei.",
                                 "KLEINANZEIGEN\n\nProf. Balduin:\nWundertinkturen.\nWirken garantiert.\nMeistens.\n\nGustav, Meister:\nStiefel nach Maß.\nPreis steht fest.\n\nHedda: Pflanzen\nnur in gute Hände.",
                                 "Wanda, Saloon:\nAngeschrieben\nwird nicht.\n\nKasimir nimmt Maß,\nrein vorsorglich.\nBis bald.\n\nSPRUCH ZUM SCHLUSS\nGerüchte laufen,\nGedrucktes bleibt.")), 8, 24, 2));
 

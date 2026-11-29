@@ -157,7 +157,7 @@ public final class Rumours {
         if (sale.paid()) {
             line = line.append(Component.text(" [noch eins · " + PRICE + " Schilling]", NamedTextColor.GOLD)
                     .clickEvent(ClickEvent.runCommand("/extrablatt"))
-                    .hoverEvent(HoverEvent.showText(Component.text("Noch ein Extrablatt kaufen. Ob es stimmt, sagt Fritzi nicht."))));
+                    .hoverEvent(HoverEvent.showText(Component.text("Noch ein Extrablatt kaufen. Woher Fritzi das alles hat, bleibt ihr Geheimnis."))));
         }
         player.sendMessage(line);
         Talk.sound(player, seller, sale.paid() ? Sound.ENTITY_VILLAGER_YES : Sound.ENTITY_VILLAGER_NO);
@@ -167,7 +167,7 @@ public final class Rumours {
     static Component button() {
         return Component.text(" [Extrablatt · " + PRICE + " Schilling]", NamedTextColor.GOLD)
                 .clickEvent(ClickEvent.runCommand("/extrablatt"))
-                .hoverEvent(HoverEvent.showText(Component.text("Fritzi verrät dir ein Gerücht, für " + PRICE + " Schilling vom Konto. Ob es stimmt, sagt sie nicht.")));
+                .hoverEvent(HoverEvent.showText(Component.text("Fritzi flüstert dir zu, was ihr zu Ohren gekommen ist, für " + PRICE + " Schilling vom Konto. Von wem sie es hat, behält sie für sich.")));
     }
 
 
