@@ -55,6 +55,8 @@ public final class Talk {
 
     private static final long PAUSE_MILLIS = 2_500;
     private static final long ANSWER_WINDOW_MILLIS = 5 * 60_000L;
+    // a villager who waits for an answer says so in the chat at most this often, however fast the player clicks
+    private static final long REMIND_GAP_MILLIS = 15_000;
     private static final double ANSWER_RANGE = 8;
     private static final int MAX_SAID = 200;
     private static final int MAX_REPLY = 240;
@@ -72,10 +74,13 @@ public final class Talk {
         final Map<String, TalkMemory> memories = new ConcurrentHashMap<>();
         final Map<String, Integer> lastLine = new ConcurrentHashMap<>();
         final Map<String, Long> quips = new HashMap<>();
+        // by villager: when they last said something the player has not answered yet
+        final Map<String, Long> waiting = new HashMap<>();
         volatile boolean loaded;
         volatile long lastHintAt;
         boolean busy;
         long nextAllowed;
+        long remindedAt;
         @Nullable Resident lastResident;
         long lastAt;
     }
@@ -314,6 +319,10 @@ public final class Talk {
     /**
      * The player speaks to the villager; {@code said} is what they typed, null for just walking up. The answer arrives a
      * moment later in the player's chat (only theirs).
+     * <p>
+     * A click counts once: after the villager has said something that can be answered, more clicks on them do not make
+     * them speak again until the player has answered or the time for an answer is over. Clicking fast gets no new line
+     * (and no further request to the model), only a reminder of how to answer.
      */
     public static void speak(@NotNull Player player, @NotNull Resident resident, @Nullable String said) {
         UUID uuid = player.getUniqueId();
@@ -323,9 +332,19 @@ public final class Talk {
             player.sendActionBar(Text.of("§7" + resident.name() + " überlegt noch …"));
             return;
         }
-        if (now < session.nextAllowed) return;
         String cleaned = said == null ? "" : clean(said, MAX_SAID);
         String words = cleaned.isEmpty() ? null : cleaned;
+        Long since = session.waiting.get(resident.id());
+        if (words == null && since != null && now - since <= ANSWER_WINDOW_MILLIS) {
+            // the click still turns the player to this villager: what they type next answers them, not someone they clicked later
+            session.lastResident = resident;
+            session.lastAt = since;
+            remind(player, session, resident, now);
+            return;
+        }
+        if (now < session.nextAllowed) return;
+        // answered: the villager's next line is one to answer again
+        session.waiting.remove(resident.id());
         session.busy = true;
         session.lastResident = resident;
         session.lastAt = now;
@@ -343,7 +362,8 @@ public final class Talk {
                     session.busy = false;
                     session.nextAllowed = System.currentTimeMillis() + PAUSE_MILLIS;
                     Player online = Bukkit.getPlayer(uuid);
-                    if (online != null) deliver(online, resident, reply);
+                    // a line that can be answered is waited on; without the model a click just gets the next fixed line
+                    if (online != null && deliver(online, resident, reply)) session.waiting.put(resident.id(), System.currentTimeMillis());
                 });
             });
         } catch (RuntimeException e) {
@@ -385,16 +405,32 @@ public final class Talk {
         if (kind == TownTexts.Kind.HIT) sound(player, resident, Sound.ENTITY_VILLAGER_HURT);
     }
 
-    private static void deliver(Player player, Resident resident, Reply reply) {
+    // the villager waits for an answer: always in the action bar, in the chat (with the button again) only now and then
+    private static void remind(Player player, Session session, Resident resident, long now) {
+        player.sendActionBar(Text.of("§f" + resident.name() + " §7wartet auf deine Antwort"));
+        if (now - session.remindedAt < REMIND_GAP_MILLIS) return;
+        session.remindedAt = now;
+        player.sendMessage(Text.section(Main.getChatPrefix() + "§f" + resident.name() + " §7wartet auf deine Antwort. ").append(answerButton()));
+        sound(player, resident, Sound.ENTITY_VILLAGER_NO);
+    }
+
+    // green in a grey frame, so it is seen under the villager's words: a click puts /sag into the chat line
+    private static Component answerButton() {
+        return Component.text("[", NamedTextColor.GRAY)
+                .append(Component.text("Bitte hier klicken zum Antworten", NamedTextColor.GREEN))
+                .append(Component.text("]", NamedTextColor.GRAY))
+                .clickEvent(ClickEvent.suggestCommand("/sag "))
+                .hoverEvent(HoverEvent.showText(Component.text("Klick, dann schreib, was du sagen willst.")));
+    }
+
+    // returns whether the player can answer what was said (the button stands under it)
+    private static boolean deliver(Player player, Resident resident, Reply reply) {
         List<String> lines = reply.lines();
+        // only where an answer is understood: without the model a typed line just gets a shrug
+        boolean answerable = reply.fromModel() || TownAi.ready();
         for (int i = 0; i < lines.size(); i++) {
             Component line = line(resident, lines.get(i));
-            // only where an answer is understood: without the model a typed line just gets a shrug
-            if (i == lines.size() - 1 && (reply.fromModel() || TownAi.ready())) {
-                line = line.append(Component.text(" [antworten]", NamedTextColor.GRAY)
-                        .clickEvent(ClickEvent.suggestCommand("/sag "))
-                        .hoverEvent(HoverEvent.showText(Component.text("Klick, dann schreib, was du sagen willst."))));
-            }
+            if (i == lines.size() - 1 && answerable) line = line.append(Component.space()).append(answerButton());
             // the newspaper girl sells her Extrablatt under whatever she says
             if (i == lines.size() - 1 && resident.id().equals(Rumours.SELLER)) line = line.append(Rumours.button());
             // a keeper after closing time can be treated to a round
@@ -402,6 +438,7 @@ public final class Talk {
             player.sendMessage(line);
         }
         sound(player, resident, Sound.ENTITY_VILLAGER_YES);
+        return answerable;
     }
 
     // the villager's words are plain text: no colour codes, links or click actions can hide in them
