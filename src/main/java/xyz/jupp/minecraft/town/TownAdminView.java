@@ -92,6 +92,8 @@ public final class TownAdminView implements InventoryHolder {
     // what the slots of the page shown right now stand for
     private final Map<Integer, Resident> residents = new HashMap<>();
     private final Map<Integer, String> spots = new HashMap<>();
+    // the use each listed spot had when the page was drawn: a right click only does what the page offered
+    private final Map<String, String> shownUses = new HashMap<>();
     // the spots to choose from on the page of a resident's choice
     private final Map<Integer, String> choices = new HashMap<>();
     private long ignoreClicksUntil;
@@ -133,6 +135,7 @@ public final class TownAdminView implements InventoryHolder {
         inventory.clear();
         residents.clear();
         spots.clear();
+        shownUses.clear();
         choices.clear();
         inventory.setItem(SLOT_CLOSE, Items.named(Material.BARRIER, "§cSchließen", List.of()));
         switch (page) {
@@ -217,7 +220,13 @@ public final class TownAdminView implements InventoryHolder {
             lore.add(!TownNpcs.inRound(resident) ? "§7Aus der Runde genommen: fester Platz"
                     : TownNpcs.hasSpots() ? "§7Wechselt in der Runde mit" : "§7Würde in der Runde wechseln (noch keine Plätze)");
         }
-        if (!TownNpcs.choice(resident).isEmpty()) lore.add("§7Nur an: " + listed(TownNpcs.choice(resident)));
+        // a chosen spot that rests (a keeper's, now a spot of the round) limits nothing
+        Set<String> counts = new TreeSet<>();
+        for (String name : TownNpcs.choice(resident)) {
+            TownNpcs.Spot chosen = TownNpcs.spot(name);
+            if (chosen != null && TownNpcs.choosable(resident, chosen)) counts.add(name);
+        }
+        if (!counts.isEmpty()) lore.add("§7Nur an: " + listed(counts));
         // two at one fixed place: only one of them can stand there
         Resident shares = resident.wanders() && !TownNpcs.inRound(resident) ? TownNpcs.sharesHome(resident) : null;
         if (shares != null) lore.add("§cFester Platz doppelt belegt (mit " + shares.name() + ")");
@@ -321,6 +330,7 @@ public final class TownAdminView implements InventoryHolder {
                     continue;
                 }
                 spots.put(slot, spot.name());
+                shownUses.put(spot.name(), spot.use());
                 inventory.setItem(slot++, spotIcon(spot, places));
             }
             if (more > 0) inventory.setItem(OWN_UNTIL + 1, Items.named(Material.GRAY_DYE, "§7+" + more + " weitere Plätze", List.of("§7Alle: §f/dorf platz")));
@@ -339,6 +349,7 @@ public final class TownAdminView implements InventoryHolder {
                 continue;
             }
             spots.put(at, spot.name());
+            shownUses.put(spot.name(), spot.use());
             inventory.setItem(at++, spotIcon(spot, standing));
         }
         if (beyond > 0) inventory.setItem(EVENING_UNTIL + 1, Items.named(Material.GRAY_DYE, "§7+" + beyond + " weitere Abend-Plätze", List.of("§7Alle: §f/dorf platz")));
@@ -368,7 +379,7 @@ public final class TownAdminView implements InventoryHolder {
         }
         List<String> chosenBy = new ArrayList<>();
         for (Resident each : Resident.ALL) {
-            if (TownNpcs.choice(each).contains(spot.name())) chosenBy.add(each.name());
+            if (TownNpcs.choice(each).contains(spot.name())) chosenBy.add(each.name() + (TownNpcs.choosable(each, spot) ? "" : " §7(ruht)§f"));
         }
         if (!chosenBy.isEmpty()) {
             int more = Math.max(0, chosenBy.size() - 3);
@@ -378,6 +389,8 @@ public final class TownAdminView implements InventoryHolder {
         lore.add(told == null ? "§7Der Name sagt den Bewohnern nichts über den Ort." : "§7Ortsnotiz für die Bewohner: §f" + told);
         lore.add("");
         lore.add("§e» Klick: hingehen");
+        String next = nextShared(spot.use());
+        if (next != null) lore.add("§e» Rechtsklick: wird " + kindOf(next) + " §7(bleibt, wo er ist)");
         lore.add("§e» Shift + Klick: Platz entfernen");
         return Items.named(material, "§e" + spot.name(), lore);
     }
@@ -402,7 +415,9 @@ public final class TownAdminView implements InventoryHolder {
                 "§aGrün §7Runde, §bBlau §7Abend, §fWeiß §7Tag und Nacht,", "§6Orange §7eigener Platz, §dLila §7eigener Abend-Platz.", "§7Geht nach " + SpotMarks.minutes() + " Minuten von selbst aus.", "",
                 marks ? "§e» Klick: ausschalten" : "§e» Klick: einschalten")));
         Map<Resident, TownNpcs.Spot> places = TownNpcs.places();
-        List<TownNpcs.Spot> all = TownNpcs.spots();
+        // by name, so a spot keeps its slot when a right click gives it another use (the icon shows the use)
+        List<TownNpcs.Spot> all = new ArrayList<>(TownNpcs.spots());
+        all.sort(java.util.Comparator.comparing(TownNpcs.Spot::name));
         int slot = LIST_FROM;
         for (TownNpcs.Spot spot : all) {
             // the last slot says so if not everything fits
@@ -411,6 +426,7 @@ public final class TownAdminView implements InventoryHolder {
                 break;
             }
             spots.put(slot, spot.name());
+            shownUses.put(spot.name(), spot.use());
             inventory.setItem(slot++, spotIcon(spot, places));
         }
         if (slot == LIST_FROM) {
@@ -523,7 +539,7 @@ public final class TownAdminView implements InventoryHolder {
         }
         String spot = spots.get(slot);
         if (spot != null) {
-            spotClicked(player, spot, shift);
+            spotClicked(player, spot, shift, event.getClick() == ClickType.RIGHT);
             return;
         }
         switch (page) {
@@ -769,9 +785,24 @@ public final class TownAdminView implements InventoryHolder {
         show(player, page, who);
     }
 
-    private void spotClicked(Player player, String name, boolean shift) {
+    private void spotClicked(Player player, String name, boolean shift, boolean right) {
         if (shift) {
             if (TownNpcs.removeSpot(name)) player.sendMessage(Main.getChatPrefix() + "§fPlatz §e" + name + " §fist weg.");
+            show(player, page, resident);
+            return;
+        }
+        // a right click on a shared spot gives it the use the icon offered, where it is; if the spot got another use
+        // meanwhile (someone else, /dorf platz art), the page is just shown anew
+        String shown = shownUses.get(name);
+        String next = right && shown != null ? nextShared(shown) : null;
+        if (next != null) {
+            TownNpcs.Spot now = TownNpcs.spot(name);
+            if (now != null && now.use().equals(shown)) {
+                TownNpcs.UseChange change = TownNpcs.setUse(name, next);
+                if (change != null) {
+                    for (String note : useNotes(name, change, next)) player.sendMessage(Main.getChatPrefix() + note);
+                }
+            }
             show(player, page, resident);
             return;
         }
@@ -792,14 +823,96 @@ public final class TownAdminView implements InventoryHolder {
 
     // what a spot of that name is used for if it is another use than the one asked for (a new spot would replace it), else null
     private static @Nullable String taken(String name, String use) {
-        for (TownNpcs.Spot spot : TownNpcs.spots()) {
-            if (!spot.name().equals(name) || spot.use().equals(use)) continue;
-            Resident owner = Resident.byId(spot.use());
-            Resident alone = spot.eveningOwner();
-            return spot.use().equals(TownNpcs.Spot.ROUND) ? "Runde" : spot.use().equals(TownNpcs.Spot.NIGHT) ? "Abend"
-                    : spot.use().equals(TownNpcs.Spot.ALWAYS) ? "Tag und Nacht" : alone != null ? "eigener Abend-Platz von " + alone.name() : "eigener Platz von " + (owner == null ? spot.use() : owner.name());
+        TownNpcs.Spot spot = TownNpcs.spot(name);
+        return spot == null || spot.use().equals(use) ? null : kindOf(spot.use());
+    }
+
+    /**
+     * How a spot of that name gets the use asked for where it is, if there is such a way: only a shared use can be
+     * given (/dorf platz art), the right click only works on a shared spot. Empty if neither helps.
+     */
+    public static @NotNull String switchHint(@NotNull String name, @NotNull String use) {
+        TownNpcs.Spot spot = TownNpcs.spot(name);
+        if (spot == null || nextShared(use) == null) return "";
+        return " §7Nur umstellen, wo er ist: §f/dorf platz art " + use + " " + name
+                + (nextShared(spot.use()) != null ? " §7oder Rechtsklick auf den Platz in der Liste." : "§7.");
+    }
+
+    // whether this spot is the only one of the round (or of the evening) in the resident's choice
+    private static boolean onlyChosen(Resident resident, String name, boolean round) {
+        for (String other : TownNpcs.choice(resident)) {
+            TownNpcs.Spot spot = TownNpcs.spot(other);
+            if (!other.equals(name) && spot != null && (round ? spot.ofRound() : spot.ofEvening())) return false;
         }
-        return null;
+        return true;
+    }
+
+    /** A resident's choice of spots as a line of names; one that rests (no spot they can use as it is now) says so. */
+    public static @NotNull String choiceText(@NotNull Resident resident) {
+        List<String> names = new ArrayList<>();
+        for (String name : TownNpcs.choice(resident)) names.add("§e" + name + (TownNpcs.rests(resident, name) ? " §7(ruht)" : ""));
+        return String.join("§7, ", names);
+    }
+
+    /** What a spot is for, in a few words. */
+    public static @NotNull String kindOf(@NotNull String use) {
+        Resident owner = Resident.byId(use);
+        Resident alone = TownNpcs.Spot.eveningOwnerOf(use);
+        return use.equals(TownNpcs.Spot.ROUND) ? "Runde" : use.equals(TownNpcs.Spot.NIGHT) ? "Abend" : use.equals(TownNpcs.Spot.ALWAYS) ? "Tag und Nacht"
+                : alone != null ? "eigener Abend-Platz von " + alone.name() : "eigener Platz von " + (owner == null ? use : owner.name());
+    }
+
+    // the use a right click gives a shared spot: round, evening, day and night, round again (no choice of spots loses it)
+    private static @Nullable String nextShared(String use) {
+        return use.equals(TownNpcs.Spot.ROUND) ? TownNpcs.Spot.NIGHT : use.equals(TownNpcs.Spot.NIGHT) ? TownNpcs.Spot.ALWAYS
+                : use.equals(TownNpcs.Spot.ALWAYS) ? TownNpcs.Spot.ROUND : null;
+    }
+
+    /** What the admin is told after a spot got another use ({@code /dorf platz art} and the menu say the same). */
+    public static @NotNull List<String> useNotes(@NotNull String name, @NotNull TownNpcs.UseChange change, @NotNull String use) {
+        List<String> notes = new ArrayList<>();
+        if (change.before().use().equals(use)) {
+            notes.add("§7Platz §e" + name + " §7ist schon: §f" + kindOf(use) + "§7.");
+            return notes;
+        }
+        TownNpcs.Spot before = change.before();
+        TownNpcs.Spot now = TownNpcs.spot(name);
+        notes.add("§fPlatz §e" + name + " §fist jetzt: " + kindOf(use) + " §7(bisher " + kindOf(before.use())
+                + "; Stelle und Blickrichtung bleiben)");
+        if (use.equals(TownNpcs.Spot.ALWAYS)) notes.add(" §7Nachts ist er nur frei, wenn dort niemand aus der Runde steht.");
+        // what the choice of whoever has it means now; a pool the spot just came into is limited by it alone if the
+        // choice had no spot of that pool before: then the resident stands only here there (and with several, by turns)
+        List<String> roundOnlyHere = new ArrayList<>();
+        for (Resident each : change.counting()) {
+            notes.add(" §7Ausgewählt bei §f" + each.name() + "§7: " + (each.wanders() ? "Runde " + chosenOf(each, true) + "§7, " : "")
+                    + "Abend " + chosenOf(each, false));
+            boolean round = each.wanders() && now != null && now.ofRound() && !before.ofRound() && onlyChosen(each, name, true);
+            boolean evening = now != null && now.ofEvening() && !before.ofEvening() && onlyChosen(each, name, false);
+            if (round) roundOnlyHere.add(each.name());
+            if (round || evening) {
+                notes.add(" §cAchtung: §f" + each.name() + " §7steht jetzt " + (round && evening ? "in der Runde und nachts" : round ? "in der Runde" : "nachts")
+                        + " nur noch hier (vorher an allen). Ändern: §f/dorf nur " + each.id());
+            }
+        }
+        if (roundOnlyHere.size() > 1) {
+            notes.add(" §7" + String.join(", ", roundOnlyHere) + " teilen sich damit diesen einen Platz: Jede Runde steht einer hier, die anderen "
+                    + "sind dann nicht in der Stadt.");
+        }
+        // a pool that is empty now
+        if (before.ofRound() && !TownNpcs.hasSpots()) {
+            notes.add(" §cAchtung: §7Kein Platz der Runde mehr: Die Bewohner ohne Laden stehen, wo sie aufgestellt wurden.");
+        }
+        if (before.ofEvening() && !TownNpcs.hasEveningSpots()) {
+            notes.add(" §cAchtung: §7Kein gemeinsamer Abend-Platz mehr: Wer nachts schließt, ist über Nacht nicht in der Stadt "
+                    + "(außer mit eigenem Abend-Platz).");
+        }
+        if (!change.resting().isEmpty()) {
+            List<String> names = new ArrayList<>();
+            for (Resident each : change.resting()) names.add(each.name());
+            notes.add(" §7Ruht in der Auswahl von §f" + String.join("§7, §f", names) + " §7(nicht in der Runde): zählt wieder, sobald der Platz "
+                    + "Abend oder Tag und Nacht ist.");
+        }
+        return notes;
     }
 
     // a new spot where the admin stands right now; its name is typed into the chat
@@ -815,7 +928,7 @@ public final class TownAdminView implements InventoryHolder {
                 player.sendMessage(Main.getChatPrefix() + "§cDer Name darf nur kleine Buchstaben (a-z, ä ö ü ß), Ziffern, - und _ haben, höchstens 48 Zeichen.");
             } else if (taken(name, use) != null) {
                 player.sendMessage(Main.getChatPrefix() + "§cDen Platz §e" + name + " §cgibt es schon für etwas anderes (" + taken(name, use)
-                        + "). §7Nimm einen anderen Namen oder entferne ihn zuerst.");
+                        + "). §7Nimm einen anderen Namen oder entferne ihn zuerst." + switchHint(name, use));
             } else {
                 TownNpcs.setSpot(name, use, here);
                 // two spots on one block would put two villagers into each other

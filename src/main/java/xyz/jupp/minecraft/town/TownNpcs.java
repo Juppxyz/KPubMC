@@ -381,7 +381,8 @@ public final class TownNpcs {
     private static final Set<String> CLOSING = ConcurrentHashMap.newKeySet();
     // the townsfolk without a shop the admins took out of the round
     private static final Set<String> STAYING = ConcurrentHashMap.newKeySet();
-    // the spots a resident is limited to, by resident id: names of spots of the round and of the evening (never empty, never changed)
+    // the spots a resident is limited to, by resident id: names of spots of the round and of the evening (never empty, never changed);
+    // a name that is no spot the resident can use right now (setUse) rests: it limits no pool
     private static final Map<String, Set<String>> CHOICE = new ConcurrentHashMap<>();
     // how long a wanderer stays at one spot
     private static final long WANDER_MILLIS = 150 * 60_000L;
@@ -440,6 +441,41 @@ public final class TownNpcs {
         SpotMarks.refresh();
     }
 
+    /**
+     * What giving a spot another use did: the spot as it was, and who has it in their choice of spots: those it
+     * counts for now, and those it rests with (it stays in their choice and counts again once it is one they can use).
+     */
+    public record UseChange(@NotNull Spot before, @NotNull List<Resident> counting, @NotNull List<Resident> resting) {
+    }
+
+    /**
+     * Main thread, admins ({@code /dorf platz art}, the menu): the spot of that name is for something else from now
+     * on, at the same place and facing the same way. Nobody's choice of spots loses it: where it is in a choice it
+     * counts for what it is now (a spot of the round that is for day and night now limits a chooser's evening as well),
+     * and with someone who cannot use it any more (a keeper and a spot of the round) it rests until it is a spot they
+     * can use again; a choice that names no spot of a pool does not limit that pool. Null if there is no spot of that
+     * name; nothing changes if it already has that use.
+     */
+    public static @Nullable UseChange setUse(@NotNull String name, @NotNull String use) {
+        Spot before = SPOTS.get(name);
+        if (before == null) return null;
+        if (before.use().equals(use)) return new UseChange(before, List.of(), List.of());
+        List<Resident> counting = new ArrayList<>();
+        List<Resident> resting = new ArrayList<>();
+        Spot spot = new Spot(name, use, before.world(), before.x(), before.y(), before.z(), before.yaw());
+        for (Resident resident : Resident.ALL) {
+            if (!choice(resident).contains(name)) continue;
+            (choosable(resident, spot) ? counting : resting).add(resident);
+        }
+        SPOTS.put(name, spot);
+        store(SPOT_META + name, spot.stored());
+        // an own spot of the evening only counts for someone who is somewhere else at night
+        Resident alone = spot.eveningOwner();
+        if (alone != null) setChangesAtNight(alone, true);
+        SpotMarks.refresh();
+        return new UseChange(before, counting, resting);
+    }
+
     /** Main thread. False if there was none of that name. Nobody's choice of spots keeps a spot that is gone. */
     public static boolean removeSpot(@NotNull String name) {
         if (SPOTS.remove(name) == null) return false;
@@ -480,6 +516,12 @@ public final class TownNpcs {
     public static void setInRound(@NotNull Resident resident, boolean in) {
         if (!resident.wanders()) return;
         if (in ? STAYING.remove(resident.id()) : STAYING.add(resident.id())) store(ROUND_META + resident.id(), in ? null : "0");
+    }
+
+    /** Whether a name in the resident's choice rests: it names a spot they cannot use as it is now (any thread). */
+    public static boolean rests(@NotNull Resident resident, @NotNull String name) {
+        Spot spot = SPOTS.get(name);
+        return spot != null && !choosable(resident, spot);
     }
 
     /** The spots the resident is limited to, by name; empty if the admins chose none, so every spot will do (any thread). */

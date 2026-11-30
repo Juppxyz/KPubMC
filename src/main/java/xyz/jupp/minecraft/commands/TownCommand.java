@@ -46,10 +46,11 @@ import java.util.stream.Stream;
  * /dorf texte                  reads the town texts again (plugins/kpub/town/*.json or the built-in ones)
  * /dorf vergessen &lt;Spieler&gt;    the villagers forget what they know about the player
  * /dorf extrablatt             what Fritzi would tell right now for her 10 Schilling, with what is true and what is a lie
- * /dorf platz [setzen &lt;Name&gt; [runde|nacht [&lt;Bewohner&gt;]|tagnacht|&lt;Bewohner&gt;]|entfernen &lt;Name&gt;|wechsel|zeigen]   the spots:
- *                              of the round the townsfolk without a shop take turns at, of the evening (with a resident's
- *                              name: theirs alone at night), for day and night (of the round, and of the evening while
- *                              nobody of the round stands there), and a resident's own by day; "zeigen"
+ * /dorf platz [setzen &lt;Name&gt; [runde|nacht [&lt;Bewohner&gt;]|tagnacht|&lt;Bewohner&gt;]|art &lt;runde|nacht|tagnacht&gt; &lt;Name&gt; ...|entfernen &lt;Name&gt;|wechsel|zeigen]
+ *                              the spots: of the round the townsfolk without a shop take turns at, of the evening (with a
+ *                              resident's name: theirs alone at night), for day and night (of the round, and of the evening
+ *                              while nobody of the round stands there), and a resident's own by day; "art" gives spots
+ *                              another use where they are (also from the console); "zeigen"
  *                              marks them in the world for the admin while the town is set up (town/SpotMarks)
  * /dorf nacht [&lt;Bewohner&gt; an|aus]   who stands at an evening spot at night (in the game); a keeper closes for that
  * /dorf runde [&lt;Bewohner&gt; an|aus]   who of the townsfolk without a shop takes part in the round (out of it: where they were put)
@@ -263,6 +264,9 @@ public class TownCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    // the uses a shared spot can be switched between (/dorf platz art)
+    private static final List<String> SHARED = List.of(TownNpcs.Spot.ROUND, TownNpcs.Spot.NIGHT, TownNpcs.Spot.ALWAYS);
+
     private static String counted(int spots) {
         return spots + (spots == 1 ? " Platz" : " Plätze");
     }
@@ -327,7 +331,8 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                 TownNpcs.Spot before = TownNpcs.spot(name);
                 if (before != null && !before.use().equals(use)) {
                     say(sender, "§7Platz §e" + name + " §7war bisher: " + purpose(before.use()) + ". Er ist jetzt etwas anderes und damit aus jeder "
-                            + "Auswahl von Bewohnern raus (§f/dorf nur§7).");
+                            + "Auswahl von Bewohnern raus (§f/dorf nur§7)."
+                            + (SHARED.contains(use) ? " Nur umstellen, ohne zu versetzen und mit Auswahl: §f/dorf platz art " + use + " " + name : ""));
                 }
                 TownNpcs.setSpot(name, use, player.getLocation());
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 2f);
@@ -351,6 +356,25 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                             && Math.abs(other.y() - player.getLocation().getY()) < 2) {
                         say(sender, "§7Achtung: Platz §e" + other.name() + " §7liegt auf demselben Block. Einen davon entfernen: §f/dorf platz entfernen <Name>");
                     }
+                }
+            }
+            case "art" -> {
+                // the same place, another use; several spots at once, from the console too
+                String use = name;
+                if (args.length < 4 || !SHARED.contains(use)) {
+                    say(sender, "§f/dorf platz art <runde|nacht|tagnacht> <Name> [<Name> ...] §7(stellt um, Stelle und Blickrichtung bleiben)");
+                    return;
+                }
+                for (int i = 3; i < args.length; i++) {
+                    String spot = args[i].toLowerCase(Locale.ROOT);
+                    TownNpcs.UseChange change = TownNpcs.setUse(spot, use);
+                    if (change == null) {
+                        say(sender, "§cDen Platz §f" + spot + " §cgibt es nicht. §7/dorf platz");
+                        continue;
+                    }
+                    List<String> notes = xyz.jupp.minecraft.town.TownAdminView.useNotes(spot, change, use);
+                    say(sender, notes.getFirst());
+                    notes.subList(1, notes.size()).forEach(sender::sendMessage);
                 }
             }
             case "entfernen" -> {
@@ -412,10 +436,11 @@ public class TownCommand implements CommandExecutor, TabCompleter {
         for (Resident resident : Resident.ALL) {
             if (resident.wanders() && !TownNpcs.inRound(resident)) staying.add(resident.name());
             if (!TownNpcs.choice(resident).isEmpty()) {
-                sender.sendMessage("§7Nur an gewählten Plätzen: §f" + resident.name() + " §8» §e" + String.join("§7, §e", TownNpcs.choice(resident)));
+                sender.sendMessage("§7Nur an gewählten Plätzen: §f" + resident.name() + " §8» " + xyz.jupp.minecraft.town.TownAdminView.choiceText(resident));
             }
         }
         if (!staying.isEmpty()) sender.sendMessage("§7Aus der Runde genommen (fester Platz): §f" + String.join("§7, §f", staying));
+        sender.sendMessage("§7/dorf platz art <runde|nacht|tagnacht> <Name> ... §7(umstellen, bleibt, wo er ist)");
         sender.sendMessage("§7/dorf platz setzen <Name> [runde|nacht [<Bewohner>]|tagnacht|<Bewohner>] §8| §7entfernen <Name> §8| §7wechsel §8| §7zeigen");
         sender.sendMessage("§7Pro Bewohner: §f/dorf runde §7(wechselt mit oder nicht), §f/dorf nacht §7(nachts woanders), §f/dorf nur §7(nur bestimmte Plätze)");
     }
@@ -497,7 +522,7 @@ public class TownCommand implements CommandExecutor, TabCompleter {
             for (Resident resident : Resident.ALL) {
                 if (TownNpcs.choice(resident).isEmpty()) continue;
                 any = true;
-                sender.sendMessage(" " + resident.color() + resident.name() + " §8» §e" + String.join("§7, §e", TownNpcs.choice(resident)));
+                sender.sendMessage(" " + resident.color() + resident.name() + " §8» " + xyz.jupp.minecraft.town.TownAdminView.choiceText(resident));
             }
             if (!any) sender.sendMessage("§7Niemand hat eine Auswahl: Jeder steht an allen Plätzen der Runde und des Abends.");
             sender.sendMessage("§7Die Auswahl gilt je Art von Platz: Wer nur Plätze der Runde gewählt bekommt, steht abends weiter an jedem Abend-Platz.");
@@ -508,8 +533,10 @@ public class TownCommand implements CommandExecutor, TabCompleter {
         if (resident == null) return;
         if (args.length < 3) {
             java.util.Set<String> chosen = TownNpcs.choice(resident);
+            // a choice of resting spots only limits nothing
+            boolean counts = chosen.stream().anyMatch(name -> !TownNpcs.rests(resident, name));
             say(sender, resident.color() + resident.name() + (chosen.isEmpty() ? " §fhat keine Auswahl und steht an allen Plätzen."
-                    : " §fsteht nur an gewählten Plätzen:"));
+                    : counts ? " §fsteht nur an gewählten Plätzen:" : " §fhat nur ruhende Plätze in der Auswahl und steht an allen Plätzen:"));
             if (!chosen.isEmpty()) choiceNotes(resident).forEach(sender::sendMessage);
             sender.sendMessage("§7/dorf nur " + resident.id() + " <Platz> [<Platz> ...] §8| §7/dorf nur " + resident.id() + " alle");
             return;
@@ -599,7 +626,7 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                 case "laeden" -> Stream.of("an", "aus");
                 case "ki" -> Stream.of("an", "aus", "test");
                 case "vergessen" -> Bukkit.getOnlinePlayers().stream().map(Player::getName);
-                case "platz" -> Stream.of("liste", "setzen", "entfernen", "wechsel", "zeigen");
+                case "platz" -> Stream.of("liste", "setzen", "art", "entfernen", "wechsel", "zeigen");
                 case "nacht", "nur" -> Resident.ALL.stream().map(Resident::id);
                 case "runde" -> Resident.ALL.stream().filter(Resident::wanders).map(Resident::id);
                 default -> Stream.empty();
@@ -618,6 +645,14 @@ public class TownCommand implements CommandExecutor, TabCompleter {
         } else if (args.length == 5 && args[0].equalsIgnoreCase("platz") && args[1].equalsIgnoreCase("setzen") && args[3].equalsIgnoreCase(TownNpcs.Spot.NIGHT)) {
             // a spot of the evening for one resident alone
             options = Resident.ALL.stream().map(Resident::id);
+        } else if (args.length == 3 && args[0].equalsIgnoreCase("platz") && args[1].equalsIgnoreCase("art")) {
+            options = SHARED.stream();
+        } else if (args.length >= 4 && args[0].equalsIgnoreCase("platz") && args[1].equalsIgnoreCase("art")) {
+            // the spots that would change, without the ones typed already
+            String use = args[2].toLowerCase(Locale.ROOT);
+            List<String> typedBefore = List.of(args).subList(3, args.length - 1);
+            options = TownNpcs.spots().stream().filter(spot -> !spot.use().equals(use)).map(TownNpcs.Spot::name)
+                    .filter(name -> !typedBefore.contains(name));
         } else if (args.length == 3 && args[0].equalsIgnoreCase("platz") && args[1].equalsIgnoreCase("entfernen")) {
             options = TownNpcs.spots().stream().map(TownNpcs.Spot::name);
         } else if (args.length == 3 && args[0].equalsIgnoreCase("ki") && args[1].equalsIgnoreCase("test")) {
