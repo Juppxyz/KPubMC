@@ -66,9 +66,13 @@ public final class TownAdminView implements InventoryHolder {
     private static final int SLOT_OWN_SPOT = 23;
     private static final int SLOT_CHOICE = 24;
     private static final int SLOT_REMOVE = 25;
-    private static final int SLOT_TEST = 40;
+    private static final int SLOT_TEST = 49;
     private static final int OWN_FROM = 28;
     private static final int OWN_UNTIL = 34;
+    // a row of its own: the resident's own spots of the evening
+    private static final int SLOT_OWN_EVENING = 37;
+    private static final int EVENING_FROM = 38;
+    private static final int EVENING_UNTIL = 43;
     // the spots' page
     private static final int SLOT_ADD_ROUND = 0;
     private static final int SLOT_ADD_NIGHT = 1;
@@ -319,6 +323,23 @@ public final class TownAdminView implements InventoryHolder {
             }
             if (more > 0) inventory.setItem(OWN_UNTIL + 1, Items.named(Material.GRAY_DYE, "§7+" + more + " weitere Plätze", List.of("§7Alle: §f/dorf platz")));
         }
+        inventory.setItem(SLOT_OWN_EVENING, Items.named(Material.SOUL_LANTERN, "§fEigenen Abend-Platz hier setzen", List.of(
+                "§7Nur " + who.name() + " steht nachts dort, sonst", "§7wird niemand hingeschickt. Mit mehreren ist", "§7es jede Nacht der nächste.",
+                "§7Schaltet dabei „" + (who.keeper() ? "Nachts geschlossen" : "Nachts woanders") + "“ ein.", "", "§e» Klick: Namen im Chat eingeben")));
+        Map<Resident, TownNpcs.Spot> standing = TownNpcs.places();
+        String evening = TownNpcs.Spot.eveningOf(who);
+        int at = EVENING_FROM;
+        int beyond = 0;
+        for (TownNpcs.Spot spot : TownNpcs.spots()) {
+            if (!spot.use().equals(evening)) continue;
+            if (at > EVENING_UNTIL) {
+                beyond++;
+                continue;
+            }
+            spots.put(at, spot.name());
+            inventory.setItem(at++, spotIcon(spot, standing));
+        }
+        if (beyond > 0) inventory.setItem(EVENING_UNTIL + 1, Items.named(Material.GRAY_DYE, "§7+" + beyond + " weitere Abend-Plätze", List.of("§7Alle: §f/dorf platz")));
         inventory.setItem(SLOT_TEST, Items.named(Material.ENCHANTED_BOOK, "§fGespräch testen", List.of(
                 "§7Fragt das Sprachmodell dreimal als " + who.name(), "§7und zeigt Antworten, Dauer und Kosten im Chat.",
                 TownAi.ready() ? "§7Die Gespräche mit KI sind bereit." : "§cDie Gespräche mit KI sind gerade nicht bereit.", "",
@@ -330,11 +351,13 @@ public final class TownAdminView implements InventoryHolder {
     }
 
     private static ItemStack spotIcon(TownNpcs.Spot spot, Map<Resident, TownNpcs.Spot> places) {
-        Material material = spot.use().equals(TownNpcs.Spot.ROUND) ? Material.OAK_SIGN : spot.use().equals(TownNpcs.Spot.NIGHT) ? Material.LANTERN : Material.NAME_TAG;
+        Resident alone = spot.eveningOwner();
+        Material material = spot.use().equals(TownNpcs.Spot.ROUND) ? Material.OAK_SIGN : spot.use().equals(TownNpcs.Spot.NIGHT) ? Material.LANTERN
+                : alone != null ? Material.SOUL_LANTERN : Material.NAME_TAG;
         Resident owner = Resident.byId(spot.use());
         List<String> lore = new ArrayList<>();
         lore.add("§7" + (spot.use().equals(TownNpcs.Spot.ROUND) ? "Runde der Bewohner ohne Laden" : spot.use().equals(TownNpcs.Spot.NIGHT) ? "Abend-Platz"
-                : "Eigener Platz von " + (owner == null ? spot.use() : owner.name())));
+                : alone != null ? "Eigener Abend-Platz von " + alone.name() : "Eigener Platz von " + (owner == null ? spot.use() : owner.name())));
         lore.add("§7" + spot.world() + " " + (int) Math.floor(spot.x()) + " " + (int) Math.floor(spot.y()) + " " + (int) Math.floor(spot.z()));
         for (Map.Entry<Resident, TownNpcs.Spot> place : places.entrySet()) {
             if (place.getValue().equals(spot)) lore.add("§7Gerade dran: §f" + place.getKey().name());
@@ -368,7 +391,7 @@ public final class TownAdminView implements InventoryHolder {
         boolean marks = SpotMarks.shows(viewer);
         inventory.setItem(SLOT_MARKS, Items.named(marks ? Material.ENDER_EYE : Material.ENDER_PEARL, "§fPlätze in der Welt anzeigen: " + (marks ? "§aan" : "§7aus"), List.of(
                 "§7Zum Einrichten: Über jedem Platz schwebt ein", "§7leuchtender Block mit Name, Zweck und wer", "§7gerade dort steht. Nur du siehst das.",
-                "§aGrün §7Runde, §bBlau §7Abend, §6Orange §7eigener Platz.", "§7Geht nach " + SpotMarks.minutes() + " Minuten von selbst aus.", "",
+                "§aGrün §7Runde, §bBlau §7Abend, §6Orange §7eigener Platz,", "§dLila §7eigener Abend-Platz.", "§7Geht nach " + SpotMarks.minutes() + " Minuten von selbst aus.", "",
                 marks ? "§e» Klick: ausschalten" : "§e» Klick: einschalten")));
         Map<Resident, TownNpcs.Spot> places = TownNpcs.places();
         List<TownNpcs.Spot> all = TownNpcs.spots();
@@ -627,6 +650,7 @@ public final class TownAdminView implements InventoryHolder {
                     askName(player, who.id(), Page.RESIDENT, who);
                 }
             }
+            case SLOT_OWN_EVENING -> askName(player, TownNpcs.Spot.eveningOf(who), Page.RESIDENT, who);
             case SLOT_CHOICE -> show(player, Page.CHOICE, who);
             case SLOT_TEST -> {
                 Tasks.sync(player::closeInventory);
@@ -745,8 +769,9 @@ public final class TownAdminView implements InventoryHolder {
         for (TownNpcs.Spot spot : TownNpcs.spots()) {
             if (!spot.name().equals(name) || spot.use().equals(use)) continue;
             Resident owner = Resident.byId(spot.use());
+            Resident alone = spot.eveningOwner();
             return spot.use().equals(TownNpcs.Spot.ROUND) ? "Runde" : spot.use().equals(TownNpcs.Spot.NIGHT) ? "Abend"
-                    : "eigener Platz von " + (owner == null ? spot.use() : owner.name());
+                    : alone != null ? "eigener Abend-Platz von " + alone.name() : "eigener Platz von " + (owner == null ? spot.use() : owner.name());
         }
         return null;
     }
@@ -777,6 +802,11 @@ public final class TownAdminView implements InventoryHolder {
                 String told = Talk.placeNote(name);
                 player.sendMessage(Main.getChatPrefix() + "§fPlatz §e" + name + " §fist gesetzt, wo du eben standest. §7"
                         + (told == null ? "Der Name sagt den Bewohnern nichts über den Ort." : "Die Bewohner bekommen als Ortsnotiz: §f" + told));
+                Resident alone = TownNpcs.Spot.eveningOwnerOf(use);
+                if (alone != null) {
+                    player.sendMessage(Main.getChatPrefix() + "§7Nur " + alone.name() + " steht nachts dort. „" + (alone.keeper() ? "Nachts geschlossen"
+                            : "Nachts woanders") + "“ ist dafür eingeschaltet.");
+                }
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 2f);
             }
             reopen(player, back, backTo);

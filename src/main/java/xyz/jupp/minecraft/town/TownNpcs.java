@@ -296,7 +296,8 @@ public final class TownNpcs {
     /**
      * A place to stand at, set by the admins ({@code /dorf platz}).
      *
-     * @param use what it is for: {@link #ROUND}, {@link #NIGHT}, or the id of the resident whose own spot it is
+     * @param use what it is for: {@link #ROUND}, {@link #NIGHT}, the id of the resident whose own spot it is (by day), or
+     *            {@link #eveningOf} for a resident's own spot of the evening
      */
     public record Spot(@NotNull String name, @NotNull String use, @NotNull String world, double x, double y, double z, float yaw) {
 
@@ -304,6 +305,22 @@ public final class TownNpcs {
         public static final String ROUND = "runde";
         /** The spots of the evening: where keepers stand after closing time, and whoever else is somewhere else at night. */
         public static final String NIGHT = "nacht";
+        // in front of a resident's id: their own spots of the evening (no ';', that parts the stored form)
+        private static final String EVENING_OF = NIGHT + ":";
+
+        /** The use of a spot of the evening that is this resident's alone: nobody else is sent there. */
+        public static @NotNull String eveningOf(@NotNull Resident resident) {
+            return EVENING_OF + resident.id();
+        }
+
+        /** Whose own spot of the evening a use stands for, null if it is none. */
+        public static @Nullable Resident eveningOwnerOf(@NotNull String use) {
+            return use.startsWith(EVENING_OF) ? Resident.byId(use.substring(EVENING_OF.length())) : null;
+        }
+
+        public @Nullable Resident eveningOwner() {
+            return eveningOwnerOf(use);
+        }
 
         static @Nullable Spot parse(String name, String stored) {
             String[] parts = stored.split(";");
@@ -398,6 +415,9 @@ public final class TownNpcs {
         store(SPOT_META + name, spot.stored());
         // moved, it stays in the choices; used for something else now, it is another spot that happens to have the name
         if (before != null && !before.use().equals(use)) unchoose(name);
+        // an own spot of the evening only counts for someone who is somewhere else at night
+        Resident alone = spot.eveningOwner();
+        if (alone != null) setChangesAtNight(alone, true);
         SpotMarks.refresh();
     }
 
@@ -524,6 +544,15 @@ public final class TownNpcs {
     public static boolean hasEveningSpots() {
         for (Spot spot : SPOTS.values()) {
             if (spot.use().equals(Spot.NIGHT)) return true;
+        }
+        return false;
+    }
+
+    /** Whether the resident has spots of the evening of their own (any thread). */
+    public static boolean hasOwnEvening(@NotNull Resident resident) {
+        String use = Spot.eveningOf(resident);
+        for (Spot spot : SPOTS.values()) {
+            if (spot.use().equals(use)) return true;
         }
         return false;
     }
@@ -804,6 +833,18 @@ public final class TownNpcs {
         if (!out.isEmpty()) {
             // another order every night
             long night = Math.floorDiv(Bukkit.getWorlds().getFirst().getFullTime(), 24_000L);
+            // who has spots of the evening of their own stands at one of them, each night at the next; nobody else is ever
+            // sent there, so the place is theirs alone (a keeper has closed, as at any other spot of the evening)
+            for (Iterator<Resident> it = out.iterator(); it.hasNext(); ) {
+                Resident resident = it.next();
+                List<Spot> own = ring(Spot.eveningOf(resident), night);
+                if (own.isEmpty()) continue;
+                Spot spot = own.get((int) Math.floorMod(night, (long) own.size()));
+                // in a world that is not loaded it is no place to go to: then the evening is for them as for everyone else
+                if (spot.location() == null) continue;
+                wishes.put(resident, Wish.at(spot, resident.keeper(), true));
+                it.remove();
+            }
             // as with the round: no spot on which someone stands who does not leave tonight
             List<Location> staying = new ArrayList<>();
             for (Map.Entry<Resident, Wish> other : wishes.entrySet()) {

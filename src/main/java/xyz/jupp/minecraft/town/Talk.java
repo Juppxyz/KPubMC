@@ -714,7 +714,7 @@ public final class Talk {
         if (!persona.style().isEmpty()) builder.append("\nSo sprichst du: ").append(persona.style());
         if (TownNpcs.roams(resident)) {
             builder.append("\nDu hast keinen festen Platz in der Stadt: Alle paar Stunden stehst du woanders.");
-        } else if (resident.wanders() && TownNpcs.changesAtNight(resident) && TownNpcs.hasEveningSpots()) {
+        } else if (resident.wanders() && TownNpcs.changesAtNight(resident) && (TownNpcs.hasEveningSpots() || TownNpcs.hasOwnEvening(resident))) {
             builder.append("\nAm Tag hast du deinen festen Platz in der Stadt, in der Nacht stehst du meist woanders.");
         }
         Shop shop = Shops.get(resident.shop());
