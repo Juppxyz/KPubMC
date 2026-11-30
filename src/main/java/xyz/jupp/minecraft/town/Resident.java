@@ -65,7 +65,6 @@ public record Resident(@NotNull String id, @NotNull String name, @NotNull String
             new Resident("balduin", "Professor Balduin", "§d", "Wundertinkturen", Villager.Profession.CLERIC, Villager.Type.SWAMP, false, "tinkturen", Place.TENT),
             new Resident("hedda", "Hedda", "§a", "Gärtnerin", Villager.Profession.FARMER, Villager.Type.PLAINS, false, "pflanzen", Place.TENT),
             new Resident("hinnerk", "Hinnerk", "§b", "Bergmann", Villager.Profession.MASON, Villager.Type.TAIGA, false, "erzstand", Place.TENT),
-            new Resident("marit", "Marit", "§2", "Trapperin", Villager.Profession.FLETCHER, Villager.Type.TAIGA, false, "trapper", Place.TENT),
             new Resident("ole", "Ole", "§e", "Trödler", Villager.Profession.CARTOGRAPHER, Villager.Type.PLAINS, false, "troedel", Place.TENT),
             new Resident("lucia", "Lucia", "§f", "Kerzenzieherin", Villager.Profession.CLERIC, Villager.Type.SNOW, false, "kerzen", Place.TENT),
             new Resident("greta", "Greta", "§9", "Färberin", Villager.Profession.SHEPHERD, Villager.Type.JUNGLE, false, "farben", Place.TENT),
@@ -100,7 +99,14 @@ public record Resident(@NotNull String id, @NotNull String name, @NotNull String
             new Resident("anton", "Anton", "§f", null, Villager.Profession.MASON, Villager.Type.SWAMP, false, null, Place.TOWN),
             new Resident("trude", "Trude", "§f", null, Villager.Profession.FARMER, Villager.Type.SAVANNA, false, null, Place.TOWN),
             new Resident("mats", "Mats", "§f", null, Villager.Profession.NITWIT, Villager.Type.PLAINS, false, null, Place.TOWN),
-            new Resident("gerda", "Gerda", "§f", null, Villager.Profession.CLERIC, Villager.Type.PLAINS, false, null, Place.TOWN));
+            new Resident("gerda", "Gerda", "§f", null, Villager.Profession.CLERIC, Villager.Type.PLAINS, false, null, Place.TOWN),
+            // the trapper had a tent until 2026-11-30; now she brings what her traps give to the butcher and the shoemaker
+            new Resident("marit", "Marit", "§f", null, Villager.Profession.FLETCHER, Villager.Type.TAIGA, false, null, Place.TOWN),
+            // four more ordinary citizens (2026-11-30), from the 37th on the /dorf menu turns pages
+            new Resident("berta", "Berta", "§f", null, Villager.Profession.LEATHERWORKER, Villager.Type.SAVANNA, false, null, Place.TOWN),
+            new Resident("leopold", "Leopold", "§f", null, Villager.Profession.NONE, Villager.Type.SNOW, false, null, Place.TOWN),
+            new Resident("paula", "Paula", "§f", null, Villager.Profession.LIBRARIAN, Villager.Type.DESERT, false, null, Place.TOWN),
+            new Resident("fiete", "Fiete", "§f", null, Villager.Profession.NITWIT, Villager.Type.SAVANNA, false, null, Place.TOWN));
 
     public static @Nullable Resident byId(@Nullable String id) {
         if (id == null) return null;

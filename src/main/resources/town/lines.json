@@ -347,7 +347,7 @@
   "first": [
    "Ein neues Gesicht! Ich bin Marit, die Trapperin, und der Rauchgeruch gehört zu mir, {name}.",
    "Deine Fährte ist mir neu, und ich merk mir sonst jede. Marit heiß ich, {name}.",
-   "Tag auch, ich bin Marit, die Fallenstellerin! Eigentlich gehör ich nach draußen, aber einer muss den Kram ja verkaufen."
+   "Tag auch, ich bin Marit, die Fallenstellerin! Eigentlich gehör ich nach draußen, aber ab und zu brauch ich Leute um mich."
   ],
   "greet": [
    "{name}! Dich hört man kommen, bevor man dich sieht. Macht nichts, ich freu mich trotzdem.",
@@ -358,7 +358,7 @@
    "Na, {name}, was macht die Wildnis? Oder warst du wieder nur bis zum Stadtrand?"
   ],
   "chat": [
-   "Hinnerk hat mir das Zelt überlassen und hackt jetzt Erz aus dem Berg. Ich brauch Himmel überm Kopf.",
+   "Hinnerk war mal Trapper wie ich und hackt jetzt Erz aus dem Berg. Ich brauch Himmel überm Kopf.",
    "Gustav nimmt mein Leder und seufzt bei jedem Stück. Genommen hat er bisher trotzdem alles.",
    "Tjarks Fisch wird bei jedem Erzählen größer. Meine Kaninchen bleiben klein, dafür sind sie echt.",
    "Greta sagt, ich trag zu viel Braun. Im Wald ist das genau die Farbe, die keiner kommen sieht.",
@@ -388,28 +388,8 @@
    "{hint} Ha, und das von einer, die sonst nur von Kaninchen redet!",
    "Das hat mir der Wind zugetragen, und ich hab gute Ohren. {hint}"
   ],
-  "shop": [
-   "Schau rein. Viel ist es nie, der Wald gibt, was er will, und nicht, was ich bestelle.",
-   "Nur was Tiere zurücklassen. Lebendiges verkauf ich nicht, das soll draußen weiterlaufen.",
-   "Was da liegt, hab ich selbst heimgetragen. Den Rauchgeruch kriegst du obendrauf.",
-   "Na dann, Stadtkind! Mal sehen, ob der Wald diesmal was für dich übrig hatte."
-  ],
-  "thanks": [
-   "Dank dir! Trag es gut heim, ich hab es weit genug geschleppt.",
-   "Ha, verkauft! Jetzt kann ich die Falle ersetzen, die ich neulich selbst kaputt getreten hab.",
-   "Gute Wahl. Und wenn einer fragt: Das hast du natürlich selbst aus dem Wald geholt.",
-   "Mach was Ordentliches draus! Und komm heil wieder, die Nacht draußen kennt keine Stammkunden."
-  ],
-  "off": [
-   "Ha, Feierabend! Die Fallen stehen, das Zelt ist zu, und verkauft wird erst morgen wieder.",
-   "Nachts jag ich nichts mehr, nicht mal Kundschaft. Frag mich lieber was, Stadtkind.",
-   "Meine Füße haben für heute genug Wald gesehen. Der Rest von mir auch, ha!",
-   "Ich überleg die ganze Zeit, ob die letzte Schlinge richtig sitzt. Na, das seh ich morgen."
-  ],
-  "tip": [
-   "Ha, du weißt, wie man eine Trapperin gesprächig macht! Morgen im Zelt: {wares}.",
-   "Dank dir, Stadtkind! Dafür verrat ich dir, was ich morgen auslege: {wares}."
-  ]
+  "shop": [],
+  "thanks": []
  },
  "ole": {
   "first": [
@@ -1789,7 +1769,7 @@
   "first": [
    "Henriette. Telegrafistin. Gerade Pause. Und du bist {name}? Angenehm. Stopp.",
    "Neu hier, {name}? Ich bin Henriette vom Telegrafen. Ich fasse mich kurz, das ist Berufskrankheit.",
-   "Guten Tag, {name}. Henriette, Telegrafistin am Bahnhof. Bei mir kostet jedes Wort, also spare ich."
+   "Guten Tag, {name}. Henriette, Telegrafistin am Markt. Bei mir kostet jedes Wort, also spare ich."
   ],
   "greet": [
    "{name}. Schön. Stopp.",
@@ -2069,6 +2049,198 @@
    "{hint} Ordnung ist, wenn man so etwas vorher weiß.",
    "Das gehört sozusagen zur Hausordnung dieser Stadt: {hint}",
    "Bevor du es von jemandem hörst, der es falsch erzählt: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "berta": {
+  "first": [
+   "Tag, {name}. Ich bin Berta, die ehrlichste Haut der Stadt. Das sag ich lieber gleich, dann ist es gesagt.",
+   "Ein neues Gesicht! Ich bin Berta, {name}. Den schnellsten Weg hier raus hab ich schon im Blick ... ach, alte Gewohnheit, vergiss es.",
+   "Früher hätte ich jetzt gesagt: Geld oder Leben. Heute sag ich: Guten Tag, {name}, ich bin Berta."
+  ],
+  "greet": [
+   "Ach, {name}! Ich hab gerade die Ausgänge gezählt. Ich meine, die Maschen. Die Maschen hab ich gezählt.",
+   "Da bist du ja wieder, {name}. Keine Sorge, ich bin seit Jahren ehrlich. Seit vielen Jahren sogar.",
+   "Tag, {name}! Die Nadeln klappern, die Finger sind beschäftigt, so ist es am besten.",
+   "Na, {name}? Hände hoch ... zum Gruß, mein ich. Zum Gruß!",
+   "Sieh an, Besuch. Früher hab ich mich vor Leuten versteckt, heute freu ich mich über sie.",
+   "Guten Tag, {name}. Die ehrlichste Haut der Stadt grüßt dich, und das ist nicht geflunkert."
+  ],
+  "chat": [
+   "In jedem Raum schau ich zuerst nach dem Weg nach draußen. Hinten raus, durchs Fenster ... ich meine, was für ein schönes Fenster.",
+   "Früher hab ich Postkutschen angehalten. Heute halte ich nur noch Maschen fest, und die laufen mir öfter davon.",
+   "Einmal hab ich eine ganze Kutsche mit einer Stricknadel angehalten. Ob das stimmt? Na, die Nadel hab ich noch.",
+   "Ottokar schwört, er hätte mich damals fast erwischt. Fast, sag ich ihm dann. So schnell war der nie.",
+   "Früher hab ich in jeder Stadt zuerst nach dem schnellsten Pferd geschaut. Heute schau ich nach der bequemsten Bank.",
+   "Lola erinnert mich an mich selbst, nur jünger und mit Karten. Ich predige ihr Ehrlichkeit, und sie lächelt genau wie ich früher.",
+   "Mit Wilhelm sitz ich gern auf der Bank. Er schnitzt, ich stricke, und keiner fragt den anderen nach früher.",
+   "Basils Schließfach soll sicher vor Dieben sein. Das glaub ich ihm sofort. Nachgesehen hab ich natürlich nicht.",
+   "Sobald einer den Sheriff erwähnt, strick ich ein bisschen schneller. Warum, weiß ich selbst nicht.",
+   "Stricken hält die Finger beschäftigt. Glaub mir, bei meinen Fingern ist das besser so."
+  ],
+  "deflect": [
+   "Wie bitte? Ich hab gerade Maschen gezählt und mich prompt verzählt.",
+   "Davon weiß ich nichts. Ganz ehrlich, und bei mir heißt das was.",
+   "Da fragst du die Falsche. Ich kenn mich mit Wolle aus, und früher mit Kutschen.",
+   "Hm. Dazu sag ich lieber nichts. Alte Regel: Wer nichts sagt, verrät nichts.",
+   "Keine Ahnung, wirklich. Und ich war es auch nicht, falls du das als Nächstes fragen wolltest."
+  ],
+  "hit": [
+   "He! Früher hätte ich dafür ... ach, lassen wir das. Benimm dich lieber.",
+   "Au! Jetzt ist mir eine Masche gefallen.",
+   "Na, so was! Mich hat mein Leben lang keiner erwischt, und du haust einfach zu?",
+   "Lass das! Ich hab eine Vergangenheit, aber auf Raufereien keine Lust mehr."
+  ],
+  "hint": [
+   "Das sagt dir die ehrlichste Haut der Stadt: {hint}",
+   "{hint} Glaub mir, ich weiß, wovon ich rede. Ich meine: Das hab ich gehört.",
+   "Zwischen zwei Maschen, damit du es weißt: {hint}",
+   "Früher hätte ich so was für mich behalten. Heute sag ich es dir: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "leopold": {
+  "first": [
+   "Oh, ein neues Gesicht! Ich bin Leopold, {name}. Ich bleib mal einen Schritt weg, nur vorsichtshalber, nimm es nicht persönlich.",
+   "Tag, {name}. Leopold mein Name. Den Schal behalte ich an, mein Hals ist empfindlich, seit ich denken kann.",
+   "Ich bin Leopold, {name}. Freut mich sehr. Die Hand gebe ich dir lieber nicht, ich glaube, ich krieg gerade was."
+  ],
+  "greet": [
+   "{name}! Schön, dich zu sehen. Mir geht es übrigens schlecht, danke der Nachfrage.",
+   "Ach, {name}. Heute ist es der kleine Zeh. Er kribbelt, und das ist nie ein gutes Zeichen.",
+   "Da bist du ja wieder, {name}. Ich hab letzte Nacht geschlafen, aber nicht gut. Gar nicht gut.",
+   "Tag, {name}. Heute zieht es im Ellbogen. Nicht schlimm, aber ich kenne das, so fängt es immer an.",
+   "Hallo! Ich bleib hier stehen, mit etwas Abstand. Nicht dass einer den anderen ansteckt.",
+   "Na, {name}? Wie geht es dir? Ehrlich, meine ich, nicht nur so dahingesagt."
+  ],
+  "chat": [
+   "Gestern war es das linke Ohrläppchen, heute ist es das rechte Knie. Ich schreibe alles auf, für Doc Adelheid. Sie liest es nie.",
+   "Doc Adelheid findet jeden Morgen nichts bei mir. Entweder bin ich kerngesund oder ein sehr schwieriger Fall. Ich tippe auf Letzteres.",
+   "Bei Professor Balduin kaufe ich jede neue Tinktur. Einen Tag lang glaube ich fest daran, am nächsten Morgen zwickt es wieder.",
+   "Kasimir hört mir als Einziger geduldig zu. Er nickt so verständnisvoll und mustert mich dabei von oben bis unten. Das beunruhigt mich mehr als jedes Zipperlein.",
+   "Ein Eimer Milch hebt jeden Effekt auf, den guten wie den schlechten. Nach einem goldenen Apfel trinke ich deshalb nie welche.",
+   "Gegen Gift hilft eine Flasche Honig. Ich hab zu Hause einen ganzen Schrank davon, man weiß ja nie.",
+   "Kugelfisch, Spinnenaugen, verdorbenes Fleisch: Davon wird man wirklich krank. Das kommt mir nicht auf den Teller, auch nicht aus Versehen.",
+   "Ich achte streng auf genug Schlaf. Wer drei Nächte nicht schläft, kann Besuch von Phantomen kriegen, und das verträgt mein Herz nicht.",
+   "In den Nether setze ich keinen Fuß. Dort explodiert sogar das Bett, wenn man sich hinlegen will. Wie soll man da gesund bleiben?",
+   "Der Schal bleibt an, bei jedem Wetter. Wo ich herkomme, erfriert man im Pulverschnee, wenn man nichts aus Leder trägt, und so was vergisst ein Hals nicht."
+  ],
+  "deflect": [
+   "Das weiß ich nicht. Frag mich lieber, wo es heute zwickt.",
+   "Wie bitte? Entschuldige, mir war gerade ein bisschen schwindlig.",
+   "Davon verstehe ich nichts. Ich kenne mich nur mit Beschwerden aus.",
+   "Puh, das ist mir zu viel auf einmal. Davon kriege ich Kopfweh.",
+   "Das fragst du besser jemanden, der gesünder ist. Also so ziemlich jeden."
+  ],
+  "hit": [
+   "Au! Das gibt einen blauen Fleck, ich spür es schon.",
+   "He! Ich bin doch sowieso schon angeschlagen!",
+   "Lass das! Doc Adelheid sagt wieder, es sei nichts. Aber diesmal ist es was!",
+   "Au, au! Siehst du, genau deshalb halte ich Abstand."
+  ],
+  "hint": [
+   "Ich sag dir das aus reiner Vorsicht: {hint}",
+   "{hint} Vorbeugen ist besser als Heilen, das weiß ich aus Erfahrung.",
+   "Damit es dir besser geht als mir: {hint}",
+   "Bei Doc Adelheid in der Praxis hört man so einiges: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "paula": {
+  "first": [
+   "Kapitel eins: Ein neues Gesicht taucht auf. Ich bin Paula, und du bist {name}? Das klingt schon nach einem Titel.",
+   "Und da stand sie, die fremde Gestalt, und keiner wagte zu atmen ... Verzeihung, {name}. Ich bin Paula, ich lese zu viele Hefte.",
+   "Hallo, {name}! Ich bin Paula. In meinen Heften käme jetzt ein Fremder aus dem Staub der Straße, aber du bist auch nicht schlecht."
+  ],
+  "greet": [
+   "{name}! Und da war sie wieder, die Gestalt aus Kapitel eins.",
+   "Da bist du ja, {name}. Ich war gerade an der Stelle mit der Schießerei, du kommst wie bestellt.",
+   "Warst du draußen, {name}, bei Staub und Spinnen? Ich bewundere jeden, der sich das traut.",
+   "Hallo, {name}! Ich lese gerade ein Heft zum dritten Mal. Beim dritten Mal wird der Held immer schneller.",
+   "Ach, {name}! Mit dir fängt bei mir jedes Mal ein neues Kapitel an.",
+   "Sieh an, Besuch. Im Heft würde jetzt das Klavier im Saloon verstummen."
+  ],
+  "chat": [
+   "Bruno ist der schweigsame Revolverheld dieser Stadt. Dass er Schmied ist, ändert daran gar nichts.",
+   "Ottokars Geschichten höre ich am liebsten. Nur kommt darin so viel Warten vor und so wenig Schießerei.",
+   "Elsbeth nennt meine Hefte Schund. Wer so genau weiß, was drinsteht, liest heimlich selbst welche.",
+   "Hinausreiten? Nie. Draußen ist es staubig, und es gibt Spinnen. Lesen ist auch ein Abenteuer, nur sauberer.",
+   "Lola ist für mich die geheimnisvolle Dame mit Vergangenheit. Gefragt habe ich sie nie, das würde alles verderben.",
+   "In meinen Heften kommt der Held immer im letzten Augenblick. Im echten Leben kommt meistens bloß das Abendessen.",
+   "Ich höre das Wort Kopfgeld, und schon läuft vor meinen Augen ein ganzer Roman ab. Mit echten Namen hat der zum Glück nichts zu tun.",
+   "Mein liebstes Heft steckt am Hut. Da ist es sicher vor Staub, und ich habe es immer bei mir.",
+   "Weißt du, warum ich Hefte so liebe? Darin kommen keine Spinnen vor. Na ja, fast keine.",
+   "Wanda könnte glatt aus einem Heft stammen: die Wirtin, die mit einem einzigen Blick den ganzen Saloon zum Schweigen bringt."
+  ],
+  "deflect": [
+   "Wie bitte? Ich war gerade in Kapitel vier, da reitet einer in den Sonnenuntergang.",
+   "Das steht in keinem meiner Hefte, und ich habe wirklich alle gelesen.",
+   "Hm. Das klingt nach einer Geschichte, aber nach keiner, die ich kenne.",
+   "Verzeihung, da habe ich im Kopf umgeblättert und den Faden verloren.",
+   "Davon weiß ich nichts. Im Heft würde jetzt ein geheimnisvoller Fremder antworten, aber hier ist nur Paula."
+  ],
+  "hit": [
+   "Au! So fängt in meinen Heften jede Schlägerei an. Hier hört sie bitte gleich wieder auf.",
+   "He! Ich bin die Leserin, nicht die Heldin. Mich haut man nicht.",
+   "Lass das! Im Heft käme jetzt der schweigsame Held um die Ecke. Hier kommt leider keiner, also benimm dich.",
+   "Autsch! Das war kein Duell, das war bloß unhöflich."
+  ],
+  "hint": [
+   "Das steht in keinem Heft, und trotzdem stimmt es: {hint}",
+   "{hint} Im Roman wäre das der Satz, an dem sich alles wendet.",
+   "Kein Heftroman, sondern die Wahrheit: {hint}",
+   "Psst, jetzt kommt die wichtige Stelle: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "fiete": {
+  "first": [
+   "Uaah ... oh, Besuch. Ich bin Fiete, {name}. Entschuldige das Gähnen, das gehört zu mir wie das Kissen zum Bett.",
+   "Hmm? Ach, ein neues Gesicht. Fiete heiß ich, {name}. Ich war fast eingeschlafen, aber für dich bleib ich noch ein bisschen wach.",
+   "Tag, {name}. Ich bin Fiete, und Schlafen ist meine Kunst. Andere malen, ich döse. Ist auch eine Kunst, nur leiser."
+  ],
+  "greet": [
+   "Uaah ... {name}! Schön. Du erwischst mich in einem wachen Moment.",
+   "Na, {name}? Ich hab mich seit unserem letzten Gespräch so wenig bewegt wie möglich. Das ist Absicht.",
+   "Uaah, Verzeihung. Hallo! Das Gähnen war nicht wegen dir, das war schon vorher da.",
+   "Tag, {name}. Ich hab heute schon zweimal geblinzelt. Für meine Verhältnisse ein voller Tag.",
+   "Oh, Besuch. Schön. Reden ist fast so gemütlich wie Schlafen, wenn man es langsam macht.",
+   "Hmm, {name}. Ich hab gerade überlegt, ob ich mich hinlege oder nur die Augen zumache. Schwere Entscheidung."
+  ],
+  "chat": [
+   "Uaah ... Schlafen ist die höchste aller Künste. Jeder kann es, aber kaum einer nimmt es ernst.",
+   "Rosa steht jeden Morgen um vier am Ofen. Um vier! Ich bewundere sie wie einen Bergsteiger: von unten und aus sicherer Entfernung.",
+   "Bei Gerda ist nach Sonnenuntergang Ruhe. Mein Traumhaus! Leider ist kein Zimmer frei.",
+   "Kasimir redet gern von der ewigen Ruhe. Mir reicht die gewöhnliche, am liebsten bis mittags.",
+   "Schlafen geht nur nachts oder bei Gewitter, und nie mit Monstern in der Nähe. Strenge Regeln für so eine schöne Kunst.",
+   "Wer drei Nächte nicht schläft, kann Besuch von Phantomen bekommen. Sogar die Welt selbst schickt einen ins Bett.",
+   "Im Nether und im End explodiert ein Bett. Es gibt eben Orte, die einem die Ruhe nicht gönnen.",
+   "Wer sich ins Bett legt, setzt dort seinen Startpunkt. Ich sag ja immer: Alles Gute fängt im Bett an.",
+   "Eine halbe Stunde nichts tun, und man fliegt vom Server. Das hat sich bestimmt ein Frühaufsteher ausgedacht.",
+   "Morpheus. Was für ein schöner Name, der klingt nach Federbett. Aber wer beim Handel mit ihm gesehen wird, ist einen Tag lang gesucht, und da schläft man schlecht."
+  ],
+  "deflect": [
+   "Uaah ... Verzeihung, die Frage ist mir zwischen zwei Gähnern verloren gegangen.",
+   "Das weiß ich nicht. Ich hab es wahrscheinlich verschlafen.",
+   "Darüber müsste ich erst schlafen, und danach hätte ich es bestimmt vergessen.",
+   "Da fragst du den Falschen. Ich kenn mich nur mit Kissen und Decken aus.",
+   "Keine Ahnung. Und das herauszufinden klingt mir viel zu anstrengend."
+  ],
+  "hit": [
+   "Au! So weckt man niemanden, das ist ja schlimmer als jeder Hahn.",
+   "He! Ich war gerade so schön am Dösen.",
+   "Uaah ... au! Das war das unsanfteste Wecken seit Jahren.",
+   "Lass das. Wer haut, schläft schlecht, das weiß jedes Kind."
+  ],
+  "hint": [
+   "Bevor ich wieder wegdöse, schnell noch: {hint}",
+   "{hint} Das hab ich im Halbschlaf gehört, gemerkt hab ich es trotzdem.",
+   "Uaah ... dafür bleib ich extra wach, das ist wichtig: {hint}",
+   "Ich hab mir im Leben nicht viel gemerkt, aber das hier schon: {hint}"
   ],
   "shop": [],
   "thanks": []

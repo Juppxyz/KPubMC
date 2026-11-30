@@ -82,6 +82,20 @@ public record TalkMemory(int talks, long firstTalk, long lastTalk, @NotNull List
                 String.join("\n", memory.notes()), String.join("\n", memory.history()), String.join(",", memory.hints()));
     }
 
+    /**
+     * Blocking, once per key: these villagers forget what they themselves said earlier, with every player (the rest of
+     * what they know stays). For a role that changed: the old lines stand under "Du:" in every prompt, and the rules
+     * tell the model to stand by them (Marit had a tent, Henriette worked at the station). Returns how many rows.
+     */
+    public static int forgetOwnLinesOnce(@NotNull String key, @NotNull List<String> npcs) {
+        return Database.inTransaction(connection -> {
+            if (Database.update(connection, "INSERT INTO market_meta (key, value) VALUES (?, '1') ON CONFLICT (key) DO NOTHING", key) == 0) return 0;
+            int cleared = 0;
+            for (String npc : npcs) cleared += Database.update(connection, "UPDATE town_memory SET history = '' WHERE npc = ? AND history <> ''", npc);
+            return cleared;
+        });
+    }
+
     /** Admins: the villagers forget the player. Returns how many did. */
     static int forget(@NotNull UUID player) {
         return Database.update("DELETE FROM town_memory WHERE player_uuid = ?", player);

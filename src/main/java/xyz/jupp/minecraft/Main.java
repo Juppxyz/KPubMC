@@ -247,6 +247,9 @@ public final class Main extends JavaPlugin {
         TownRepository.load();
         TownNpcs.load();
         TownAi.load();
+        // Marit lost her tent and Henriette left the station (2026-11-30): their old lines must not hold them to it
+        int forgot = xyz.jupp.minecraft.town.TalkMemory.forgetOwnLinesOnce("town_roles_2026_11_30", java.util.List.of("marit", "henriette"));
+        if (forgot > 0) Logger.console("town: Marit and Henriette forgot their own earlier lines in " + forgot + " talks (changed roles)");
         Logger.console("loaded " + Market.all().size() + " market items, " + Market.dailyOffers().size() + " daily offers, "
                 + Bauamt.templates().size() + " building templates, " + Bauamt.builds().size() + " builds");
         registerCommands();

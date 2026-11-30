@@ -57,6 +57,9 @@ public final class TownAdminView implements InventoryHolder {
     private static final int SLOT_FORGET = 8;
     private static final int LIST_FROM = 9;
     private static final int LIST_UNTIL = 44;
+    // more residents than fit on the main page: the bottom row turns the pages
+    private static final int SLOT_PREV_RESIDENTS = 48;
+    private static final int SLOT_NEXT_RESIDENTS = 50;
     // a resident's page
     private static final int SLOT_WHO = 4;
     private static final int SLOT_PLACE = 19;
@@ -89,6 +92,8 @@ public final class TownAdminView implements InventoryHolder {
     private final Player viewer;
     private Page page = Page.MAIN;
     private @Nullable Resident resident;
+    // which page of the residents the main page shows; kept while the admin goes into a resident and back
+    private int residentsPage;
     // what the slots of the page shown right now stand for
     private final Map<Integer, Resident> residents = new HashMap<>();
     private final Map<Integer, String> spots = new HashMap<>();
@@ -119,11 +124,13 @@ public final class TownAdminView implements InventoryHolder {
         player.openInventory(view.inventory);
     }
 
-    private static void reopen(Player player, Page page, @Nullable Resident resident) {
+    // after a question in the chat: the same page again, and the same page of the residents behind it
+    private void reopen(Player player, Page page, @Nullable Resident resident) {
         if (!player.isOnline()) return;
         TownAdminView view = new TownAdminView(player);
         view.page = page;
         view.resident = resident;
+        view.residentsPage = residentsPage;
         view.render();
         player.openInventory(view.inventory);
     }
@@ -192,11 +199,22 @@ public final class TownAdminView implements InventoryHolder {
         inventory.setItem(SLOT_TEXTS, Items.named(Material.WRITABLE_BOOK, "§fTexte neu lesen", List.of(
                 "§7Rollen, feste Sprüche, Wissen und Gerüchte", "§7aus plugins/kpub/town/ oder dem Plugin.", "", "§e» Klick: neu lesen")));
 
+        int perPage = LIST_UNTIL - LIST_FROM + 1;
+        int pages = residentPages();
+        residentsPage = Math.clamp(residentsPage, 0, pages - 1);
         int slot = LIST_FROM;
-        for (Resident each : Resident.ALL) {
-            if (slot > LIST_UNTIL) break;
+        for (Resident each : Resident.ALL.subList(residentsPage * perPage, Math.min(Resident.ALL.size(), (residentsPage + 1) * perPage))) {
             residents.put(slot, each);
             inventory.setItem(slot++, icon(each, "§e» Klick: einstellen"));
+        }
+        if (pages > 1) {
+            String at = "§7Seite §f" + (residentsPage + 1) + "§7 von §f" + pages;
+            if (residentsPage > 0) {
+                inventory.setItem(SLOT_PREV_RESIDENTS, Items.named(Material.ARROW, "§fVorige Bewohner", List.of(at, "", "§e» Klick: zurückblättern")));
+            }
+            if (residentsPage < pages - 1) {
+                inventory.setItem(SLOT_NEXT_RESIDENTS, Items.named(Material.ARROW, "§fWeitere Bewohner", List.of(at, "", "§e» Klick: weiterblättern")));
+            }
         }
     }
 
@@ -615,7 +633,17 @@ public final class TownAdminView implements InventoryHolder {
             show(player, page, resident);
         } else if (slot == SLOT_FORGET) {
             askForget(player);
+        } else if (slot == SLOT_PREV_RESIDENTS || slot == SLOT_NEXT_RESIDENTS) {
+            int to = residentsPage + (slot == SLOT_NEXT_RESIDENTS ? 1 : -1);
+            if (to >= 0 && to < residentPages()) residentsPage = to;
+            show(player, page, resident);
         }
+    }
+
+    // the residents fill the main page from LIST_FROM to LIST_UNTIL; more of them go on further pages
+    private static int residentPages() {
+        int perPage = LIST_UNTIL - LIST_FROM + 1;
+        return Math.max(1, (Resident.ALL.size() + perPage - 1) / perPage);
     }
 
     // whom the villagers shall forget is typed into the chat

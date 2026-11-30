@@ -50,8 +50,8 @@ public final class Shops {
 
     private static final Map<String, Shop> SHOPS = new LinkedHashMap<>();
 
-    // the trapper's rabbit foot is one of Nomad's adventure goods; the owner wants it there (at the shop's price, few a day)
-    private static final Set<Material> WANTED_ANYWAY = EnumSet.of(Material.RABBIT_FOOT);
+    // adventure goods of Nomad's the owner wants sold anyway (the rabbit foot was, at the trapper's tent until 2026-11-30)
+    private static final Set<Material> WANTED_ANYWAY = EnumSet.noneOf(Material.class);
 
     public static @Nullable Shop get(@Nullable String key) {
         return key == null ? null : SHOPS.get(key);
@@ -211,16 +211,6 @@ public final class Shops {
                         .add("tuff", "Tuffstein", plain(Material.TUFF, 32), 40)
                         .add("fackel", "Fackel", plain(Material.TORCH, 16), 15, 12, 3));
 
-        // only what an animal leaves behind. The shop sells and buys all of it and Nomad takes it in contracts, so it costs
-        // what it costs at the shop (only without the tax), and there is little of it
-        register("trapper", "Trapperzelt", Material.LEATHER, List.of("§7Leder, Knochen, Felle, Eier.", "§7Was die Woche hergab."), 1, 2,
-                new Pool(null, 20, 4)
-                        .add("leder", "Leder", plain(Material.LEATHER, 8), 60)
-                        .add("knochen", "Knochen", plain(Material.BONE, 16), 40)
-                        .add("fell", "Kaninchenfell", plain(Material.RABBIT_HIDE, 8), 60)
-                        .add("eier", "Ei", plain(Material.EGG, 16), 40)
-                        .add("pfote", "Hasenpfote", plain(Material.RABBIT_FOOT, 1), 80, 6, 2));
-
         register("troedel", "Trödel", Material.SPYGLASS, List.of("§7Fundstücke mit Geschichte.", "§7Die Geschichte gibt es gratis dazu."), 2, 3,
                 new Pool(null, 6, 2)
                         .add("fernrohr", "Fernrohr", plain(Material.SPYGLASS, 1), 70)
@@ -344,7 +334,7 @@ public final class Shops {
          * raw meat). A purchase here does not move the shop's price as a purchase there does, so there is less plain
          * meat than specialities. The specialities are named, so they have no price floor: they are only made of cooked
          * meat or bread, which nothing cooks or crafts into a plain good again. No rabbit (it crafts into the stew),
-         * nothing an animal leaves behind (the trapper's).
+         * nothing an animal leaves behind (leather, bones, hides: the trapper brings those in, they are not sold here).
          */
         register("fleischerei", "Fleischerei", Material.COOKED_BEEF, List.of("§7Fleisch und Wurst vom Meister.", "§7Was weg ist, ist weg."), 2, 3,
                 new Pool(TaxClass.BASIC, 24, 4)
