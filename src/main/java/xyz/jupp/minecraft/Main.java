@@ -268,6 +268,8 @@ public final class Main extends JavaPlugin {
         getServer().getScheduler().cancelTasks(this);
         // the deputies leave with KPubMC (PvpBot is still enabled: it loads first, so it is disabled after us)
         Deputies.shutdown();
+        // the admins' marks of the town's spots are entities: they go with the plugin
+        xyz.jupp.minecraft.town.SpotMarks.shutdown();
         TownAi.shutdown();
         awaitRunningWorkers(5_000L);
         MainThread.runPending();

@@ -72,6 +72,7 @@ public final class TownAdminView implements InventoryHolder {
     // the spots' page
     private static final int SLOT_ADD_ROUND = 0;
     private static final int SLOT_ADD_NIGHT = 1;
+    private static final int SLOT_MARKS = 5;
     // a resident's choice of spots
     private static final int SLOT_HELP = 0;
     private static final int SLOT_CLEAR = 8;
@@ -79,6 +80,8 @@ public final class TownAdminView implements InventoryHolder {
     private enum Page { MAIN, RESIDENT, SPOTS, CHOICE }
 
     private final Inventory inventory;
+    // whose menu this is: some of it is per admin (the marks of the spots)
+    private final Player viewer;
     private Page page = Page.MAIN;
     private @Nullable Resident resident;
     // what the slots of the page shown right now stand for
@@ -92,7 +95,8 @@ public final class TownAdminView implements InventoryHolder {
     private boolean shownInRound;
     private Set<String> shownChoice = Set.of();
 
-    private TownAdminView() {
+    private TownAdminView(Player viewer) {
+        this.viewer = viewer;
         this.inventory = Bukkit.createInventory(this, SIZE, Text.section("§8Dorf: Bewohner und Plätze"));
     }
 
@@ -103,14 +107,14 @@ public final class TownAdminView implements InventoryHolder {
 
     /** {@code /dorf} (main thread, admins). */
     public static void open(@NotNull Player player) {
-        TownAdminView view = new TownAdminView();
+        TownAdminView view = new TownAdminView(player);
         view.render();
         player.openInventory(view.inventory);
     }
 
     private static void reopen(Player player, Page page, @Nullable Resident resident) {
         if (!player.isOnline()) return;
-        TownAdminView view = new TownAdminView();
+        TownAdminView view = new TownAdminView(player);
         view.page = page;
         view.resident = resident;
         view.render();
@@ -361,6 +365,11 @@ public final class TownAdminView implements InventoryHolder {
                 "§e» Klick: Namen im Chat eingeben")));
         inventory.setItem(SLOT_ROUND, Items.named(Material.CLOCK, "§fRunde", List.of(
                 "§7Nächster Wechsel in §f" + (TownNpcs.untilWanderMillis() / 60_000 + 1) + " Min", "", "§e» Shift + Klick: jetzt wechseln")));
+        boolean marks = SpotMarks.shows(viewer);
+        inventory.setItem(SLOT_MARKS, Items.named(marks ? Material.ENDER_EYE : Material.ENDER_PEARL, "§fPlätze in der Welt anzeigen: " + (marks ? "§aan" : "§7aus"), List.of(
+                "§7Zum Einrichten: Über jedem Platz schwebt ein", "§7leuchtender Block mit Name, Zweck und wer", "§7gerade dort steht. Nur du siehst das.",
+                "§aGrün §7Runde, §bBlau §7Abend, §6Orange §7eigener Platz.", "§7Geht nach " + SpotMarks.minutes() + " Minuten von selbst aus.", "",
+                marks ? "§e» Klick: ausschalten" : "§e» Klick: einschalten")));
         Map<Resident, TownNpcs.Spot> places = TownNpcs.places();
         List<TownNpcs.Spot> all = TownNpcs.spots();
         int slot = LIST_FROM;
@@ -681,6 +690,10 @@ public final class TownAdminView implements InventoryHolder {
         if (slot == SLOT_ADD_ROUND) askName(player, TownNpcs.Spot.ROUND, Page.SPOTS, null);
         else if (slot == SLOT_ADD_NIGHT) askName(player, TownNpcs.Spot.NIGHT, Page.SPOTS, null);
         else if (slot == SLOT_ROUND) round(player, shift);
+        else if (slot == SLOT_MARKS) {
+            player.sendMessage(Main.getChatPrefix() + SpotMarks.told(SpotMarks.toggle(player)));
+            show(player, Page.SPOTS, null);
+        }
     }
 
     private void choiceClicked(Player player, int slot, boolean shift) {

@@ -398,6 +398,7 @@ public final class TownNpcs {
         store(SPOT_META + name, spot.stored());
         // moved, it stays in the choices; used for something else now, it is another spot that happens to have the name
         if (before != null && !before.use().equals(use)) unchoose(name);
+        SpotMarks.refresh();
     }
 
     /** Main thread. False if there was none of that name. Nobody's choice of spots keeps a spot that is gone. */
@@ -405,6 +406,7 @@ public final class TownNpcs {
         if (SPOTS.remove(name) == null) return false;
         store(SPOT_META + name, null);
         unchoose(name);
+        SpotMarks.refresh();
         return true;
     }
 
@@ -945,7 +947,11 @@ public final class TownNpcs {
             for (Villager villager : world.getEntitiesByClass(Villager.class)) loadedEntity(villager);
         }
         Bukkit.getScheduler().runTaskTimer(Main.getInstance(), TownNpcs::glance, 40L, LOOK_TICKS);
-        Bukkit.getScheduler().runTaskTimer(Main.getInstance(), () -> arrange(false), ARRANGE_TICKS, ARRANGE_TICKS);
+        Bukkit.getScheduler().runTaskTimer(Main.getInstance(), () -> {
+            arrange(false);
+            // the admins' marks of the spots follow who stands where (does nothing while nobody has them on)
+            SpotMarks.refresh();
+        }, ARRANGE_TICKS, ARRANGE_TICKS);
     }
 
     static void loadedEntity(@NotNull Entity entity) {

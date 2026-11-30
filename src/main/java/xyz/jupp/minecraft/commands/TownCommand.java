@@ -19,6 +19,7 @@ import xyz.jupp.minecraft.town.Offer;
 import xyz.jupp.minecraft.town.Resident;
 import xyz.jupp.minecraft.town.Shop;
 import xyz.jupp.minecraft.town.Shops;
+import xyz.jupp.minecraft.town.SpotMarks;
 import xyz.jupp.minecraft.town.Talk;
 import xyz.jupp.minecraft.town.TownAi;
 import xyz.jupp.minecraft.town.TownNpcs;
@@ -45,8 +46,9 @@ import java.util.stream.Stream;
  * /dorf texte                  reads the town texts again (plugins/kpub/town/*.json or the built-in ones)
  * /dorf vergessen &lt;Spieler&gt;    the villagers forget what they know about the player
  * /dorf extrablatt             what Fritzi would tell right now for her 10 Schilling, with what is true and what is a lie
- * /dorf platz [setzen &lt;Name&gt; [runde|nacht|&lt;Bewohner&gt;]|entfernen &lt;Name&gt;|wechsel]   the spots: of the round the
- *                              townsfolk without a shop take turns at, of the evening, and a resident's own
+ * /dorf platz [setzen &lt;Name&gt; [runde|nacht|&lt;Bewohner&gt;]|entfernen &lt;Name&gt;|wechsel|zeigen]   the spots: of the round the
+ *                              townsfolk without a shop take turns at, of the evening, and a resident's own; "zeigen"
+ *                              marks them in the world for the admin while the town is set up (town/SpotMarks)
  * /dorf nacht [&lt;Bewohner&gt; an|aus]   who stands at an evening spot at night (in the game); a keeper closes for that
  * /dorf runde [&lt;Bewohner&gt; an|aus]   who of the townsfolk without a shop takes part in the round (out of it: where they were put)
  * /dorf nur [&lt;Bewohner&gt; [alle|&lt;Platz&gt; ...]]   the only spots of the round and of the evening a resident stands at
@@ -341,6 +343,14 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                 say(sender, "§fNächste Runde: Wer einen Platz in einem geladenen Chunk hat, steht jetzt dort.");
                 spotList(sender);
             }
+            case "zeigen" -> {
+                // for setting the town up: every spot marked in the world, for this admin only
+                if (!(sender instanceof Player player)) {
+                    say(sender, "§cNur im Spiel: Die Plätze werden in der Welt angezeigt.");
+                    return;
+                }
+                say(sender, SpotMarks.told(SpotMarks.toggle(player)));
+            }
             default -> spotList(sender);
         }
     }
@@ -382,7 +392,7 @@ public class TownCommand implements CommandExecutor, TabCompleter {
             }
         }
         if (!staying.isEmpty()) sender.sendMessage("§7Aus der Runde genommen (fester Platz): §f" + String.join("§7, §f", staying));
-        sender.sendMessage("§7/dorf platz setzen <Name> [runde|nacht|<Bewohner>] §8| §7entfernen <Name> §8| §7wechsel");
+        sender.sendMessage("§7/dorf platz setzen <Name> [runde|nacht|<Bewohner>] §8| §7entfernen <Name> §8| §7wechsel §8| §7zeigen");
         sender.sendMessage("§7Pro Bewohner: §f/dorf runde §7(wechselt mit oder nicht), §f/dorf nacht §7(nachts woanders), §f/dorf nur §7(nur bestimmte Plätze)");
     }
 
@@ -564,7 +574,7 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                 case "laeden" -> Stream.of("an", "aus");
                 case "ki" -> Stream.of("an", "aus", "test");
                 case "vergessen" -> Bukkit.getOnlinePlayers().stream().map(Player::getName);
-                case "platz" -> Stream.of("liste", "setzen", "entfernen", "wechsel");
+                case "platz" -> Stream.of("liste", "setzen", "entfernen", "wechsel", "zeigen");
                 case "nacht", "nur" -> Resident.ALL.stream().map(Resident::id);
                 case "runde" -> Resident.ALL.stream().filter(Resident::wanders).map(Resident::id);
                 default -> Stream.empty();
