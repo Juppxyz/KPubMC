@@ -173,9 +173,11 @@ public final class SpotMarks {
         World world = at.getWorld();
         boolean round = spot.use().equals(TownNpcs.Spot.ROUND);
         boolean night = spot.use().equals(TownNpcs.Spot.NIGHT);
+        boolean always = spot.use().equals(TownNpcs.Spot.ALWAYS);
         Resident alone = spot.eveningOwner();
-        Material material = round ? Material.LIME_CONCRETE : night ? Material.BLUE_CONCRETE : alone != null ? Material.PURPLE_CONCRETE : Material.ORANGE_CONCRETE;
-        Color glow = round ? Color.LIME : night ? Color.AQUA : alone != null ? Color.FUCHSIA : Color.ORANGE;
+        Material material = round ? Material.LIME_CONCRETE : night ? Material.BLUE_CONCRETE : always ? Material.WHITE_CONCRETE
+                : alone != null ? Material.PURPLE_CONCRETE : Material.ORANGE_CONCRETE;
+        Color glow = round ? Color.LIME : night ? Color.AQUA : always ? Color.WHITE : alone != null ? Color.FUCHSIA : Color.ORANGE;
         BlockDisplay block = world.spawn(new Location(world, at.getX(), at.getY() + BLOCK_UP, at.getZ(), at.getYaw(), 0), BlockDisplay.class, display -> {
             display.setPersistent(false);
             display.setVisibleByDefault(false);
@@ -189,7 +191,7 @@ public final class SpotMarks {
         });
         Resident owner = Resident.byId(spot.use());
         StringBuilder text = new StringBuilder("§e").append(spot.name()).append('\n')
-                .append(round ? "§aRunde" : night ? "§bAbend" : alone != null ? "§dEigener Abend-Platz: " + alone.name()
+                .append(round ? "§aRunde" : night ? "§bAbend" : always ? "§fTag und Nacht" : alone != null ? "§dEigener Abend-Platz: " + alone.name()
                         : "§6Eigener Platz: " + (owner == null ? spot.use() : owner.name()));
         if (!who.isEmpty()) text.append('\n').append("§fSteht hier: ").append(String.join(", ", who));
         text.append('\n').append("§7Blick: ").append(facing(spot.yaw()));
@@ -219,7 +221,7 @@ public final class SpotMarks {
     public static @NotNull String told(boolean on) {
         if (!on) return "§fDie Plätze werden nicht mehr angezeigt.";
         return "§fDie Plätze werden angezeigt §7(" + count() + " in geladenen Chunks): über jedem ein leuchtender Block mit Name, Zweck und wer dort steht. "
-                + "§aGrün §7Runde, §bBlau §7Abend, §6Orange §7eigener Platz, §dLila §7eigener Abend-Platz. Nur du siehst das; nach " + minutes() + " Minuten geht es von selbst aus.";
+                + "§aGrün §7Runde, §bBlau §7Abend, §fWeiß §7Tag und Nacht, §6Orange §7eigener Platz, §dLila §7eigener Abend-Platz. Nur du siehst das; nach " + minutes() + " Minuten geht es von selbst aus.";
     }
 
 }

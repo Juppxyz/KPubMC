@@ -76,6 +76,7 @@ public final class TownAdminView implements InventoryHolder {
     // the spots' page
     private static final int SLOT_ADD_ROUND = 0;
     private static final int SLOT_ADD_NIGHT = 1;
+    private static final int SLOT_ADD_ALWAYS = 2;
     private static final int SLOT_MARKS = 5;
     // a resident's choice of spots
     private static final int SLOT_HELP = 0;
@@ -147,15 +148,16 @@ public final class TownAdminView implements InventoryHolder {
         inventory.setItem(SLOT_SHOPS, Items.named(closed ? Material.BARRIER : Material.BELL, closed ? "§c§lGESTOPPT: §fStadtläden" : "§aStadtläden offen", List.of(
                 "§7Alle Läden und Stände der Bewohner.", "§7(derselbe Schalter wie in /wirtschaft)", "",
                 closed ? "§e» Klick: wieder freigeben" : "§e» Shift + Klick: stoppen")));
-        int round = 0, night = 0, own = 0;
+        int round = 0, night = 0, always = 0, own = 0;
         for (TownNpcs.Spot spot : TownNpcs.spots()) {
             if (spot.use().equals(TownNpcs.Spot.ROUND)) round++;
             else if (spot.use().equals(TownNpcs.Spot.NIGHT)) night++;
+            else if (spot.use().equals(TownNpcs.Spot.ALWAYS)) always++;
             else own++;
         }
         inventory.setItem(SLOT_SPOTS, Items.named(Material.COMPASS, "§fPlätze", List.of(
-                "§7Runde der Bewohner ohne Laden: §f" + round, "§7Abend-Plätze: §f" + night, "§7Eigene Plätze: §f" + own, "",
-                "§e» Klick: Plätze ansehen und setzen")));
+                "§7Runde der Bewohner ohne Laden: §f" + round, "§7Abend-Plätze: §f" + night, "§7Für Tag und Nacht: §f" + always,
+                "§7Eigene Plätze: §f" + own, "", "§e» Klick: Plätze ansehen und setzen")));
         inventory.setItem(SLOT_ROUND, Items.named(Material.CLOCK, "§fRunde", List.of(
                 "§7Die Bewohner ohne Laden und wer eigene Plätze", "§7hat, stehen alle zweieinhalb Stunden woanders.",
                 "§7Nächster Wechsel in §f" + (TownNpcs.untilWanderMillis() / 60_000 + 1) + " Min", "", "§e» Shift + Klick: jetzt wechseln")));
@@ -233,12 +235,12 @@ public final class TownAdminView implements InventoryHolder {
         return "§e" + String.join("§7, §e", shown.subList(0, shown.size() - more)) + (more > 0 ? " §7+" + more : "");
     }
 
-    // what the resident's choice says about one kind of spots: all of them, or the chosen ones
-    private static String chosenOf(Resident resident, String use) {
+    // what the resident's choice says about the round or the evening: all spots, or the chosen ones (a spot for day and night is in both)
+    private static String chosenOf(Resident resident, boolean round) {
         Set<String> here = new TreeSet<>();
         for (String name : TownNpcs.choice(resident)) {
             TownNpcs.Spot spot = TownNpcs.spot(name);
-            if (spot != null && spot.use().equals(use)) here.add(name);
+            if (spot != null && (round ? spot.ofRound() : spot.ofEvening())) here.add(name);
         }
         return here.isEmpty() ? "§falle" : listed(here);
     }
@@ -291,8 +293,8 @@ public final class TownAdminView implements InventoryHolder {
         }
         List<String> choice = new ArrayList<>();
         choice.add("§7An welchen Plätzen " + who.name() + " stehen darf.");
-        if (who.wanders()) choice.add("§7Runde: " + chosenOf(who, TownNpcs.Spot.ROUND));
-        choice.add("§7Abend: " + chosenOf(who, TownNpcs.Spot.NIGHT));
+        if (who.wanders()) choice.add("§7Runde: " + chosenOf(who, true));
+        choice.add("§7Abend: " + chosenOf(who, false));
         choice.add("");
         choice.add("§e» Klick: Plätze auswählen");
         inventory.setItem(SLOT_CHOICE, Items.named(Material.MAP, "§fNur bestimmte Plätze", choice));
@@ -352,12 +354,14 @@ public final class TownAdminView implements InventoryHolder {
 
     private static ItemStack spotIcon(TownNpcs.Spot spot, Map<Resident, TownNpcs.Spot> places) {
         Resident alone = spot.eveningOwner();
+        boolean always = spot.use().equals(TownNpcs.Spot.ALWAYS);
         Material material = spot.use().equals(TownNpcs.Spot.ROUND) ? Material.OAK_SIGN : spot.use().equals(TownNpcs.Spot.NIGHT) ? Material.LANTERN
-                : alone != null ? Material.SOUL_LANTERN : Material.NAME_TAG;
+                : always ? Material.DAYLIGHT_DETECTOR : alone != null ? Material.SOUL_LANTERN : Material.NAME_TAG;
         Resident owner = Resident.byId(spot.use());
         List<String> lore = new ArrayList<>();
         lore.add("§7" + (spot.use().equals(TownNpcs.Spot.ROUND) ? "Runde der Bewohner ohne Laden" : spot.use().equals(TownNpcs.Spot.NIGHT) ? "Abend-Platz"
-                : alone != null ? "Eigener Abend-Platz von " + alone.name() : "Eigener Platz von " + (owner == null ? spot.use() : owner.name())));
+                : always ? "Für Tag und Nacht: Runde, nachts auch Abend" : alone != null ? "Eigener Abend-Platz von " + alone.name()
+                : "Eigener Platz von " + (owner == null ? spot.use() : owner.name())));
         lore.add("§7" + spot.world() + " " + (int) Math.floor(spot.x()) + " " + (int) Math.floor(spot.y()) + " " + (int) Math.floor(spot.z()));
         for (Map.Entry<Resident, TownNpcs.Spot> place : places.entrySet()) {
             if (place.getValue().equals(spot)) lore.add("§7Gerade dran: §f" + place.getKey().name());
@@ -386,12 +390,16 @@ public final class TownAdminView implements InventoryHolder {
         inventory.setItem(SLOT_ADD_NIGHT, Items.named(Material.LANTERN, "§fAbend-Platz hier setzen", List.of(
                 "§7Für Ladenbesitzer, die nachts schließen, und", "§7alle, die nachts woanders stehen sollen,", "§7zum Beispiel im Saloon.", "",
                 "§e» Klick: Namen im Chat eingeben")));
+        inventory.setItem(SLOT_ADD_ALWAYS, Items.named(Material.DAYLIGHT_DETECTOR, "§fPlatz für Tag und Nacht hier setzen", List.of(
+                "§7Ein Platz der Runde, der nachts auch", "§7Abend-Platz ist: Steht dort nachts niemand", "§7aus der Runde, kommt jemand vom Abend hin.",
+                "§7Wer aus der Runde nachts woanders steht,", "§7macht ihn dafür frei.", "",
+                "§e» Klick: Namen im Chat eingeben")));
         inventory.setItem(SLOT_ROUND, Items.named(Material.CLOCK, "§fRunde", List.of(
                 "§7Nächster Wechsel in §f" + (TownNpcs.untilWanderMillis() / 60_000 + 1) + " Min", "", "§e» Shift + Klick: jetzt wechseln")));
         boolean marks = SpotMarks.shows(viewer);
         inventory.setItem(SLOT_MARKS, Items.named(marks ? Material.ENDER_EYE : Material.ENDER_PEARL, "§fPlätze in der Welt anzeigen: " + (marks ? "§aan" : "§7aus"), List.of(
                 "§7Zum Einrichten: Über jedem Platz schwebt ein", "§7leuchtender Block mit Name, Zweck und wer", "§7gerade dort steht. Nur du siehst das.",
-                "§aGrün §7Runde, §bBlau §7Abend, §6Orange §7eigener Platz,", "§dLila §7eigener Abend-Platz.", "§7Geht nach " + SpotMarks.minutes() + " Minuten von selbst aus.", "",
+                "§aGrün §7Runde, §bBlau §7Abend, §fWeiß §7Tag und Nacht,", "§6Orange §7eigener Platz, §dLila §7eigener Abend-Platz.", "§7Geht nach " + SpotMarks.minutes() + " Minuten von selbst aus.", "",
                 marks ? "§e» Klick: ausschalten" : "§e» Klick: einschalten")));
         Map<Resident, TownNpcs.Spot> places = TownNpcs.places();
         List<TownNpcs.Spot> all = TownNpcs.spots();
@@ -418,7 +426,7 @@ public final class TownAdminView implements InventoryHolder {
         inventory.setItem(SLOT_WHO, icon(who, null));
         inventory.setItem(SLOT_HELP, Items.named(Material.BOOK, "§fNur bestimmte Plätze", who.wanders() ? List.of(
                 "§7Klick einen Platz an, und " + who.name() + " steht", "§7nur noch an den ausgewählten.", "§7Die Auswahl gilt je Art von Platz: Ohne",
-                "§7Auswahl bei den Plätzen der Runde bleiben", "§7dort alle, dasselbe für den Abend.") : List.of(
+                "§7Auswahl bei den Plätzen der Runde bleiben", "§7dort alle, dasselbe für den Abend. Ein Platz", "§7für Tag und Nacht zählt bei beiden.") : List.of(
                 "§7Klick einen Abend-Platz an, und " + who.name(), "§7steht nachts nur noch an den ausgewählten.", "§7Ohne Auswahl bleiben es alle Abend-Plätze.")));
         Set<String> chosen = TownNpcs.choice(who);
         shownChoice = chosen;
@@ -426,16 +434,16 @@ public final class TownAdminView implements InventoryHolder {
             inventory.setItem(SLOT_CLEAR, Items.named(Material.BUCKET, "§fAuswahl aufheben", List.of(
                     "§7" + who.name() + " steht dann wieder an allen Plätzen.", "", "§e» Shift + Klick: aufheben")));
         }
-        // the round first, then the evening
+        // the round first, then the spots for day and night, then the evening
         List<TownNpcs.Spot> all = new ArrayList<>();
         boolean roundChosen = false, nightChosen = false;
-        for (String use : List.of(TownNpcs.Spot.ROUND, TownNpcs.Spot.NIGHT)) {
+        for (String use : List.of(TownNpcs.Spot.ROUND, TownNpcs.Spot.ALWAYS, TownNpcs.Spot.NIGHT)) {
             for (TownNpcs.Spot spot : TownNpcs.spots()) {
                 if (!spot.use().equals(use) || !TownNpcs.choosable(who, spot)) continue;
                 all.add(spot);
                 if (chosen.contains(spot.name())) {
-                    if (use.equals(TownNpcs.Spot.ROUND)) roundChosen = true;
-                    else nightChosen = true;
+                    if (spot.ofRound()) roundChosen = true;
+                    if (spot.ofEvening()) nightChosen = true;
                 }
             }
         }
@@ -447,28 +455,45 @@ public final class TownAdminView implements InventoryHolder {
                         List.of("§7Auswählen: §f/dorf nur " + who.id() + " <Platz> ...")));
                 break;
             }
-            boolean ofRound = spot.use().equals(TownNpcs.Spot.ROUND);
+            // which of the two the spot counts for with this resident: a keeper never takes turns in the round
+            boolean ofRound = spot.ofRound() && who.wanders();
+            boolean ofEvening = spot.ofEvening();
             boolean selected = chosen.contains(spot.name());
-            boolean limited = ofRound ? roundChosen : nightChosen;
+            // shut out of the round or the evening: there is a choice there, and this spot is not part of it
+            boolean outOfRound = ofRound && roundChosen && !selected;
+            boolean outOfEvening = ofEvening && nightChosen && !selected;
+            boolean never = (!ofRound || outOfRound) && (!ofEvening || outOfEvening);
+            boolean shut = outOfRound || outOfEvening;
             List<String> lore = new ArrayList<>();
-            lore.add(ofRound ? "§7Platz der Runde" : "§7Abend-Platz");
+            lore.add(ofRound && ofEvening ? "§7Platz für Tag und Nacht (Runde und Abend)" : ofRound ? "§7Platz der Runde"
+                    : spot.ofRound() ? "§7Platz für Tag und Nacht, hier als Abend-Platz" : "§7Abend-Platz");
             lore.add("§7" + spot.world() + " " + (int) Math.floor(spot.x()) + " " + (int) Math.floor(spot.y()) + " " + (int) Math.floor(spot.z()));
             if (selected) {
                 lore.add("§aAusgewählt: §7" + who.name() + " steht hier.");
-            } else if (limited) {
+            } else if (never) {
                 lore.add("§7Nicht ausgewählt: " + who.name() + " steht hier nie.");
+            } else if (outOfRound) {
+                lore.add("§7Nicht ausgewählt: In der Runde nie hier,");
+                lore.add("§7nachts schon (keine Auswahl beim Abend).");
+            } else if (outOfEvening) {
+                lore.add("§7Nicht ausgewählt: Nachts nie hier, in der");
+                lore.add("§7Runde schon (keine Auswahl bei der Runde).");
             } else {
-                lore.add("§7Keine Auswahl bei " + (ofRound ? "den Plätzen der Runde:" : "den Abend-Plätzen:"));
+                lore.add("§7Keine Auswahl bei " + (ofRound && ofEvening ? "Runde und Abend:" : ofRound ? "den Plätzen der Runde:" : "den Abend-Plätzen:"));
                 lore.add("§7" + who.name() + " steht an allen, auch hier.");
             }
             // a choice among spots the resident does not use right now is kept for later
-            if (ofRound && !TownNpcs.inRound(who)) lore.add("§7(" + who.name() + " ist gerade aus der Runde genommen.)");
-            if (!ofRound && !TownNpcs.changesAtNight(who)) lore.add(who.keeper() ? "§7(Nachts geschlossen ist gerade aus.)" : "§7(Nachts woanders ist gerade aus.)");
+            boolean round = ofRound && TownNpcs.inRound(who);
+            boolean night = ofEvening && TownNpcs.changesAtNight(who);
+            if (!round && !night) {
+                if (ofRound) lore.add("§7(" + who.name() + " ist gerade aus der Runde genommen.)");
+                if (ofEvening) lore.add(who.keeper() ? "§7(Nachts geschlossen ist gerade aus.)" : "§7(Nachts woanders ist gerade aus.)");
+            }
             lore.add("");
-            lore.add(selected ? "§e» Klick: abwählen" : limited ? "§e» Klick: auswählen" : "§e» Klick: nur noch hier (und wo du sonst auswählst)");
+            lore.add(selected ? "§e» Klick: abwählen" : shut ? "§e» Klick: auswählen" : "§e» Klick: nur noch hier (und wo du sonst auswählst)");
             choices.put(slot, spot.name());
-            inventory.setItem(slot++, Items.named(selected ? Material.LIME_DYE : limited ? Material.GRAY_DYE : Material.PAPER,
-                    (selected ? "§a✔ " : limited ? "§7✘ " : "") + "§e" + spot.name(), lore));
+            inventory.setItem(slot++, Items.named(selected ? Material.LIME_DYE : shut ? Material.GRAY_DYE : Material.PAPER,
+                    (selected ? "§a✔ " : shut ? "§7✘ " : "") + "§e" + spot.name(), lore));
         }
         if (slot == LIST_FROM) {
             inventory.setItem(22, Items.named(Material.GRAY_DYE, "§7Noch keine Plätze zur Auswahl", List.of(
@@ -713,6 +738,7 @@ public final class TownAdminView implements InventoryHolder {
     private void spotsClicked(Player player, int slot, boolean shift) {
         if (slot == SLOT_ADD_ROUND) askName(player, TownNpcs.Spot.ROUND, Page.SPOTS, null);
         else if (slot == SLOT_ADD_NIGHT) askName(player, TownNpcs.Spot.NIGHT, Page.SPOTS, null);
+        else if (slot == SLOT_ADD_ALWAYS) askName(player, TownNpcs.Spot.ALWAYS, Page.SPOTS, null);
         else if (slot == SLOT_ROUND) round(player, shift);
         else if (slot == SLOT_MARKS) {
             player.sendMessage(Main.getChatPrefix() + SpotMarks.told(SpotMarks.toggle(player)));
@@ -771,7 +797,7 @@ public final class TownAdminView implements InventoryHolder {
             Resident owner = Resident.byId(spot.use());
             Resident alone = spot.eveningOwner();
             return spot.use().equals(TownNpcs.Spot.ROUND) ? "Runde" : spot.use().equals(TownNpcs.Spot.NIGHT) ? "Abend"
-                    : alone != null ? "eigener Abend-Platz von " + alone.name() : "eigener Platz von " + (owner == null ? spot.use() : owner.name());
+                    : spot.use().equals(TownNpcs.Spot.ALWAYS) ? "Tag und Nacht" : alone != null ? "eigener Abend-Platz von " + alone.name() : "eigener Platz von " + (owner == null ? spot.use() : owner.name());
         }
         return null;
     }

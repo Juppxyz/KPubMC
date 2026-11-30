@@ -287,6 +287,8 @@ public final class TownNpcs {
      *    until morning. A keeper closes for that and only talks, and without an evening spot is out of town for the
      *    night; someone without a shop then stays where the day has them. "Only changes at night" is: out of the
      *    round, somewhere else at night.
+     *  - A spot for day and night is a spot of the round, and at night a spot of the evening as well whenever nobody
+     *    of the round stands there (one who is somewhere else at night leaves it empty).
      *  - The admins can give a resident a choice of spots: of the spots of the round and of the evening they then only
      *    stand at the chosen ones.
      * Who gets no spot in a pool that is too small is out of town for that time. All of it follows from the clock
@@ -296,8 +298,8 @@ public final class TownNpcs {
     /**
      * A place to stand at, set by the admins ({@code /dorf platz}).
      *
-     * @param use what it is for: {@link #ROUND}, {@link #NIGHT}, the id of the resident whose own spot it is (by day), or
-     *            {@link #eveningOf} for a resident's own spot of the evening
+     * @param use what it is for: {@link #ROUND}, {@link #NIGHT}, {@link #ALWAYS}, the id of the resident whose own spot it
+     *            is (by day), or {@link #eveningOf} for a resident's own spot of the evening
      */
     public record Spot(@NotNull String name, @NotNull String use, @NotNull String world, double x, double y, double z, float yaw) {
 
@@ -305,6 +307,8 @@ public final class TownNpcs {
         public static final String ROUND = "runde";
         /** The spots of the evening: where keepers stand after closing time, and whoever else is somewhere else at night. */
         public static final String NIGHT = "nacht";
+        /** Spots for day and night: of the round, and at night of the evening as well while nobody of the round stands there. */
+        public static final String ALWAYS = "tagnacht";
         // in front of a resident's id: their own spots of the evening (no ';', that parts the stored form)
         private static final String EVENING_OF = NIGHT + ":";
 
@@ -320,6 +324,21 @@ public final class TownNpcs {
 
         public @Nullable Resident eveningOwner() {
             return eveningOwnerOf(use);
+        }
+
+        /** Whether the townsfolk of the round take turns here: a spot of the round, or one for day and night. */
+        public boolean ofRound() {
+            return use.equals(ROUND) || use.equals(ALWAYS);
+        }
+
+        /** Whether it is one of the shared spots of the evening: a spot of the evening, or one for day and night. */
+        public boolean ofEvening() {
+            return use.equals(NIGHT) || use.equals(ALWAYS);
+        }
+
+        // whether the spot is one of a pool: the round and the evening take the spots for day and night as well
+        boolean of(String pool) {
+            return pool.equals(ROUND) ? ofRound() : pool.equals(NIGHT) ? ofEvening() : use.equals(pool);
         }
 
         static @Nullable Spot parse(String name, String stored) {
@@ -396,7 +415,7 @@ public final class TownNpcs {
     /** Whether the admins set any spot of the round, so the townsfolk without a shop wander (any thread). */
     public static boolean hasSpots() {
         for (Spot spot : SPOTS.values()) {
-            if (spot.use().equals(Spot.ROUND)) return true;
+            if (spot.ofRound()) return true;
         }
         return false;
     }
@@ -471,7 +490,7 @@ public final class TownNpcs {
     /**
      * Main thread, admins: the only spots of the round and of the evening the resident stands at from now on; none
      * means every spot again. A choice counts per kind of spot: someone with chosen spots of the round only still
-     * stands at any spot of the evening.
+     * stands at any spot of the evening. A spot for day and night counts for both.
      */
     public static void setChoice(@NotNull Resident resident, @NotNull Collection<String> names) {
         choose(resident.id(), names);
@@ -492,11 +511,11 @@ public final class TownNpcs {
     }
 
     /**
-     * Whether a spot can be part of the resident's choice: a spot of the evening for anyone, a spot of the round for
-     * the townsfolk without a shop. A resident's own spots are theirs alone anyway.
+     * Whether a spot can be part of the resident's choice: a spot of the evening (also one for day and night) for
+     * anyone, a spot of the round for the townsfolk without a shop. A resident's own spots are theirs alone anyway.
      */
     public static boolean choosable(@NotNull Resident resident, @NotNull Spot spot) {
-        return spot.use().equals(Spot.NIGHT) || (spot.use().equals(Spot.ROUND) && resident.wanders());
+        return spot.ofEvening() || (spot.ofRound() && resident.wanders());
     }
 
     /**
@@ -508,7 +527,7 @@ public final class TownNpcs {
         int chosen = 0;
         for (String name : choice(resident)) {
             Spot spot = SPOTS.get(name);
-            if (spot != null && spot.use().equals(Spot.ROUND)) chosen++;
+            if (spot != null && spot.ofRound()) chosen++;
         }
         return chosen != 1;
     }
@@ -540,10 +559,10 @@ public final class TownNpcs {
         return spot.world().equals(world) && dx * dx + dz * dz < 0.5 && Math.abs(spot.y() - y) < 2;
     }
 
-    /** Whether the admins set any spot of the evening (any thread). */
+    /** Whether the admins set any shared spot of the evening, also one for day and night (any thread). */
     public static boolean hasEveningSpots() {
         for (Spot spot : SPOTS.values()) {
-            if (spot.use().equals(Spot.NIGHT)) return true;
+            if (spot.ofEvening()) return true;
         }
         return false;
     }
@@ -646,7 +665,7 @@ public final class TownNpcs {
     private static List<Spot> ring(String use, long period, List<Location> occupied) {
         List<Spot> spots = new ArrayList<>();
         for (Spot spot : SPOTS.values()) {
-            if (!spot.use().equals(use)) continue;
+            if (!spot.of(use)) continue;
             boolean free = true;
             for (Location there : occupied) {
                 if (on(spot, there.getWorld().getName(), there.getX(), there.getY(), there.getZ())) free = false;
@@ -807,7 +826,8 @@ public final class TownNpcs {
             wishes.put(resident, wish);
         }
         // the round goes on by day and by night for everyone in it: who is somewhere else at night leaves their spot
-        // empty until morning, so nobody else has to move at dusk and at dawn
+        // empty until morning, so nobody else of the round has to move at dusk and at dawn (a spot for day and night
+        // left that way is one of the evening's tonight)
         List<Location> occupied = new ArrayList<>();
         if (round) {
             // where those stand who are not part of the round, by day and by night alike (nothing changes at dusk and dawn)
@@ -845,12 +865,36 @@ public final class TownNpcs {
                 wishes.put(resident, Wish.at(spot, resident.keeper(), true));
                 it.remove();
             }
-            // as with the round: no spot on which someone stands who does not leave tonight
+            // as with the round: no spot on which someone stands who does not leave tonight (also a spot for day and
+            // night someone of the round stands at)
             List<Location> staying = new ArrayList<>();
             for (Map.Entry<Resident, Wish> other : wishes.entrySet()) {
                 if (other.getValue().at() != null && !out.contains(other.getKey())) staying.add(other.getValue().at());
             }
-            Map<Resident, Spot> evening = assign(ring(Spot.NIGHT, night, staying), out, night);
+            /*
+             * Someone without a shop who gets no spot tonight stays where the day has them, and that may be a spot of
+             * the evening as well (one for day and night): then nobody else is sent there tonight either. Each pass that
+             * finds one keeps at least one more of them where they are, so this ends.
+             */
+            Map<Resident, Spot> evening;
+            Set<Resident> kept = new HashSet<>();
+            while (true) {
+                evening = assign(ring(Spot.NIGHT, night, staying), out, night);
+                boolean again = false;
+                for (Resident resident : out) {
+                    Spot spot = evening.get(resident);
+                    Location day = wishes.get(resident).at();
+                    if (resident.keeper() || (spot != null && spot.location() != null) || day == null || kept.contains(resident)) continue;
+                    for (Spot taken : evening.values()) {
+                        if (!on(taken, day.getWorld().getName(), day.getX(), day.getY(), day.getZ())) continue;
+                        kept.add(resident);
+                        staying.add(day);
+                        again = true;
+                        break;
+                    }
+                }
+                if (!again) break;
+            }
             for (Resident resident : out) {
                 Spot spot = evening.get(resident);
                 // a keeper has closed: at an evening spot, or at home until morning. Someone without a shop is
