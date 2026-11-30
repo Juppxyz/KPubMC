@@ -216,7 +216,7 @@ public final class Talk {
     private static final Set<String> NO_PLACE = Set.of("nacht", "runde", "platz", "plaetze", "spot", "abend", "feierabend", "test", "stand", "eigen");
 
     // how many of the others' places a villager is told at most
-    private static final int MAX_PLACES = 14;
+    private static final int MAX_PLACES = 20;
 
     /**
      * The admins' name of a spot as the note about the place that the villagers are told: "auf_der_straße_nah_butcher"

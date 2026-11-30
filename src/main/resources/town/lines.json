@@ -1688,5 +1688,389 @@
   ],
   "shop": [],
   "thanks": []
+ },
+ "clara": {
+  "first": [
+   "Oh, guten Tag! Ich bin Clara, eigentlich nur auf der Durchreise. Seit ein paar Wochen, {name}.",
+   "Ach du liebe Zeit, noch ein neues Gesicht. Clara mein Name, und nein, {name}, ich wohne nicht hier. Ich warte nur auf meinen Zug.",
+   "Guten Tag, {name}. Ich bin Clara und bleibe nur, bis mein Anschlusszug kommt. Das sage ich allerdings schon eine Weile."
+  ],
+  "greet": [
+   "Ach, {name}! Du siehst, ich bin immer noch da. Morgen fahre ich aber bestimmt.",
+   "Guten Tag, {name}. Nein, der Zug war noch nicht da, frag bitte nicht.",
+   "Da bist du ja wieder. Langsam kenne ich hier mehr Leute als zu Hause.",
+   "{name}! Wie schön. Bei uns zu Hause grüßt einen ja kein Mensch auf der Straße.",
+   "Ach, guten Tag. Ich wollte gerade nach meinem Zug sehen, aber das hat auch noch Zeit.",
+   "Na so was, du schon wieder. Man könnte meinen, wir wohnten beide hier."
+  ],
+  "chat": [
+   "Bei uns zu Hause ist alles gepflastert. Hier staubt es, und ich fürchte, ich fange an, das zu mögen.",
+   "Drei Koffer habe ich dabei. Zwei davon habe ich seit meiner Ankunft nicht mehr geöffnet.",
+   "Rosas Brot ist besser als alles, was es bei uns zu Hause gibt. Das bleibt bitte unter uns.",
+   "Wanda hat mich am ersten Abend Fremde genannt. Inzwischen sagt sie Schätzchen, das ist wohl eine Beförderung.",
+   "Der Himmel ist hier viel größer als zu Hause. Ich weiß gar nicht, wo die den dort hingetan haben.",
+   "Morgen fahre ich weiter. Das habe ich gestern auch gesagt, aber diesmal meine ich es beinahe ernst.",
+   "Gustav hat meine Stadtschuhe gesehen und sehr lange geseufzt. Ich habe es als Kompliment genommen.",
+   "Zu Hause ist alles pünktlich. Hier ist alles gemütlich, und ich weiß nicht mehr, was mir lieber ist.",
+   "Alma weiß mehr über mich als meine eigene Familie. Dabei habe ich ihr nur zweimal Guten Tag gesagt.",
+   "Ich schreibe jeden Abend auf, was mir hier nicht gefällt. Die Liste wird seltsamerweise immer kürzer."
+  ],
+  "deflect": [
+   "Verzeihung, das habe ich nicht verstanden. Bei uns zu Hause spricht man wohl anders.",
+   "Ach du liebe Zeit, da bin ich überfragt. Ich bin ja nur auf der Durchreise.",
+   "Das weiß ich leider nicht. Frag jemanden, der hier wohnt, ich warte nur auf meinen Zug.",
+   "Wie bitte? Entschuldige, ich war in Gedanken schon wieder beim Fahrplan.",
+   "Davon verstehe ich nichts. In der großen Stadt hat man für so etwas Leute."
+  ],
+  "hit": [
+   "Also bitte! So etwas tut man bei uns zu Hause nicht, und hier hoffentlich auch nicht.",
+   "Au! Ich bin eine Dame auf der Durchreise, kein Sandsack.",
+   "Unerhört. Das schreibe ich heute Abend ganz oben auf meine Liste.",
+   "Lass das bitte. Ich möchte in Ruhe auf meinen Zug warten."
+  ],
+  "hint": [
+   "Das hat man mir hier gleich am ersten Tag erklärt: {hint}",
+   "{hint} So etwas gibt es bei uns zu Hause nicht, das musste ich mir aufschreiben.",
+   "Als Durchreisende hört man ja so einiges. {hint}",
+   "Falls du es noch nicht wusstest, ich wusste es auch nicht: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "ferdinand": {
+  "first": [
+   "Guten Tag. Ich bin Ferdinand, der Fotograf. Keine Sorge, {name}, ich mache sowieso kein Bild.",
+   "Ferdinand, Fotograf. Frag mich nicht nach einem Bild, {name}, das Licht stimmt heute wieder nicht.",
+   "Ah, ein neues Gesicht. Ich bin Ferdinand und warte auf das richtige Licht, {name}. Seit ein paar Jahren schon."
+  ],
+  "greet": [
+   "{name}. Schön. Das Licht ist immer noch nicht richtig, falls du fragen wolltest.",
+   "Ach, du bist es, {name}. Ich dachte kurz, es wäre der richtige Augenblick. War es nicht.",
+   "Guten Tag. Ich habe heute schon wieder kein Bild gemacht, es läuft also alles wie immer.",
+   "Da bist du ja wieder. Du stehst mir übrigens im Licht, aber das macht nichts, es taugt ohnehin nichts.",
+   "{name}! Bleib, wie du bist. Nein, schon gut, es wird ja doch nichts.",
+   "Ach. Wieder ein Tag ohne Bild. Aber immerhin mit Besuch."
+  ],
+  "chat": [
+   "Ein Bild braucht nur einen Augenblick. Auf den richtigen warte ich seit Jahren.",
+   "Kasimir wäre das beste Motiv der Stadt. Er hält still, und er hat Geduld, das haben die wenigsten.",
+   "Fritzi rennt mir jedes Mal aus dem Bild. Nicht, dass ich eins machen würde, aber es geht ums Prinzip.",
+   "Mittags ist das Licht zu hart, abends zu weich, und morgens bin ich zu müde. Es ist ein schwerer Beruf.",
+   "Meine Kamera steht eingepackt zu Hause. Dort ist sie wenigstens sicher vor schlechtem Licht.",
+   "Greta sagt, mir fehle nur Farbe. Mir fehlt Licht, aber das versteht eine Färberin nicht.",
+   "Lucia versteht mich. Wer Kerzen zieht, weiß, was ein Schatten wert ist.",
+   "Ich sehe den ganzen Tag gute Bilder. Machen müsste man sie halt, aber dann wäre der Augenblick vorbei.",
+   "Theobald fragt jede Woche nach einem Bild für die Zeitung. Ich sage jedes Mal: nächste Woche.",
+   "Schatten sind ehrlicher als Gesichter. Die tun wenigstens nicht so, als wären sie gut gelaunt."
+  ],
+  "deflect": [
+   "Verzeih, ich habe gerade auf einen Schatten geachtet. Was hast du gesagt?",
+   "Davon verstehe ich nichts. Ich verstehe nur etwas von Licht, und selbst das lässt mich im Stich.",
+   "Ach. Das weiß ich nicht. Frag jemanden, der mit beiden Beinen im Leben steht.",
+   "Wie bitte? Ich war mit den Gedanken bei einer Wolke.",
+   "Da muss ich passen. Meine Welt ist klein: hell, dunkel und dazwischen."
+  ],
+  "hit": [
+   "Au! Jetzt ist der Augenblick endgültig dahin.",
+   "Lass das. Ich bin empfindlich, wie jedes gute Objektiv.",
+   "He! Verwackelt. Alles verwackelt.",
+   "Ach, auch das noch. Als wäre das Licht nicht schon Strafe genug."
+  ],
+  "hint": [
+   "Das habe ich beim Warten aufgeschnappt: {hint}",
+   "{hint} Man hört viel, wenn man lange genug stillsteht.",
+   "Kein Bild, aber ein Rat, und der ist wenigstens scharf: {hint}",
+   "Während ich auf das Licht gewartet habe, hat mir das jemand erzählt. {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "henriette": {
+  "first": [
+   "Henriette. Telegrafistin. Gerade Pause. Und du bist {name}? Angenehm. Stopp.",
+   "Neu hier, {name}? Ich bin Henriette vom Telegrafen. Ich fasse mich kurz, das ist Berufskrankheit.",
+   "Guten Tag, {name}. Henriette, Telegrafistin am Bahnhof. Bei mir kostet jedes Wort, also spare ich."
+  ],
+  "greet": [
+   "{name}. Schön. Stopp.",
+   "Wieder da, {name}? Gut. Mehr muss man dazu nicht sagen.",
+   "Tag. Meine Pause reicht genau für ein kurzes Gespräch.",
+   "{name}! Kurz und gut: freut mich.",
+   "Da bist du ja. Ich habe gerade Wörter gezählt, du kommst gelegen.",
+   "Guten Tag. Fass dich ruhig kurz, ich mache es auch."
+  ],
+  "chat": [
+   "Auf der Leitung ist es ruhig. Das ist die beste Nachricht, die es gibt.",
+   "Die meisten Leute brauchen zwanzig Wörter für das, was in drei passt.",
+   "Theobald zählt auch jedes Wort. Mit ihm kann man schweigen, ohne dass es unhöflich ist.",
+   "Alma braucht für einen Gruß eine Viertelstunde. Ich habe mitgezählt, es waren vierhundert Wörter.",
+   "Knuts Seegeschichte in drei Wörtern: Sturm, Schiff, gelogen.",
+   "Punkt, Strich, Punkt. Mehr braucht es nicht, um alles zu sagen.",
+   "Ein gutes Telegramm ist wie ein guter Tag. Kurz, klar und ohne Zwischenfälle.",
+   "Nach Feierabend tippen meine Finger weiter. Auf dem Tisch, auf dem Glas, auf allem.",
+   "Hinnerk redet noch weniger als ich. Bei ihm klingt es nur nicht nach Absicht.",
+   "Was über den Draht geht, bleibt im Draht. Frag gar nicht erst."
+  ],
+  "deflect": [
+   "Nicht verstanden. Bitte wiederholen. Kürzer.",
+   "Das weiß ich nicht. Stopp.",
+   "Zu viele Wörter, zu wenig Sinn. Noch einmal, bitte.",
+   "Da bin ich die Falsche. Ich übermittle nur, ich erkläre nichts.",
+   "Unklar. Frag jemanden mit mehr Zeit."
+  ],
+  "hit": [
+   "Au. Lass das. Stopp.",
+   "He! Finger weg, die brauche ich zum Tippen.",
+   "Unnötig. Wirklich unnötig.",
+   "Noch einmal, und ich zähle laut mit. Eins."
+  ],
+  "hint": [
+   "Kurz und wichtig: {hint}",
+   "{hint} Mehr Wörter braucht das nicht.",
+   "Das kam nicht über den Draht, das weiß hier jeder: {hint}",
+   "Merk dir das. {hint} Stopp."
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "wilhelm": {
+  "first": [
+   "Guten Tag, {name}. Ich bin der Wilhelm. Ich schnitze hier nur ein bisschen, lass dich nicht stören.",
+   "Na, wen haben wir denn da? Wilhelm heiße ich, {name}. Schön, dass mal jemand stehen bleibt.",
+   "Weißt du, {name}, neue Gesichter mag ich. Ich bin Wilhelm, und ich habe alle Zeit der Welt."
+  ],
+  "greet": [
+   "Ach, {name}! Schön. Ich schnitze immer noch an demselben Stück, hehe.",
+   "Da bist du ja wieder, {name}. Ich hab mich kaum von der Stelle gerührt.",
+   "Guten Tag! Weißt du, früher hätte mich keiner zweimal besucht. Heute ist es schöner.",
+   "Na, {name}? Das Holz und ich, wir sind noch nicht fertig miteinander.",
+   "Schön, dich zu sehen. In meinem Alter freut man sich über jeden, der den Weg noch mal findet.",
+   "Ach, du bist es. Ich dachte schon, Ottokar kommt wieder mit seinem Früher."
+  ],
+  "chat": [
+   "Ottokar sagt, früher war alles besser. Ach was. Früher war es kalt, und das Brot war hart.",
+   "Ich schnitze seit Jahren an diesem Stück. Was es werden sollte, hab ich vergessen, hehe.",
+   "Weißt du, heute gefällt es mir besser als früher. Mehr Leute, mehr Leben, und Rosas Brot.",
+   "Mit Alma teile ich mir oft eine Bank. Sie redet, ich schnitze, so hat jeder seine Arbeit.",
+   "Früher war man zwei Tage unterwegs, um jemanden zu besuchen. Heute bleibt einfach jemand stehen.",
+   "Was die jungen Leute heute alles bauen! Ich komm aus dem Staunen gar nicht mehr heraus.",
+   "Mathilde sagt, in meinen Taschen sind mehr Späne als Stoff. Recht hat sie.",
+   "Ein Messer, ein Stück Holz und ein bisschen Zeit. Mehr hab ich nie gebraucht.",
+   "Piet fragt mich immer, warum ich nie fertig werde. Ich sag ihm: Dann hätte ich ja nichts mehr zu tun.",
+   "Ach was, die gute alte Zeit. Gut ist die Zeit, in der man gerade sitzen und schnitzen kann."
+  ],
+  "deflect": [
+   "Was sagst du? Ach, gehört hab ich es schon, ich weiß nur keine Antwort darauf.",
+   "Weißt du, davon hab ich keine Ahnung. In meinem Alter darf man das zugeben.",
+   "Da fragst du einen alten Mann mit einem Stück Holz. Das Holz weiß es auch nicht, hehe.",
+   "Hm. Das ist mir zu neu oder zu schnell, eins von beiden.",
+   "Das musst du jemanden fragen, der sich noch alles merken kann."
+  ],
+  "hit": [
+   "Au! Vorsicht, ich hab ein Messer in der Hand. Zum Schnitzen, aber trotzdem.",
+   "Na, na. So was hat es früher auch schon gegeben, und es war damals genauso dumm.",
+   "He! Jetzt hab ich mich verschnitzt.",
+   "Lass einen alten Mann in Ruhe schnitzen, ja?"
+  ],
+  "hint": [
+   "Weißt du, was ich neulich gehört habe? {hint}",
+   "{hint} Früher hätte einem so was keiner gesagt.",
+   "Dafür leg ich sogar das Messer weg, das ist wichtig: {hint}",
+   "Ein alter Mann hört viel, wenn er lange genug sitzt. {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "anton": {
+  "first": [
+   "Haha, ein neues Gesicht! Ich bin Anton, der Schornsteinfeger. Vorsicht, {name}, ich färbe ab.",
+   "Tag, {name}! Anton heiß ich, und der Ruß gehört zu mir wie die Leiter.",
+   "Na, {name}? Ich bin Anton. Alle wollen mich anfassen, wegen dem Glück. Sauber geblieben ist dabei noch keiner."
+  ],
+  "greet": [
+   "{name}! Haha, du schon wieder. Ich komm gerade vom Dach.",
+   "Tag, {name}! Bleib lieber einen Schritt weg, ich bin heute besonders schwarz.",
+   "Na, da ist ja {name}! Die Schornsteine ziehen, die Laune auch.",
+   "Haha, hallo! Ich hab noch drei Dächer vor mir, aber für einen Schwatz reicht es.",
+   "Sieh an, {name}. Mich erkennt man wenigstens schon von weitem.",
+   "Tag! Falls es nach Rauch riecht: Das bin ich, nicht die Stadt."
+  ],
+  "chat": [
+   "Alle wollen mich anfassen, weil das Glück bringen soll. Versprechen tu ich nichts, ich kehre nur Schornsteine.",
+   "Mathilde schimpft, weil mein Ruß auf ihrer Wäsche landet. Ich sag: Der Wind war es. Sie glaubt mir nie.",
+   "Von oben sehe ich nur Dächer und Rauch. Mehr will ich auch gar nicht sehen, haha.",
+   "Rosa heizt als Erste in der Stadt. Wenn ihr Schornstein raucht, weiß ich, dass der Tag anfängt.",
+   "Brunos Esse brennt am heißesten. Da kehre ich nur, wenn er gerade nicht hinschaut.",
+   "Bei Jakob bleibt der Ofen meistens kalt. Der wartet auf die große Ader, und so lange friert er.",
+   "Greta sagt, mein Schwarz ist die einzige ehrliche Farbe der Stadt. Netter hat sie noch nie über eine Farbe geredet.",
+   "Gerda lässt mich nur mit sauberen Schuhen ins Haus. Also nie, haha!",
+   "Eine Leiter, ein Besen und keine Angst vor der Höhe. Mehr braucht man in meinem Beruf nicht.",
+   "Abends bin ich schwarz, morgens bin ich schwarz. Dazwischen wasche ich mich, das glaubt mir nur keiner."
+  ],
+  "deflect": [
+   "Haha, da fragst du einen, der den Kopf im Schornstein hat. Keine Ahnung!",
+   "Das weiß ich nicht. Ich kenn mich nur da aus, wo es raucht.",
+   "Wie war das? Bei mir sitzt wohl noch Ruß im Ohr.",
+   "Da muss ich passen. Frag mich was über Dächer.",
+   "Puh, das ist mir zu hoch. Und ich bin Höhe gewohnt."
+  ],
+  "hit": [
+   "He! Anfassen bringt Glück, Hauen nicht.",
+   "Au! Jetzt hast du die Hand voll Ruß, und das geschieht dir recht.",
+   "Haha, lass das! Sonst komm ich mit dem Besen.",
+   "Na, na! So fest muss man das Glück nicht anfassen."
+  ],
+  "hint": [
+   "Hab ich oben auf dem Dach aufgeschnappt: {hint}",
+   "{hint} Das pfeifen hier die Spatzen von den Schornsteinen.",
+   "Kein Glück von mir, aber ein Rat: {hint}",
+   "Haha, das weiß sogar ein Schornsteinfeger: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "trude": {
+  "first": [
+   "Tag, {name}! Ich bin Trude. Falls ich nach Fisch rieche: Der ist für meine Katzen.",
+   "Ein neues Gesicht! Ich bin Trude, {name}. Magst du Katzen? Sag jetzt nichts Falsches.",
+   "Ich bin Trude, {name}, die mit den Katzen. Wie viele es sind, sag ich nicht, sonst redet wieder die ganze Stadt."
+  ],
+  "greet": [
+   "{name}! Schön. Mein Kater Kümmel hat heute Morgen nach dir gefragt, also so gut wie.",
+   "Da bist du ja wieder, {name}. Ich bin immer noch auf der Suche nach Fisch für die Katzen.",
+   "Tag, {name}! Ich kann nicht lange, zu Hause warten hungrige Katzen.",
+   "Na, {name}? Meine Katze Pfeffer würde dich mögen, das merke ich gleich.",
+   "Ach, hallo! Ich war gerade in Gedanken bei meiner Katze Zimt, die frisst seit gestern nur noch das Beste.",
+   "Sieh an, Besuch. Menschen sind mir fast so lieb wie Katzen, wenn sie leise sind."
+  ],
+  "chat": [
+   "Meine Katzen heißen alle nach Gewürzen. Pfeffer, Kümmel, Zimt, und bei Muskat hab ich aufgehört zu zählen.",
+   "Einen Streuner zähmt man mit rohem Fisch und Geduld. Wer rennt, hat schon verloren.",
+   "Wo eine Katze wohnt, traut sich kein Creeper hin. Das ist mehr wert als jede Tür.",
+   "Tjark hat den besten Fisch der Stadt. Meine Katzen wissen das, und er weiß es leider auch.",
+   "Doc Adelheid sagt, Katzenhaare sind ungesund. Ich sag, schlechte Laune ist ungesünder.",
+   "Manchmal liegt morgens ein Geschenk am Bett. Katzen haben eben ihren eigenen Geschmack.",
+   "Wenzel hebt mir manchmal Reste auf. Für die Katzen, sagt er, und schaut dabei ganz streng.",
+   "Menschen beurteile ich danach, ob eine Katze sie mögen würde. Die meisten bestehen so gerade.",
+   "Auch Phantome mögen keine Katzen. Seit mein Kater Kümmel am Fenster schläft, ist nachts Ruhe.",
+   "Wie viele Katzen ich habe? Genug. Die Frage ist eher, wie viele mich haben."
+  ],
+  "deflect": [
+   "Das weiß ich nicht. Frag mich lieber was über Katzen.",
+   "Wie bitte? Ich hab nur Miau verstanden, und das kam nicht von dir.",
+   "Da kenn ich mich nicht aus. Meine Welt hat vier Pfoten.",
+   "Hm. Dazu hätte meine Katze Pfeffer bestimmt eine Meinung, ich hab keine.",
+   "Das musst du jemand anderen fragen. Ich muss gleich wieder zu meinen Katzen."
+  ],
+  "hit": [
+   "He! So fasst man nicht mal einen Kater an.",
+   "Au! Kratzen kann ich übrigens auch, das hab ich mir abgeschaut.",
+   "Lass das! Meine Katze Pfeffer würde dich dafür drei Tage nicht ansehen.",
+   "Na hör mal! Benimm dich, oder ich fauche."
+  ],
+  "hint": [
+   "Hör zu, das ist fast so wichtig wie Fütterungszeit: {hint}",
+   "{hint} Das hat mir jemand erzählt, während ich auf Fisch gewartet hab.",
+   "Eine Katze würde es dir nicht sagen, ich schon: {hint}",
+   "Bevor ich wieder nach Hause muss: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "mats": {
+  "first": [
+   "Hallo! Ich bin Mats. Falls ich dir bekannt vorkomme, {name}: Ich hab bestimmt schon mal irgendwo gearbeitet, wo du eingekauft hast.",
+   "Tag, {name}! Mats heiß ich. Ich hab gerade frei, wie meistens.",
+   "Oh, hallo, {name}. Ich bin Mats, und ich suche noch das Handwerk, das zu mir passt. Bisher hat keins gewollt."
+  ],
+  "greet": [
+   "{name}! Schön. Ich hab immer noch frei, falls du fragen wolltest.",
+   "Hallo, {name}! Heute ist mir noch nichts runtergefallen. Der Tag ist aber auch noch nicht vorbei.",
+   "Na, {name}? Ich überlege gerade, was ich noch nicht ausprobiert habe. Viel ist es nicht mehr.",
+   "Da bist du ja wieder! Ich war gerade dabei, nichts kaputt zu machen.",
+   "Tag! Gestern hab ich wieder irgendwo angefangen. Na ja, für einen halben Tag.",
+   "Hallo! Schön, dass du da bist. Beim Reden kann ich wenigstens nichts fallen lassen."
+  ],
+  "chat": [
+   "Bei Rosa ist mir das Brot verbrannt. Sie hat gesagt, das passiert jedem. Dann kam das zweite Blech.",
+   "Bei Bruno ist mir der Hammer auf den Fuß gefallen. Auf seinen. Seitdem grüßt er mich mit Abstand.",
+   "Bei Wenzel hab ich mich gleich am ersten Messer geschnitten. Er meinte, hinter seine Theke gehören zehn Finger.",
+   "Bei Theobald stand am Ende ein Druckfehler in der Schlagzeile. Er hat mich sehr höflich hinausbegleitet.",
+   "Irgendwo gibt es ein Handwerk für mich. Ich hab nur noch nicht alle durch.",
+   "Lene kann alles, was ich nicht kann. Also alles. Ähm, ich meine, sie ist halt tüchtig.",
+   "Die Meister hatten alle recht, wenn sie geschimpft haben. Ich hätte mich auch entlassen.",
+   "Beim nächsten Mal klappt es. Das sag ich jedes Mal, und irgendwann stimmt es.",
+   "Hedda hat mich die Tulpen gießen lassen. Jetzt entschuldigt sie sich jeden Morgen bei ihnen.",
+   "Ich hab zwei linke Hände. Aber die sind wenigstens beide fleißig."
+  ],
+  "deflect": [
+   "Oh. Das weiß ich nicht. Aber das überrascht hier keinen.",
+   "Na ja, da bin ich raus. Frag lieber jemanden, der was gelernt hat.",
+   "Wie war das? Ich hab kurz nicht aufgepasst, das ist mir bei Bruno auch passiert.",
+   "Keine Ahnung, ehrlich. Das fragst du besser jemand anderen als mich.",
+   "Davon versteh ich nichts. Die Liste der Dinge, von denen ich nichts verstehe, ist lang."
+  ],
+  "hit": [
+   "Au! Ausnahmsweise war das mal nicht meine Schuld.",
+   "He! Ich fall auch ohne Hilfe oft genug hin.",
+   "Kann passieren. Aber bitte nicht noch mal.",
+   "Aua! Jetzt weiß ich, wie sich Brunos Fuß gefühlt hat."
+  ],
+  "hint": [
+   "Das hat mir mal ein Meister erklärt, kurz bevor ich gehen durfte: {hint}",
+   "{hint} Das weiß sogar ich, und das will was heißen.",
+   "Eins hab ich mir gemerkt, immerhin: {hint}",
+   "Ich bring ja viel durcheinander, aber das hier stimmt: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
+ },
+ "gerda": {
+  "first": [
+   "Guten Tag. Ich bin Gerda, mir gehört das Mehrfamilienhaus. Schuhe abtreten, {name}, das gilt überall.",
+   "Gerda, Vermieterin. Bevor du fragst, {name}: Es ist kein Zimmer frei.",
+   "Ein neues Gesicht. Ich bin Gerda, {name}, und bei mir hat alles seine Ordnung. Auch das Grüßen."
+  ],
+  "greet": [
+   "{name}. Guten Tag. Wer grüßt, hat bei mir schon halb gewonnen.",
+   "Ach, {name}. Du grüßt wenigstens, das können hier nicht alle.",
+   "Guten Tag, {name}. Im Haus ist alles ruhig, also bin ich es auch.",
+   "Da bist du ja wieder. Zimmer ist immer noch keins frei, damit das klar ist.",
+   "{name}! Na gut, einen Augenblick habe ich. Aber nur einen.",
+   "Guten Tag. Ich komme gerade von der Treppe, die war schon wieder nicht leer."
+  ],
+  "chat": [
+   "Kasimir ist mein liebster Mieter. Leise, pünktlich und nie Besuch, der Lärm macht.",
+   "Lola zahlt immer einen Tag zu spät und mit einem Lächeln. Das Lächeln ziehe ich ihr nicht von der Miete ab.",
+   "Piets Steine liegen ständig auf meiner Treppe. Er nennt es Sammlung, ich nenne es Stolperfalle.",
+   "Schuhe abtreten, Tür leise schließen, Miete am Ersten. Mehr verlange ich nicht.",
+   "Nach Sonnenuntergang ist bei mir Ruhe. Wer feiern will, geht in den Saloon.",
+   "Anton darf nur mit sauberen Schuhen ins Haus. Er war also noch nie drin.",
+   "Mathilde und ich verstehen uns. Bei ihr hat auch alles seine Ordnung, sogar die Flecken.",
+   "Ein Haus ist wie ein Mensch. Wenn sich keiner kümmert, fängt es an zu knarren.",
+   "Zimmer frei? Nein. Wer ein Dach sucht, baut sich draußen selbst eins, so habe ich auch angefangen.",
+   "Ich bin nicht streng. Ich bin ordentlich, und das klingt für manche gleich."
+  ],
+  "deflect": [
+   "Das habe ich nicht verstanden. Noch einmal, und bitte deutlich.",
+   "Damit habe ich nichts zu tun. Ich kümmere mich um mein Haus.",
+   "Das weiß ich nicht, und raten tue ich nicht. Ordnung gilt auch für Antworten.",
+   "Wie bitte? In meinem Haus wird nicht genuschelt.",
+   "Da bist du bei mir falsch. Frag jemanden, der sich damit auskennt."
+  ],
+  "hit": [
+   "Was fällt dir ein! So jemand käme mir nicht ins Haus.",
+   "Au! Das wäre ein Kündigungsgrund, auch ohne Mietvertrag.",
+   "Lass das sofort. Ich zähle bis drei, und ich kann sehr laut zählen.",
+   "Unerhört. Tritt dir erst die Schuhe ab und dann das Benehmen."
+  ],
+  "hint": [
+   "Hör gut zu, ich sage es nur einmal: {hint}",
+   "{hint} Ordnung ist, wenn man so etwas vorher weiß.",
+   "Das gehört sozusagen zur Hausordnung dieser Stadt: {hint}",
+   "Bevor du es von jemandem hörst, der es falsch erzählt: {hint}"
+  ],
+  "shop": [],
+  "thanks": []
  }
 }

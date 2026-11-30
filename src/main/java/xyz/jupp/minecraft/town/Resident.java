@@ -91,7 +91,16 @@ public record Resident(@NotNull String id, @NotNull String name, @NotNull String
             new Resident("konrad", "Konrad", "§f", null, Villager.Profession.FARMER, Villager.Type.DESERT, false, null, Place.TOWN),
             new Resident("piet", "Piet", "§f", null, Villager.Profession.NONE, Villager.Type.SAVANNA, true, null, Place.TOWN),
             new Resident("mathilde", "Mathilde", "§f", null, Villager.Profession.SHEPHERD, Villager.Type.SNOW, false, null, Place.TOWN),
-            new Resident("elsbeth", "Elsbeth", "§f", null, Villager.Profession.LIBRARIAN, Villager.Type.TAIGA, false, null, Place.TOWN));
+            new Resident("elsbeth", "Elsbeth", "§f", null, Villager.Profession.LIBRARIAN, Villager.Type.TAIGA, false, null, Place.TOWN),
+            // eight more of them, for a town with many spots: people who live there, none with a counter or a service
+            new Resident("clara", "Clara", "§f", null, Villager.Profession.CARTOGRAPHER, Villager.Type.SNOW, false, null, Place.TOWN),
+            new Resident("ferdinand", "Ferdinand", "§f", null, Villager.Profession.LIBRARIAN, Villager.Type.SAVANNA, false, null, Place.TOWN),
+            new Resident("henriette", "Henriette", "§f", null, Villager.Profession.CARTOGRAPHER, Villager.Type.DESERT, false, null, Place.TOWN),
+            new Resident("wilhelm", "Wilhelm", "§f", null, Villager.Profession.FLETCHER, Villager.Type.PLAINS, false, null, Place.TOWN),
+            new Resident("anton", "Anton", "§f", null, Villager.Profession.MASON, Villager.Type.SWAMP, false, null, Place.TOWN),
+            new Resident("trude", "Trude", "§f", null, Villager.Profession.FARMER, Villager.Type.SAVANNA, false, null, Place.TOWN),
+            new Resident("mats", "Mats", "§f", null, Villager.Profession.NITWIT, Villager.Type.PLAINS, false, null, Place.TOWN),
+            new Resident("gerda", "Gerda", "§f", null, Villager.Profession.CLERIC, Villager.Type.PLAINS, false, null, Place.TOWN));
 
     public static @Nullable Resident byId(@Nullable String id) {
         if (id == null) return null;
