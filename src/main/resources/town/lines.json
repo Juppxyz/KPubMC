@@ -1167,7 +1167,7 @@
   ],
   "greet": [
    "{name}, Kindchen! Ich hab dich schon von weitem kommen sehen.",
-   "Da ist ja {name}! Setz dich, es gibt Neuigkeiten.",
+   "Da ist ja {name}! Setz dich und erzähl, was es bei dir Neues gibt.",
    "Na, {name}, wo hast du dich wieder herumgetrieben?",
    "Kindchen, da bist du ja wieder! Ich hab mich schon gefragt, wo du bleibst.",
    "Setz dich zu mir, Kindchen. Von hier sieht man am meisten.",
@@ -1413,7 +1413,7 @@
    "Hallo, {name}. Du kommst wie gerufen, mir war gerade langweilig.",
    "Ah, du wieder. Die Karten haben mir schon geflüstert, dass du kommst.",
    "Na, Glückspilz? Oder heute eher Pechvogel?",
-   "Nimm Platz, ich teile gerade aus. Nur zugucken ist auch erlaubt."
+   "Ich mische gerade nur zum Zeitvertreib. Zugucken ist erlaubt, mitzählen nicht."
   ],
   "chat": [
    "Im Casino kenne ich jede Ecke. Frag nicht, woher, eine Dame verrät ihr Blatt nicht.",
@@ -1582,7 +1582,7 @@
    "Aua! Ich meine: Hat gar nicht wehgetan. Überhaupt gar nicht!",
    "He! Wenn jetzt eine Feder geknickt ist, bist du schuld!",
    "Warum haust du mich? Nee, ehrlich, warum? Das will ich jetzt wissen!",
-   "Lass das! Sonst zeig ich dir meine Sammlung nie, und die ist die beste der Stadt."
+   "Lass das! Sonst erzähl ich dir nie wieder von meiner Sammlung, und die ist die beste der Stadt."
   ],
   "hint": [
    "Wetten, das wusstest du noch nicht? {hint}",
