@@ -39,7 +39,7 @@ import java.util.TreeSet;
 public final class TownAdminView implements InventoryHolder {
 
     private static final int SIZE = 54;
-    private static final String NAME_RULE = "[a-z0-9äöüß_-]{1,32}";
+    private static final String NAME_RULE = "[a-z0-9äöüß_-]{1,48}";
 
     // clicks right after a new layout are ignored: the second click of a double click would hit the new page's button
     private static final long CLICK_COOLDOWN_MILLIS = 300;
@@ -343,8 +343,8 @@ public final class TownAdminView implements InventoryHolder {
             int more = Math.max(0, chosenBy.size() - 3);
             lore.add("§7Ausgewählt für: §f" + String.join("§7, §f", chosenBy.subList(0, chosenBy.size() - more)) + (more > 0 ? " §7+" + more : ""));
         }
-        String told = Talk.placeName(spot.name());
-        lore.add(told == null ? "§7Der Name sagt den Bewohnern nichts über den Ort." : "§7Die Bewohner erfahren als Ort: §f" + told);
+        String told = Talk.placeNote(spot.name());
+        lore.add(told == null ? "§7Der Name sagt den Bewohnern nichts über den Ort." : "§7Ortsnotiz für die Bewohner: §f" + told);
         lore.add("");
         lore.add("§e» Klick: hingehen");
         lore.add("§e» Shift + Klick: Platz entfernen");
@@ -742,13 +742,13 @@ public final class TownAdminView implements InventoryHolder {
     private void askName(Player player, String use, Page back, @Nullable Resident backTo) {
         Location here = player.getLocation();
         Tasks.sync(player::closeInventory);
-        ChatPrompt.ask(player, Main.getChatPrefix(), "§fWie soll der Platz heißen? §7Klein geschrieben, Wörter mit §f_ §7getrennt, etwa §fbrunnen§7, "
-                + "§fsaloon_theke §7oder §fbank_am_markt§7. Die Bewohner erfahren den Namen als Ort (§fBank am Markt§7) und reden danach; "
-                + "eine Ziffer zählt nur durch (§fsaloon1§7, §fsaloon2§7).", answer -> {
+        ChatPrompt.ask(player, Main.getChatPrefix(), "§fWie soll der Platz heißen? §7Klein geschrieben, Wörter mit §f_ §7getrennt. Schreib in "
+                + "Stichworten, wo er liegt, etwa §fam_brunnen §7oder §fauf_der_straße_vor_bank§7. Die Bewohner bekommen das als Notiz und sagen "
+                + "den Ort mit eigenen Worten; eine Ziffer zählt nur durch (§fsitzplatz_1§7, §fsitzplatz_2§7).", answer -> {
             String name = answer.toLowerCase(Locale.ROOT).trim();
             if (!PermissionsUtil.isPlayerAdmin(player)) return;
             if (!name.matches(NAME_RULE)) {
-                player.sendMessage(Main.getChatPrefix() + "§cDer Name darf nur kleine Buchstaben (a-z, ä ö ü ß), Ziffern, - und _ haben, höchstens 32 Zeichen.");
+                player.sendMessage(Main.getChatPrefix() + "§cDer Name darf nur kleine Buchstaben (a-z, ä ö ü ß), Ziffern, - und _ haben, höchstens 48 Zeichen.");
             } else if (taken(name, use) != null) {
                 player.sendMessage(Main.getChatPrefix() + "§cDen Platz §e" + name + " §cgibt es schon für etwas anderes (" + taken(name, use)
                         + "). §7Nimm einen anderen Namen oder entferne ihn zuerst.");
@@ -761,9 +761,9 @@ public final class TownAdminView implements InventoryHolder {
                         player.sendMessage(Main.getChatPrefix() + "§7Achtung: Platz §e" + other.name() + " §7liegt auf demselben Block. Entferne einen davon.");
                     }
                 }
-                String told = Talk.placeName(name);
+                String told = Talk.placeNote(name);
                 player.sendMessage(Main.getChatPrefix() + "§fPlatz §e" + name + " §fist gesetzt, wo du eben standest. §7"
-                        + (told == null ? "Der Name sagt den Bewohnern nichts über den Ort." : "Die Bewohner erfahren als Ort: §f" + told));
+                        + (told == null ? "Der Name sagt den Bewohnern nichts über den Ort." : "Die Bewohner bekommen als Ortsnotiz: §f" + told));
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 2f);
             }
             reopen(player, back, backTo);

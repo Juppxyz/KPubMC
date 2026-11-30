@@ -296,9 +296,9 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                     say(sender, "§cNur im Spiel: der Platz ist da, wo du stehst.");
                     return;
                 }
-                if (!name.matches("[a-z0-9äöüß_-]{1,32}")) {
+                if (!name.matches("[a-z0-9äöüß_-]{1,48}")) {
                     say(sender, "§f/dorf platz setzen <Name> [runde|nacht|<Bewohner>] §7(Name: kleine Buchstaben, auch ä ö ü ß, Ziffern, - und _, "
-                            + "höchstens 32 Zeichen; Wörter mit _ trennen, etwa §fbank_am_markt§7)");
+                            + "höchstens 48 Zeichen; schreib in Stichworten, wo der Platz liegt, etwa §fauf_der_straße_vor_bank§7)");
                     return;
                 }
                 String use = use(sender, args.length < 4 ? "" : args[3].toLowerCase(Locale.ROOT));
@@ -312,11 +312,11 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 2f);
                 say(sender, "§fPlatz §e" + name + " §fist hier, mit deiner Blickrichtung. §7" + purpose(use) + ", jetzt " + counted(TownNpcs.spots().size())
                         + " insgesamt.");
-                // the name is told to the villager standing there as a hint of the place
-                String told = Talk.placeName(name);
-                say(sender, told != null ? "§7Wer dort steht, erfährt als Ort: §f" + told + "§7."
-                        : "§7Der Name sagt den Bewohnern nichts über den Ort. Soll er das, nimm etwas wie §fbrunnen§7, §fsaloon_theke §7oder "
-                        + "§fbank_am_markt§7.");
+                // the name is told to the villager standing there as a note about the place
+                String told = Talk.placeNote(name);
+                say(sender, told != null ? "§7Wer dort steht, bekommt als Ortsnotiz: §f" + told + "§7. Die Bewohner sagen das mit eigenen Worten."
+                        : "§7Der Name sagt den Bewohnern nichts über den Ort. Soll er das, schreib in Stichworten, wo der Platz liegt, etwa "
+                        + "§fam_brunnen §7oder §fauf_der_straße_vor_bank§7.");
                 Resident owner = Resident.byId(use);
                 if (owner != null) say(sender, "§7" + owner.name() + " steht nur noch an eigenen Plätzen; der Stand selbst gehört nicht dazu. "
                         + "Setz dort auch einen, wenn er einer der Plätze sein soll.");
