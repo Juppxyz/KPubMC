@@ -18,6 +18,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.utils.ActionBar;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.database.Database;
 import xyz.jupp.minecraft.utils.Tasks;
@@ -191,19 +192,19 @@ public final class Bauplan {
         if (!isPlan(item)) return;
         Blueprint template = Bauamt.template(templateId(item));
         if (template == null) {
-            player.sendActionBar(Text.of("§cDiese Vorlage gibt es beim Bauamt nicht mehr."));
+            ActionBar.show(player, Text.of("§cDiese Vorlage gibt es beim Bauamt nicht mehr."));
             return;
         }
         int layers = template.sizeY();
         if (layers <= 1) {
-            player.sendActionBar(Text.of("§7Dieser Bauplan hat nur eine Ebene."));
+            ActionBar.show(player, Text.of("§7Dieser Bauplan hat nur eine Ebene."));
             return;
         }
         int layer = Math.floorMod(layer(item) + (back ? -1 : 1), layers);
         ItemStack turned = item(template, layer);
         turned.setAmount(item.getAmount());
         player.getInventory().setItemInMainHand(turned);
-        player.sendActionBar(Text.of("§6Bauplan §e" + template.name() + " §7» §fEbene " + (layer + 1) + " §7von §f" + layers));
+        ActionBar.show(player, Text.of("§6Bauplan §e" + template.name() + " §7» §fEbene " + (layer + 1) + " §7von §f" + layers));
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1f);
     }
 

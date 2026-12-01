@@ -19,6 +19,7 @@ import org.bukkit.potion.PotionEffectTypeCategory;
 import org.bukkit.potion.PotionType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.utils.ActionBar;
 import xyz.jupp.minecraft.utils.Text;
 import xyz.jupp.minecraft.team.Relations;
 import xyz.jupp.minecraft.team.Teams;
@@ -64,7 +65,7 @@ public class TeamAreaListener implements Listener {
             String victimTeam = CacheHandler.getInstance().getPlayerInCache(victim).getTeamID();
             if (Relations.partners(attackerTeam, victimTeam)) {
                 event.setCancelled(true);
-                attacker.sendActionBar(Text.of("§a✦ Eure Teams sind Partner"));
+                ActionBar.show(attacker, Text.of("§a✦ Eure Teams sind Partner"));
                 return;
             }
             // war: no area protects them from each other

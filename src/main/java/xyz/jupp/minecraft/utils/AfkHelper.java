@@ -46,7 +46,7 @@ public class AfkHelper {
                     if (idleMs >= WARN_AT_MS && idleMs < KICK_AFTER_MS) {
                         long remainingSec = (KICK_AFTER_MS - idleMs + 999) / 1000;
 
-                        p.sendActionBar(
+                        ActionBar.show(p,
                                 Component.text("Inaktiv: ", NamedTextColor.DARK_GRAY)
                                         .append(Component.text("Kick in ", NamedTextColor.RED))
                                         .append(Component.text(remainingSec + "s", NamedTextColor.YELLOW))

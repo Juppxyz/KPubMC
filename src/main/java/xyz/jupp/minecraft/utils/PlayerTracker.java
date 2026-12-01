@@ -64,17 +64,17 @@ public final class PlayerTracker {
             if (now >= entry.getValue()) {
                 iterator.remove();
                 player.setCompassTarget(Bukkit.getWorlds().getFirst().getSpawnLocation());
-                player.sendActionBar(Text.section("§7Der Spürkompass ist wieder still."));
+                ActionBar.show(player, Text.section("§7Der Spürkompass ist wieder still."));
                 continue;
             }
             Player target = nearest(player);
             boolean holding = isTracker(player.getInventory().getItemInMainHand()) || isTracker(player.getInventory().getItemInOffHand());
             if (target == null) {
-                if (holding) player.sendActionBar(Text.section("§7Der Spürkompass findet in dieser Welt niemanden."));
+                if (holding) ActionBar.show(player, Text.section("§7Der Spürkompass findet in dieser Welt niemanden."));
                 continue;
             }
             player.setCompassTarget(target.getLocation());
-            if (holding) player.sendActionBar(Text.section(hint(player.getLocation(), target.getLocation())));
+            if (holding) ActionBar.show(player, Text.section(hint(player.getLocation(), target.getLocation())));
         }
     }
 

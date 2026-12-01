@@ -36,6 +36,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.utils.ActionBar;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.cache.CacheHandler;
 import xyz.jupp.minecraft.cache.PlayerCacheObject;
@@ -76,7 +77,7 @@ public class CustomToolsListener implements Listener {
         // no burning explosion at the spawn, and none from a prisoner
         if (Locations.isLocationASpawn(player.getLocation()) || JailHandler.isPlayerInJail(player)) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 2f);
-            player.sendActionBar(Text.of("§cHier zündet der Flammenwerfer nicht."));
+            ActionBar.show(player, Text.of("§cHier zündet der Flammenwerfer nicht."));
             return;
         }
 
@@ -217,7 +218,7 @@ public class CustomToolsListener implements Listener {
 
         long left = PlayerTracker.secondsLeft(player);
         if (left > 0) {
-            player.sendActionBar(Text.section("§7Der Spürkompass sucht noch §f" + left / 60 + ":" + String.format("%02d", left % 60)));
+            ActionBar.show(player, Text.section("§7Der Spürkompass sucht noch §f" + left / 60 + ":" + String.format("%02d", left % 60)));
             return;
         }
         int charges = Charges.use(compass);
@@ -365,7 +366,7 @@ public class CustomToolsListener implements Listener {
         ItemStack item = event.getItemInHand();
         if (item.getType() != Material.CHEST || !item.getPersistentDataContainer().has(KeepInventoryItem.KEY, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
-        event.getPlayer().sendActionBar(Text.of("§6Die Box of Undying wirkt im Inventar, platzieren geht nicht."));
+        ActionBar.show(event.getPlayer(), Text.of("§6Die Box of Undying wirkt im Inventar, platzieren geht nicht."));
     }
 
 }

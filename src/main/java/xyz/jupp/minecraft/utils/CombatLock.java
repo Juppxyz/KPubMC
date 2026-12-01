@@ -76,7 +76,7 @@ public final class CombatLock {
                     long leftMs = entry.getValue().untilMs() - now;
                     if (player == null || leftMs <= 0) {
                         iterator.remove();
-                        if (player != null) player.sendActionBar(Text.of("§a✔ Du bist nicht mehr im Kampf"));
+                        if (player != null) ActionBar.show(player, Text.of("§a✔ Du bist nicht mehr im Kampf"));
                         continue;
                     }
                     showTimer(player, seconds(leftMs));
@@ -86,7 +86,7 @@ public final class CombatLock {
     }
 
     private static void showTimer(Player player, long seconds) {
-        player.sendActionBar(Text.of("§c⚔ Im Kampf §8» §f" + seconds + "s §7(nicht ausloggen)"));
+        ActionBar.show(player, Text.of("§c⚔ Im Kampf §8» §f" + seconds + "s §7(nicht ausloggen)"));
     }
 
     private static long seconds(long ms) {

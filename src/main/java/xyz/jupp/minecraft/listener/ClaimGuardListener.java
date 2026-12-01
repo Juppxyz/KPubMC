@@ -39,6 +39,7 @@ import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.utils.ActionBar;
 import xyz.jupp.minecraft.cache.CacheHandler;
 import xyz.jupp.minecraft.cache.TeamCacheObject;
 import xyz.jupp.minecraft.team.Relations;
@@ -97,7 +98,7 @@ public class ClaimGuardListener implements Listener {
 
     private static void refuse(@NotNull Cancellable event, @NotNull Player player) {
         event.setCancelled(true);
-        player.sendActionBar(Text.of("§cDieses Gebiet ist für Fremde gesperrt."));
+        ActionBar.show(player, Text.of("§cDieses Gebiet ist für Fremde gesperrt."));
     }
 
     private static @Nullable Player playerBehind(@Nullable Entity entity) {

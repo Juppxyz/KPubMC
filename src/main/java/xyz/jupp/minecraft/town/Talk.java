@@ -17,6 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.utils.ActionBar;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.config.ConfigManager;
 import xyz.jupp.minecraft.inventory.Items;
@@ -361,7 +362,7 @@ public final class Talk {
         if (session.busy) {
             // the one who is thinking is the one spoken to last, not necessarily the one clicked now
             Resident thinking = session.lastResident != null ? session.lastResident : resident;
-            player.sendActionBar(Text.of("§7" + thinking.name() + " überlegt noch …"));
+            ActionBar.show(player, Text.of("§7" + thinking.name() + " überlegt noch …"));
             return;
         }
         String cleaned = said == null ? "" : clean(said, MAX_SAID);
@@ -443,7 +444,7 @@ public final class Talk {
 
     // the villager waits for an answer: always in the action bar, in the chat (with the buttons again) only now and then
     private static void remind(Player player, Session session, Resident resident, long now) {
-        player.sendActionBar(Text.of("§f" + resident.name() + " §7wartet auf deine Antwort"));
+        ActionBar.show(player, Text.of("§f" + resident.name() + " §7wartet auf deine Antwort"));
         if (now - session.remindedAt < REMIND_GAP_MILLIS) return;
         session.remindedAt = now;
         Component line = Text.section(Main.getChatPrefix() + "§f" + resident.name() + " §7wartet auf deine Antwort. ").append(answerButton());

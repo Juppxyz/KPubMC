@@ -29,6 +29,7 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.utils.ActionBar;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.utils.PermissionsUtil;
 import xyz.jupp.minecraft.utils.Text;
@@ -105,33 +106,33 @@ public class FenceLeashListener implements Listener {
         if (player.isSneaking()) {
             selected.remove(id);
             int removed = untie(fence);
-            player.sendActionBar(Text.of(removed == 0 ? "§7An diesem Zaun hängt keine Leine."
+            ActionBar.show(player, Text.of(removed == 0 ? "§7An diesem Zaun hängt keine Leine."
                     : "§7" + removed + (removed == 1 ? " Leine" : " Leinen") + " entfernt."));
             return;
         }
         Block from = selected.get(id);
         if (from == null || !from.getWorld().equals(fence.getWorld()) || !Tag.FENCES.isTagged(from.getType())) {
             selected.put(id, fence);
-            player.sendActionBar(Text.of("§7Zaun gewählt, jetzt den nächsten Zaun anklicken. §fSchleichen §7+ Klick löst Leinen."));
+            ActionBar.show(player, Text.of("§7Zaun gewählt, jetzt den nächsten Zaun anklicken. §fSchleichen §7+ Klick löst Leinen."));
             return;
         }
         if (from.equals(fence)) {
             selected.remove(id);
-            player.sendActionBar(Text.of("§7Auswahl beendet."));
+            ActionBar.show(player, Text.of("§7Auswahl beendet."));
             return;
         }
         if (center(from).distance(center(fence)) > MAX_DISTANCE) {
-            player.sendActionBar(Text.of("§cZu weit weg, höchstens " + (int) MAX_DISTANCE + " Blöcke."));
+            ActionBar.show(player, Text.of("§cZu weit weg, höchstens " + (int) MAX_DISTANCE + " Blöcke."));
             return;
         }
         // the clicked fence is the start of the next lead, so a row of fences is just one click each
         selected.put(id, fence);
         if (tiedTo(from, fence) || tiedTo(fence, from)) {
-            player.sendActionBar(Text.of("§7Die beiden Zäune sind schon verbunden."));
+            ActionBar.show(player, Text.of("§7Die beiden Zäune sind schon verbunden."));
             return;
         }
         tie(from, fence);
-        player.sendActionBar(Text.of("§aVerbunden. §7Nächster Zaun verbindet weiter, derselbe Zaun beendet."));
+        ActionBar.show(player, Text.of("§aVerbunden. §7Nächster Zaun verbindet weiter, derselbe Zaun beendet."));
     }
 
     private static void tie(Block holderFence, Block anchorFence) {

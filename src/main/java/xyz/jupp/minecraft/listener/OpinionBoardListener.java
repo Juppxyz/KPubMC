@@ -25,6 +25,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.utils.ActionBar;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.utils.Bots;
 import xyz.jupp.minecraft.utils.Locations;
@@ -194,10 +195,10 @@ public class OpinionBoardListener implements Listener {
             switch (result.vote()) {
                 case COUNTED, CHANGED -> {
                     Polls.draw(block, Polls.at(block));
-                    player.sendActionBar(Text.of("§fDeine Stimme: " + choice + " §7(Rechtsklick Ja, Linksklick Nein)"));
+                    ActionBar.show(player, Text.of("§fDeine Stimme: " + choice + " §7(Rechtsklick Ja, Linksklick Nein)"));
                 }
-                case SAME -> player.sendActionBar(Text.of("§7Du hast schon mit " + choice + " §7gestimmt."));
-                case ENDED -> player.sendActionBar(Text.of("§7Diese Umfrage ist beendet."));
+                case SAME -> ActionBar.show(player, Text.of("§7Du hast schon mit " + choice + " §7gestimmt."));
+                case ENDED -> ActionBar.show(player, Text.of("§7Diese Umfrage ist beendet."));
                 case GONE -> { }
             }
         });

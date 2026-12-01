@@ -26,6 +26,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.utils.ActionBar;
 import xyz.jupp.minecraft.listener.TeamAreaListener;
 import xyz.jupp.minecraft.utils.JailHandler;
 import xyz.jupp.minecraft.utils.Text;
@@ -42,7 +43,7 @@ public class PrisonListener implements Listener {
 
     private static void deny(Player player, Cancellable event) {
         event.setCancelled(true);
-        player.sendActionBar(Text.of("§cDu sitzt deine Strafe ab."));
+        ActionBar.show(player, Text.of("§cDu sitzt deine Strafe ab."));
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
