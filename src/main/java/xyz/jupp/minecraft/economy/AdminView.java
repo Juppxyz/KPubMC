@@ -424,11 +424,17 @@ public final class AdminView implements InventoryHolder {
         }
     }
 
-    // every good the Händler buys, the ones with the strongest extra decay first
+    // every good the Händler buys, the catalog's strongest extra decay first; by the catalog value, not the current one,
+    // so a good stays in its slot while it is clicked up or down
     private static List<MarketItem> farmGoods() {
         return Market.all().stream().filter(item -> item.enabled() && item.sellable())
-                .sorted(Comparator.comparingDouble(MarketItem::sellDecay).reversed().thenComparing(item -> item.material().name()))
+                .sorted(Comparator.comparingDouble(AdminView::catalogDecay).reversed().thenComparing(item -> item.material().name()))
                 .toList();
+    }
+
+    private static double catalogDecay(MarketItem item) {
+        MarketItem seed = Market.seed(item.material());
+        return seed == null ? 1 : seed.sellDecay();
     }
 
     private void renderFarm() {
@@ -470,8 +476,7 @@ public final class AdminView implements InventoryHolder {
             lore.add(saturated >= FARM_COUNT_LIMIT ? "§7nie gesättigt"
                     : "§7gesättigt nach §f" + Items.format((long) saturated * item.amount()) + " §7Stück");
         }
-        MarketItem seed = Market.seed(item.material());
-        if (seed != null && seed.sellDecay() != decay) lore.add("§7Katalog: ×" + factor(seed.sellDecay()));
+        if (catalogDecay(item) != decay) lore.add("§7Katalog: ×" + factor(catalogDecay(item)));
         lore.add("");
         lore.add("§e» Links / Rechts: §f-0,5 / +0,5");
         lore.add("§e» Shift + Links: §fKatalogwert");
@@ -880,8 +885,7 @@ public final class AdminView implements InventoryHolder {
             Market.reload();
             MarketItem item = Market.get(material);
             if (item == null) return info();
-            MarketItem seed = Market.seed(material);
-            double next = reset ? (seed == null ? 1 : seed.sellDecay())
+            double next = reset ? catalogDecay(item)
                     : Math.round((item.sellDecay() + (up ? SELL_DECAY_STEP : -SELL_DECAY_STEP)) * 2) / 2.0;
             next = Math.max(1, Math.min(MarketItem.MAX_SELL_DECAY, next));
             if (next != item.sellDecay() && MarketRepository.update(material, "sell_decay", next)) {

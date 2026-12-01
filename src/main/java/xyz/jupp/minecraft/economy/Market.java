@@ -96,8 +96,9 @@ public final class Market {
         int repriced = MarketRepository.setPricesOnce("hondo_prices_2026_11", HONDO_PRICES_2026_11);
         if (repriced > 0) Main.getInstance().getSLF4JLogger().info("Hondo's jewels repriced: {}", repriced);
         seedCatalog();
-        // 2026-12-01: goods from automatic farms saturate faster (the start catalog's sellDecay), once for older databases
-        int decaying = MarketRepository.setSellDecayOnce("sell_decay_2026_12", seedSellDecays());
+        // 2026-12-01: goods from automatic farms saturate faster (the start catalog's sellDecay), once for older databases;
+        // not "sell_decay_2026_12": commit 6070b4b shipped the column without catalog values and marked that key with nothing set
+        int decaying = MarketRepository.setSellDecayOnce("sell_decay_2026_12_farms", seedSellDecays());
         if (decaying > 0) Main.getInstance().getSLF4JLogger().info("extra sell decay set for {} farm goods", decaying);
         reload();
         LocalDate today = LocalDate.now(ZONE);

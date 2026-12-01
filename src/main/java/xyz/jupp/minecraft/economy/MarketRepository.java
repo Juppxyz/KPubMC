@@ -146,6 +146,8 @@ public final class MarketRepository {
      * each change logged; returns the goods changed, 0 if already done or nothing differed.
      */
     public static int setSellDecayOnce(@NotNull String key, @NotNull java.util.Map<Material, Double> decays) {
+        // nothing to set (a catalog without values, or it could not be read): not marked as done, a later one still applies
+        if (decays.isEmpty()) return 0;
         return Database.inTransaction(connection -> {
             if (Database.update(connection, "INSERT INTO market_meta (key, value) VALUES (?, '1') ON CONFLICT (key) DO NOTHING", key) == 0) return 0;
             int changed = 0;

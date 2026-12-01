@@ -4,133 +4,152 @@
   "category": "FARMING",
   "amount": 32,
   "price": 60,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 3
  },
  {
   "material": "CARROT",
   "category": "FARMING",
   "amount": 32,
   "price": 60,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 3
  },
  {
   "material": "POTATO",
   "category": "FARMING",
   "amount": 32,
   "price": 60,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 3
  },
  {
   "material": "BEETROOT",
   "category": "FARMING",
   "amount": 32,
   "price": 60,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 3
  },
  {
   "material": "SUGAR_CANE",
   "category": "FARMING",
   "amount": 32,
   "price": 70,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 3
  },
  {
   "material": "PUMPKIN",
   "category": "FARMING",
   "amount": 16,
   "price": 80,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 3
  },
  {
   "material": "MELON_SLICE",
   "category": "FARMING",
   "amount": 32,
   "price": 50,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 4
  },
  {
   "material": "CACTUS",
   "category": "FARMING",
   "amount": 32,
   "price": 60,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 4
  },
  {
   "material": "BAMBOO",
   "category": "FARMING",
   "amount": 64,
   "price": 40,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 4
  },
  {
   "material": "COCOA_BEANS",
   "category": "FARMING",
   "amount": 32,
   "price": 80,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 2
  },
  {
   "material": "NETHER_WART",
   "category": "FARMING",
   "amount": 32,
   "price": 120,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 2
  },
  {
   "material": "SWEET_BERRIES",
   "category": "FARMING",
   "amount": 32,
   "price": 50,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 2
  },
  {
   "material": "KELP",
   "category": "FARMING",
   "amount": 64,
   "price": 40,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 4
  },
  {
   "material": "LEATHER",
   "category": "FARMING",
   "amount": 16,
   "price": 120,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 2
  },
  {
   "material": "WHITE_WOOL",
   "category": "FARMING",
   "amount": 16,
   "price": 80,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 3
  },
  {
   "material": "STRING",
   "category": "FARMING",
   "amount": 32,
   "price": 90,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 2
  },
  {
   "material": "EGG",
   "category": "FARMING",
   "amount": 16,
   "price": 40,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 3
  },
  {
   "material": "FEATHER",
   "category": "FARMING",
   "amount": 32,
   "price": 60,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 2
  },
  {
   "material": "BONE",
   "category": "FARMING",
   "amount": 32,
   "price": 80,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 2
  },
  {
   "material": "GUNPOWDER",
@@ -138,6 +157,7 @@
   "amount": 16,
   "price": 160,
   "sellable": true,
+  "sellDecay": 3,
   "sellRatio": 0.2
  },
  {
@@ -146,6 +166,7 @@
   "amount": 16,
   "price": 240,
   "sellable": true,
+  "sellDecay": 3,
   "sellRatio": 0.2
  },
  {
@@ -154,6 +175,7 @@
   "amount": 8,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.27
  },
  {
@@ -168,6 +190,7 @@
   "amount": 32,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -176,6 +199,7 @@
   "amount": 32,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -184,6 +208,7 @@
   "amount": 32,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -192,6 +217,7 @@
   "amount": 32,
   "price": 130,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -200,6 +226,7 @@
   "amount": 32,
   "price": 130,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -208,6 +235,7 @@
   "amount": 32,
   "price": 140,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -216,6 +244,7 @@
   "amount": 32,
   "price": 150,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -224,6 +253,7 @@
   "amount": 32,
   "price": 160,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -419,6 +449,7 @@
   "amount": 16,
   "price": 320,
   "sellable": true,
+  "sellDecay": 4,
   "sellRatio": 0.15
  },
  {
@@ -427,6 +458,7 @@
   "amount": 32,
   "price": 160,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -447,7 +479,8 @@
   "category": "ORES",
   "amount": 32,
   "price": 200,
-  "sellable": true
+  "sellable": true,
+  "sellDecay": 2
  },
  {
   "material": "GLOWSTONE_DUST",
@@ -462,6 +495,7 @@
   "amount": 4,
   "price": 240,
   "sellable": true,
+  "sellDecay": 4,
   "sellRatio": 0.17
  },
  {
@@ -470,6 +504,7 @@
   "amount": 8,
   "price": 320,
   "sellable": true,
+  "sellDecay": 3,
   "sellRatio": 0.2
  },
  {
@@ -478,6 +513,7 @@
   "amount": 4,
   "price": 120,
   "sellable": true,
+  "sellDecay": 4,
   "buyable": false,
   "description": "Kaufen beim Juwelier",
   "sellRatio": 0.27
@@ -508,6 +544,7 @@
   "amount": 4,
   "price": 60,
   "sellable": true,
+  "sellDecay": 2,
   "buyable": false,
   "description": "Kaufen beim Juwelier",
   "sellRatio": 0.2
@@ -518,6 +555,7 @@
   "amount": 4,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "buyable": false,
   "description": "Kaufen beim Juwelier",
   "sellRatio": 0.3
@@ -586,6 +624,7 @@
   "amount": 16,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "sellRatio": 0.4
  },
  {
@@ -594,6 +633,7 @@
   "amount": 16,
   "price": 120,
   "sellable": true,
+  "sellDecay": 3,
   "sellRatio": 0.4
  },
  {
@@ -614,6 +654,7 @@
   "amount": 32,
   "price": 250,
   "sellable": true,
+  "sellDecay": 3,
   "sellRatio": 0.4
  },
  {
@@ -725,6 +766,7 @@
   "amount": 32,
   "price": 160,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 2
  },
@@ -734,6 +776,7 @@
   "amount": 32,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 2
  },
@@ -743,6 +786,7 @@
   "amount": 32,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 2
  },
@@ -752,6 +796,7 @@
   "amount": 32,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 2
  },
@@ -761,6 +806,7 @@
   "amount": 16,
   "price": 200,
   "sellable": true,
+  "sellDecay": 3,
   "core": false,
   "weight": 3,
   "sellRatio": 0.24
@@ -771,6 +817,7 @@
   "amount": 16,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 2
  },
@@ -780,6 +827,7 @@
   "amount": 32,
   "price": 120,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 3
  },
@@ -789,6 +837,7 @@
   "amount": 16,
   "price": 320,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 2,
   "sellRatio": 0.15
@@ -799,6 +848,7 @@
   "amount": 32,
   "price": 240,
   "sellable": true,
+  "sellDecay": 4,
   "core": false,
   "weight": 2
  },
@@ -808,6 +858,7 @@
   "amount": 4,
   "price": 400,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 1,
   "sellRatio": 0.03
@@ -818,6 +869,7 @@
   "amount": 16,
   "price": 500,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 2,
   "sellRatio": 0.1
@@ -828,6 +880,7 @@
   "amount": 16,
   "price": 240,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 2,
   "sellRatio": 0.13
@@ -894,6 +947,7 @@
   "amount": 8,
   "price": 480,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 3,
   "sellRatio": 0.17
@@ -904,6 +958,7 @@
   "amount": 4,
   "price": 320,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 3,
   "sellRatio": 0.1
@@ -914,6 +969,7 @@
   "amount": 4,
   "price": 600,
   "sellable": true,
+  "sellDecay": 2,
   "core": false,
   "weight": 3,
   "sellRatio": 0.2

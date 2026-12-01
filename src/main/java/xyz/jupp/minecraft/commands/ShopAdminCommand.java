@@ -139,7 +139,8 @@ public class ShopAdminCommand implements TabExecutor {
             lines.add("§fKategorie: §a" + item.category() + " §8| §fFest: §a" + yes(item.core()) + " §8| §fAktiv: §a" + yes(item.enabled()));
             lines.add("§fMenge: §a" + item.amount() + " §8| §fKaufbar: §a" + yes(item.buyable()) + " §8| §fVerkaufbar: §a" + yes(item.sellable()));
             lines.add("§fBasispreis: §a" + item.basePrice() + " §8| §fMin/Max: §a" + item.effectiveMinPrice() + "§8/§a" + item.effectiveMaxPrice());
-            lines.add("§fElastizität: §a" + item.elasticity() + " §8| §fAnkaufquote: §a" + item.sellRatio() + " §8| §fGewicht: §a" + item.rotationWeight());
+            lines.add("§fElastizität: §a" + item.elasticity() + " §8| §fAnkaufquote: §a" + item.sellRatio() + " §8| §fGewicht: §a" + item.rotationWeight()
+                    + " §8| §fVerfall: §a×" + item.sellDecay());
             lines.add("§fNachfrage: §a" + String.format(Locale.ROOT, "%.2f", item.demand())
                     + " §8| §fKauf: §a" + item.buyPrice() + " §8| §fAnkauf: §a" + item.sellPrice());
             for (long[] volume : MarketRepository.volumeSince(material, 7)) {
