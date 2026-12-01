@@ -19,7 +19,7 @@ import java.util.List;
 public class PlacesCommand implements CommandExecutor, TabCompleter {
 
     private static final String PREFIX = Main.getChatPrefix();
-    private static final List<String> SUBCOMMANDS = List.of("spawn", "spawnbereich", "arena", "bauzone", "liste");
+    private static final List<String> SUBCOMMANDS = List.of("spawn", "spawnbereich", "arena", "bauzone", "meinungstafel", "liste");
     private static final List<String> AREA_ACTIONS = List.of("ecke1", "ecke2", "löschen");
 
     @Override
@@ -59,6 +59,7 @@ public class PlacesCommand implements CommandExecutor, TabCompleter {
             case "spawnbereich" -> Locations.Kind.SPAWN;
             case "arena" -> Locations.Kind.ARENA;
             case "bauzone" -> Locations.Kind.BUILD;
+            case "meinungstafel" -> Locations.Kind.BOARD;
             default -> null;
         };
     }
@@ -88,6 +89,7 @@ public class PlacesCommand implements CommandExecutor, TabCompleter {
                 case SPAWN -> "§7Ecken: stell dich in zwei gegenüberliegende Ecken, der Bereich gilt in jeder Höhe.";
                 case ARENA -> "§7Ecken: diagonal gegenüber, eine unten und eine oben (zwei Blöcke darüber zählen noch dazu).";
                 case BUILD -> "§7Ecken: diagonal gegenüber, ecke1 auf dem Boden (der Block darunter zählt mit), ecke2 so hoch, wie gebaut werden darf.";
+                case BOARD -> "§7Ecken: vor der Wand, ecke1 unten auf dem Boden, ecke2 oben in der anderen Ecke; dazwischen dürfen Spieler Schilder setzen.";
             });
             return;
         }
@@ -123,8 +125,8 @@ public class PlacesCommand implements CommandExecutor, TabCompleter {
         }, area -> {
             if (area == null) return;
             sender.sendMessage(PREFIX + "§f" + kind.label() + " §e" + area.name() + "§f: §a" + action + " gesetzt§f. " + areaStatus(area));
-            if (kind == Locations.Kind.BUILD && area.ready() && !insideSpawn(area)) {
-                sender.sendMessage(PREFIX + "§7Die Bauzone liegt nicht ganz in einem Spawnbereich; außerhalb ändert sie nichts.");
+            if ((kind == Locations.Kind.BUILD || kind == Locations.Kind.BOARD) && area.ready() && !insideSpawn(area)) {
+                sender.sendMessage(PREFIX + "§7Die " + kind.label() + " liegt nicht ganz in einem Spawnbereich; außerhalb ändert sie nichts.");
             }
         });
     }
@@ -180,6 +182,7 @@ public class PlacesCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/" + label + " spawnbereich <Name> <ecke1|ecke2|löschen> §7- geschützter Bereich, jede Höhe");
         sender.sendMessage("§e/" + label + " arena <Name> <ecke1|ecke2|löschen> §7- Tod ohne Itemverlust");
         sender.sendMessage("§e/" + label + " bauzone <Name> <ecke1|ecke2|löschen> §7- im Spawnbereich: Spieler dürfen bauen und abbauen");
+        sender.sendMessage("§e/" + label + " meinungstafel <Name> <ecke1|ecke2|löschen> §7- im Spawnbereich: Spieler setzen Schilder (je " + xyz.jupp.minecraft.listener.OpinionBoardListener.MAX_SIGNS + ")");
         sender.sendMessage("§e/" + label + " liste §7- alles, was gesetzt ist");
         sender.sendMessage("§8§m----------------------------------");
     }

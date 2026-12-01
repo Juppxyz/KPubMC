@@ -89,6 +89,9 @@ public final class Main extends JavaPlugin {
         DeathBoardCommand deathBoard = new DeathBoardCommand();
         this.getCommand("todestafel").setExecutor(deathBoard);
         this.getCommand("todestafel").setTabCompleter(deathBoard);
+        PollCommand poll = new PollCommand();
+        this.getCommand("umfrage").setExecutor(poll);
+        this.getCommand("umfrage").setTabCompleter(poll);
         this.getCommand("head").setExecutor(new PlayerHeadsCommand());
         this.getCommand("warp").setExecutor(new WarpCommand());
         ItemCommand itemCommand = new ItemCommand();
@@ -151,6 +154,7 @@ public final class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new FenceLeashListener(), this);
         Bukkit.getPluginManager().registerEvents(new EnderDragonListener(), this);
         Bukkit.getPluginManager().registerEvents(new SpawnListener(), this);
+        Bukkit.getPluginManager().registerEvents(new OpinionBoardListener(), this);
         Bukkit.getPluginManager().registerEvents(new TeamAreaListener(), this);
         Bukkit.getPluginManager().registerEvents(new ClaimGuardListener(), this);
         Bukkit.getPluginManager().registerEvents(new AntiBugListener(), this);
@@ -234,7 +238,7 @@ public final class Main extends JavaPlugin {
         Bankruptcy.load();
         Bauamt.load();
         int mapAreas = Locations.load();
-        Logger.console("loaded " + mapAreas + " ready spawn areas and arenas");
+        Logger.console("loaded " + mapAreas + " ready spawn areas and arenas, " + Polls.load() + " polls");
         int jailCells = JailCells.load();
         int boardSpots = WantedBoard.BOARD.load();
         int deathSpots = DeathBoardCommand.BOARD.load();

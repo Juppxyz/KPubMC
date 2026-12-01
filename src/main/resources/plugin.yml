@@ -26,6 +26,8 @@ commands:
   createshop:
   hover:
   todestafel:
+  umfrage:
+    usage: /<command> start|ende|löschen|liste
   head:
     aliases: [kopf]
     usage: /<command>

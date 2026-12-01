@@ -35,12 +35,20 @@ public class PlayerMovementListener implements Listener {
     private static final String PVP_OFF = "§c§lPVP";
     private static final String MOBGRIEF_ON = "§a§lMob-Griefing";
     private static final String MOBGRIEF_OFF = "§c§lMob-Griefing";
-    // the spawn areas (the server's, no team) and the build zones inside them
-    private static final Component SPAWN_AREA = Text.of("§f§lSpawnbereich §8§l| §c§lAbbauen aus §8§l| §a§lPvP an");
-    private static final Component BUILD_ZONE = Text.of("§f§lBauzone am Spawn §8§l| §a§lBauen erlaubt §8§l| §a§lPvP an");
     // interaction option on: strangers may use things there
     private static final String INTERACT_OPEN = "§a§lOffen";
     private static final String INTERACT_LOCKED = "§c§lGesichert";
+
+    // the spawn areas (the server's, no team) and the zones inside them, in the same form as a team's area: PvP on, no
+    // mob griefing (explosions break nothing there), locked for players, except a build zone (open) and the opinion
+    // board (signs)
+    private static final Component SPAWN_AREA = Text.of(area("Spawn", PVP_ON, MOBGRIEF_OFF, INTERACT_LOCKED));
+    private static final Component BUILD_ZONE = Text.of(area("Spawn (Bauzone)", PVP_ON, MOBGRIEF_OFF, INTERACT_OPEN));
+    private static final Component OPINION_BOARD = Text.of(area("Spawn (Meinungstafel)", PVP_ON, MOBGRIEF_OFF, "§a§lSchilder"));
+
+    private static String area(String name, String pvp, String mobDamage, String interact) {
+        return "§fGebiet von: §l" + name + " §8§l| " + pvp + " §f§l- " + mobDamage + " §f§l- " + interact;
+    }
 
     // the team whose area a player stood in after the last chunk change (absent: wilderness); main thread only
     private final Map<UUID, String> areaOf = new HashMap<>();
@@ -84,12 +92,14 @@ public class PlayerMovementListener implements Listener {
 
     // entering or leaving a spawn area or a build zone in it: what holds there, like the hint of a team's area
     private void spawnZone(Player player, Location to) {
-        Locations.Kind now = Locations.buildZoneAt(to) != null ? Locations.Kind.BUILD
+        Locations.Kind now = Locations.zoneAt(Locations.Kind.BUILD, to) != null ? Locations.Kind.BUILD
+                : Locations.zoneAt(Locations.Kind.BOARD, to) != null ? Locations.Kind.BOARD
                 : Locations.isLocationASpawn(to) ? Locations.Kind.SPAWN : null;
         UUID uuid = player.getUniqueId();
         Locations.Kind before = now == null ? spawnOf.remove(uuid) : spawnOf.put(uuid, now);
         if (now == before) return;
         if (now == Locations.Kind.BUILD) player.sendActionBar(BUILD_ZONE);
+        else if (now == Locations.Kind.BOARD) player.sendActionBar(OPINION_BOARD);
         else if (now == Locations.Kind.SPAWN) player.sendActionBar(SPAWN_AREA);
         // out of the spawn: into a team's area its own hint has come already (no team may claim next to the spawn)
         else if (!areaOf.containsKey(uuid)) player.sendActionBar(WILDERNESS);
@@ -138,8 +148,7 @@ public class PlayerMovementListener implements Listener {
         String zoneOptionPvP = area.isZoneOptionPvP() ? PVP_ON : PVP_OFF;
         String zoneOptionMobDamage = area.isZoneOptionMobDamage() ? MOBGRIEF_ON : MOBGRIEF_OFF;
         String zoneOptionInteract = area.isZoneOptionInteract() ? INTERACT_OPEN : INTERACT_LOCKED;
-        player.sendActionBar(Text.of("§fGebiet von: §l" + area.getTeamName() + " §8§l| " +
-                zoneOptionPvP + " §f§l- " + zoneOptionMobDamage + "§f§l- " + zoneOptionInteract + "§f§l- "));
+        player.sendActionBar(Text.of(area(area.getTeamName(), zoneOptionPvP, zoneOptionMobDamage, zoneOptionInteract)));
     }
 
 }

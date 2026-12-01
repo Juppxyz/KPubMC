@@ -28,7 +28,9 @@ public final class Locations {
         SPAWN("spawn", "Spawnbereich"),
         ARENA("arena", "Arena"),
         // a box inside a spawn area where players may place and break blocks (e.g. the Bauamt's rails up to the spawn)
-        BUILD("build", "Bauzone");
+        BUILD("build", "Bauzone"),
+        // a box inside a spawn area where players may put up and write signs, two each (OpinionBoard)
+        BOARD("board", "Meinungstafel");
 
         private final String key;
         private final String label;
@@ -44,6 +46,7 @@ public final class Locations {
 
         private static Kind of(String key) {
             if (key.equals(ARENA.key)) return ARENA;
+            if (key.equals(BOARD.key)) return BOARD;
             return key.equals(BUILD.key) ? BUILD : SPAWN;
         }
     }
@@ -59,14 +62,15 @@ public final class Locations {
 
         // whole blocks, both corner blocks belong to the area; a spawn area takes every height (caves and sky too), an
         // arena a block below (a corner set while flying a little) and HEADROOM above (a jump at the top stays inside),
-        // a build zone the ground block under the lower corner (the corner is set standing on it) up to the upper corner
+        // a build zone or an opinion board the ground block under the lower corner (the corner is set standing on it) up
+        // to the upper corner
         public boolean contains(@NotNull Location location) {
             if (corner1 == null || corner2 == null || location.getWorld() == null || !location.getWorld().getName().equals(world)) return false;
             if (!within(location.getX(), corner1[0], corner2[0], 0, 1) || !within(location.getZ(), corner1[2], corner2[2], 0, 1)) return false;
             return switch (kind) {
                 case SPAWN -> true;
                 case ARENA -> within(location.getY(), corner1[1], corner2[1], 1, 1 + HEADROOM);
-                case BUILD -> within(location.getY(), corner1[1], corner2[1], 1, 1);
+                case BUILD, BOARD -> within(location.getY(), corner1[1], corner2[1], 1, 1);
             };
         }
 
@@ -186,21 +190,26 @@ public final class Locations {
 
     /** The block lies in a build zone (players may place and break it even inside a spawn area). */
     public static boolean isBuildZoneBlock(@NotNull Block block) {
+        return isZoneBlock(Kind.BUILD, block);
+    }
+
+    /** The block lies in a ready area of that kind (build zone, opinion board, arena: by the area's box). */
+    public static boolean isZoneBlock(@NotNull Kind kind, @NotNull Block block) {
         List<Area> current = areas;
         if (current.isEmpty()) return false;
         Location at = null;
         for (Area area : current) {
-            if (area.kind() != Kind.BUILD) continue;
+            if (area.kind() != kind) continue;
             if (at == null) at = block.getLocation();
             if (area.contains(at)) return true;
         }
         return false;
     }
 
-    /** The ready build zone that holds the location (a player's position); null if none. */
-    public static @Nullable Area buildZoneAt(@NotNull Location location) {
+    /** The ready area of that kind that holds the location (a player's position); null if none. */
+    public static @Nullable Area zoneAt(@NotNull Kind kind, @NotNull Location location) {
         for (Area area : areas) {
-            if (area.kind() == Kind.BUILD && area.contains(location)) return area;
+            if (area.kind() == kind && area.contains(location)) return area;
         }
         return null;
     }
@@ -208,7 +217,7 @@ public final class Locations {
     /** Whether the chunk reaches into a spawn area or an arena (no team may claim it). */
     public static boolean touchesSpawnOrArena(@NotNull String worldName, int chunkX, int chunkZ) {
         for (Area area : areas) {
-            if (area.kind() != Kind.BUILD && area.intersectsChunk(worldName, chunkX, chunkZ)) return true;
+            if ((area.kind() == Kind.SPAWN || area.kind() == Kind.ARENA) && area.intersectsChunk(worldName, chunkX, chunkZ)) return true;
         }
         return false;
     }

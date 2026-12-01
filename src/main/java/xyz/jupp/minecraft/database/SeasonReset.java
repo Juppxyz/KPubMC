@@ -122,7 +122,9 @@ public final class SeasonReset {
             "market_items", "market_services", "market_adjustments", "market_meta", "command_log",
             "bauamt_templates", "bauamt_maps", "bauamt_builds", "jail_cells", "wanted_board", "death_board", "map_spawn", "map_areas",
             // the villagers still know their regulars in a new season; the model's bill does not start over with it either
-            "town_memory", "town_ai_usage");
+            "town_memory", "town_ai_usage",
+            // polls stand on signs in the world, which a reset leaves where they are
+            "opinion_polls", "opinion_votes");
 
     /** market_meta keys that belong to the season; the others (one-time migrations, catalog version) stay. */
     static final List<String> SEASON_META = List.of(

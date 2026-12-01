@@ -510,7 +510,7 @@ public final class Database {
             """
             CREATE TABLE IF NOT EXISTS map_areas (
                 id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                kind  TEXT    NOT NULL CHECK (kind IN ('spawn', 'arena', 'build')),
+                kind  TEXT    NOT NULL CHECK (kind IN ('spawn', 'arena', 'build', 'board')),
                 name  TEXT    NOT NULL,
                 world TEXT    NOT NULL,
                 x1    INTEGER,
@@ -521,15 +521,37 @@ public final class Database {
                 z2    INTEGER,
                 UNIQUE (kind, name)
             )""",
-            // build zones inside a spawn area (kind 'build'): tables made before them only allow spawn and arena
+            // build zones and opinion boards inside a spawn area (kinds 'build', 'board'): older tables lack them
             """
             DO $$ BEGIN
                 IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'map_areas_kind_check'
-                               AND pg_get_constraintdef(oid) LIKE '%build%') THEN
+                               AND pg_get_constraintdef(oid) LIKE '%board%') THEN
                     ALTER TABLE map_areas DROP CONSTRAINT IF EXISTS map_areas_kind_check;
-                    ALTER TABLE map_areas ADD CONSTRAINT map_areas_kind_check CHECK (kind IN ('spawn', 'arena', 'build'));
+                    ALTER TABLE map_areas ADD CONSTRAINT map_areas_kind_check CHECK (kind IN ('spawn', 'arena', 'build', 'board'));
                 END IF;
             END $$""",
+            // polls on signs (/umfrage): the sign's position, the question; one vote per player, changeable
+            """
+            CREATE TABLE IF NOT EXISTS opinion_polls (
+                id         INTEGER     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                world      TEXT        NOT NULL,
+                x          INTEGER     NOT NULL,
+                y          INTEGER     NOT NULL,
+                z          INTEGER     NOT NULL,
+                question   TEXT        NOT NULL,
+                started_by TEXT        NOT NULL,
+                started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                ended_at   TIMESTAMPTZ,
+                UNIQUE (world, x, y, z)
+            )""",
+            """
+            CREATE TABLE IF NOT EXISTS opinion_votes (
+                poll_id     INTEGER     NOT NULL REFERENCES opinion_polls (id) ON DELETE CASCADE,
+                player_uuid UUID        NOT NULL,
+                yes         BOOLEAN     NOT NULL,
+                voted_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                PRIMARY KEY (poll_id, player_uuid)
+            )""",
             // the "Gesucht" board: per place the head block and the sign whose line gets the name
             """
             CREATE TABLE IF NOT EXISTS wanted_board (

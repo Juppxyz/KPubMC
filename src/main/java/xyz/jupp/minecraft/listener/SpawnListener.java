@@ -39,7 +39,8 @@ import xyz.jupp.minecraft.utils.PermissionsUtil;
  * The spawn areas belong to the server: only admins change them. A block counts by where it is, not by where the
  * player stands, so nobody builds or digs into the spawn from just outside; explosions, liquids from outside, frames
  * and armor stands are covered too. Exception: the build zones (/ort bauzone), where players may place and break blocks
- * (the Bauamt's rails up to the spawn); buckets, fire and explosions stay off there as well.
+ * (the Bauamt's rails up to the spawn); buckets, fire and explosions stay off there as well. Signs: see
+ * {@link OpinionBoardListener} (clicked yes, changed no, except on the opinion board).
  */
 public class SpawnListener implements Listener {
 
@@ -63,13 +64,20 @@ public class SpawnListener implements Listener {
         // a build zone: its blocks may be broken, used and built on (where a placed block lands is onPlace's job;
         // buckets, fire and explosions stay off)
         if (Locations.isBuildZoneBlock(block)) return;
+        // the opinion board: the player's own signs, and putting up new ones
+        if (OpinionBoardListener.allowsClick(event, player, block)) return;
 
         if (event.getAction().equals(Action.PHYSICAL)) {
             if (block.getType() == Material.STONE_PRESSURE_PLATE) return;
         }
 
         if (event.getAction().isRightClick()) {
-            if (block.getType() == Material.BIRCH_WALL_SIGN) return;
+            // the spawn's signs may be clicked (click commands), not changed: no dye, ink or wax; the editor is
+            // refused in OpinionBoardListener
+            if (block.getType() == Material.BIRCH_WALL_SIGN) {
+                if (OpinionBoardListener.changesSign(event.getItem())) event.setCancelled(true);
+                return;
+            }
             if (block.getType() == Material.STONE_BUTTON) return;
             if (block.getType() == Material.ENDER_CHEST) return;
             if (block.getType().name().contains("DOOR") && !block.getType().name().contains("TRAPDOOR")) return;
@@ -100,13 +108,14 @@ public class SpawnListener implements Listener {
         return type == Material.MILK_BUCKET || type.isEdible();
     }
 
-    // placed against a block outside the spawn, the new block may still land inside; in a build zone it may
+    // placed against a block outside the spawn, the new block may still land inside; in a build zone it may, and a
+    // sign on the opinion board (OpinionBoardListener counts them)
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onPlace(BlockPlaceEvent event) {
         Block placed = event.getBlockPlaced();
-        if (Locations.isSpawnBlock(placed) && !Locations.isBuildZoneBlock(placed) && !PermissionsUtil.isPlayerAdmin(event.getPlayer())) {
-            event.setCancelled(true);
-        }
+        if (!Locations.isSpawnBlock(placed) || Locations.isBuildZoneBlock(placed) || PermissionsUtil.isPlayerAdmin(event.getPlayer())) return;
+        if (OpinionBoardListener.isSign(placed) && Locations.isZoneBlock(Locations.Kind.BOARD, placed)) return;
+        event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
