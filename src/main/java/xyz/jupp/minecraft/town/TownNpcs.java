@@ -15,6 +15,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.Main;
+import xyz.jupp.minecraft.commands.SpecCommand;
 import xyz.jupp.minecraft.config.ConfigManager;
 import xyz.jupp.minecraft.database.Database;
 import xyz.jupp.minecraft.utils.Npcs;
@@ -587,19 +588,34 @@ public final class TownNpcs {
     /** Another resident in town who was put at the very same place, null if there is none: only one of them can stand there (any thread). */
     public static @Nullable Resident sharesHome(@NotNull Resident resident) {
         Spot home = HOMES.get(resident.id());
-        if (home == null) return null;
+        if (home == null || !standsAtHome(resident)) return null;
         for (Resident other : Resident.ALL) {
-            Spot theirs = other == resident || !inTown(other) ? null : HOMES.get(other.id());
+            Spot theirs = other == resident || !inTown(other) || !standsAtHome(other) ? null : HOMES.get(other.id());
             if (theirs != null && on(theirs, home.world(), home.x(), home.y(), home.z())) return other;
         }
         return null;
     }
 
+    // whether the place the admins put the resident is where they stand by day (as in wishes()): not for someone in the
+    // round while there are spots of the round, nor for a keeper with spots of their own
+    private static boolean standsAtHome(Resident resident) {
+        if (inRound(resident)) return !hasSpots();
+        if (resident.wanders()) return true;
+        for (Spot spot : SPOTS.values()) {
+            if (spot.use().equals(resident.id())) return false;
+        }
+        return true;
+    }
+
     // the same test as at(): two villagers there would stand in each other
     private static boolean on(Spot spot, String world, double x, double y, double z) {
         double dx = spot.x() - x, dz = spot.z() - z;
-        return spot.world().equals(world) && dx * dx + dz * dz < 0.5 && Math.abs(spot.y() - y) < 2;
+        return spot.world().equals(world) && dx * dx + dz * dz < SAME_PLACE_SQUARED && Math.abs(spot.y() - y) < 2;
     }
+
+    // a villager is 0.6 blocks wide: two closer than that stand in each other, two further apart only side by side (the
+    // two at the butcher's counter); a wider test made the second of two neighbours lose their place for good
+    private static final double SAME_PLACE_SQUARED = 0.6 * 0.6;
 
     /** Whether the admins set any shared spot of the evening, also one for day and night (any thread). */
     public static boolean hasEveningSpots() {
@@ -857,10 +873,12 @@ public final class TownNpcs {
                 wish = home(resident, false);
             }
             // two who were put at the very same place: the one named first stands there, the other stays where they are
+            // (and so does not leave for the night either: there would be no place to come back to in the morning)
             if (wish.at() != null) {
                 for (Location taken : fixed) {
                     if (!at(taken, wish.at())) continue;
                     wish = Wish.stay(false);
+                    settled.remove(resident);
                     break;
                 }
             }
@@ -958,7 +976,7 @@ public final class TownNpcs {
     private static boolean at(Location one, Location other) {
         if (one.getWorld() != other.getWorld()) return false;
         double dx = one.getX() - other.getX(), dz = one.getZ() - other.getZ();
-        return dx * dx + dz * dz < 0.5 && Math.abs(one.getY() - other.getY()) < 2;
+        return dx * dx + dz * dz < SAME_PLACE_SQUARED && Math.abs(one.getY() - other.getY()) < 2;
     }
 
     // only a real talk or an open counter holds someone, and only for as long as an answer would still reach them:
@@ -969,6 +987,19 @@ public final class TownNpcs {
             if (Talk.talkingTo(player, resident) || TownShopView.openWith(player, resident)) return true;
         }
         return false;
+    }
+
+    // a talk holds someone who should be somewhere else, but whoever changes at night not for long: the night lasts about
+    // eight minutes, and after closing time every click on a keeper is a talk (with a full spawn they would never leave)
+    private static final long HOLD_MAX_MILLIS = 60_000;
+    // since when such a one is held where they no longer belong (main thread, at most one entry per resident)
+    private static final Map<String, Long> WRONG_SINCE = new HashMap<>();
+
+    private static boolean held(Resident resident, Villager villager) {
+        if (!inTalk(resident, villager.getLocation())) return false;
+        if (!CLOSING.contains(resident.id())) return true;
+        long since = WRONG_SINCE.computeIfAbsent(resident.id(), id -> System.currentTimeMillis());
+        return System.currentTimeMillis() - since < HOLD_MAX_MILLIS;
     }
 
     // every few seconds: whoever does not stand where they belong goes there, if nothing speaks against it right now
@@ -998,17 +1029,22 @@ public final class TownNpcs {
             Villager villager = find(resident);
             if (wish.gone()) {
                 // out of town: the villager goes; whoever has a place again gets a new one there
-                if (villager != null && (now || !inTalk(resident, villager.getLocation()))) {
+                if (villager != null && (now || !held(resident, villager))) {
                     puff(villager.getLocation());
                     removeLoaded(resident);
+                    WRONG_SINCE.remove(resident.id());
                 }
                 continue;
             }
             Location target = wish.at();
             // only into a chunk that is loaded anyway: nothing here loads one
             if (target == null || !target.getWorld().isChunkLoaded(target.getBlockX() >> 4, target.getBlockZ() >> 4)) continue;
-            if (villager != null && at(villager.getLocation(), target)) continue;
-            if (!now && villager != null && inTalk(resident, villager.getLocation())) continue;
+            if (villager != null && at(villager.getLocation(), target)) {
+                WRONG_SINCE.remove(resident.id());
+                continue;
+            }
+            if (!now && villager != null && held(resident, villager)) continue;
+            WRONG_SINCE.remove(resident.id());
             moves.put(resident, target);
         }
         // nobody steps onto a place whose resident stays for now; who leaves in this same pass makes room
@@ -1019,7 +1055,9 @@ public final class TownNpcs {
                 Map.Entry<Resident, Location> move = it.next();
                 for (Standing standing : LOADED.values()) {
                     Wish other = wishes.get(standing.resident);
-                    if (standing.resident == move.getKey() || other == null || other.at() == null || !standing.villager.isValid()) continue;
+                    if (standing.resident == move.getKey() || other == null || !standing.villager.isValid()) continue;
+                    // who merely stays where they are does not block; who is to leave town but is held by a talk still stands there
+                    if (other.at() == null && !other.gone()) continue;
                     if (at(standing.villager.getLocation(), move.getValue()) && !moves.containsKey(standing.resident)) {
                         it.remove();
                         changed = true;
@@ -1152,7 +1190,9 @@ public final class TownNpcs {
         List<Player> players = world.getPlayers();
         List<double[]> eyes = new ArrayList<>(players.size());
         for (Player player : players) {
-            if (player.getGameMode() == GameMode.SPECTATOR || player.isInvisible() || player.isDead()) continue;
+            // nor an admin hidden with /spec: nobody would see what the villagers look at
+            if (player.getGameMode() == GameMode.SPECTATOR || player.isInvisible() || player.isDead()
+                    || SpecCommand.getSpecMode(player.getUniqueId())) continue;
             Location eye = player.getEyeLocation();
             eyes.add(new double[]{eye.getX(), eye.getY(), eye.getZ()});
         }

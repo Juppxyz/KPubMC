@@ -13,6 +13,7 @@ import org.bukkit.entity.Villager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.Main;
+import xyz.jupp.minecraft.cache.CacheHandler;
 import xyz.jupp.minecraft.database.Database;
 import xyz.jupp.minecraft.economy.Taxes;
 import xyz.jupp.minecraft.inventory.MainThread;
@@ -73,7 +74,7 @@ public final class Rumours {
 
     private enum Sort { TRUE, LIE, GOSSIP }
 
-    private record Team(String name, int points, int members, long created) {}
+    private record Team(String id, String name, int points, int members, long created) {}
 
     private record Person(UUID uuid, int money, int deaths, boolean wanted, long created) {}
 
@@ -122,9 +123,10 @@ public final class Rumours {
         buyer.busy = true;
         Set<UUID> hidden = hidden();
         boolean morpheus = BlackMarketHandler.isOpen();
+        String team = teamOf(player);
         try {
             Tasks.async(() -> {
-                Sale sale = sell(uuid, buyer.recent, hidden, morpheus);
+                Sale sale = sell(uuid, team, buyer.recent, hidden, morpheus);
                 boolean scheduled = MainThread.run(() -> {
                     buyer.busy = false;
                     buyer.next = System.currentTimeMillis() + GAP_MILLIS;
@@ -143,6 +145,11 @@ public final class Rumours {
             // the plugin is stopping: no worker any more
             buyer.busy = false;
         }
+    }
+
+    // the buyer's own team is no news to them: they know its numbers, a lie about it would give itself away (main thread)
+    private static @Nullable String teamOf(Player player) {
+        return CacheHandler.getInstance().getPlayerInCache(player).getTeamID();
     }
 
     // admins are no news: their accounts and deaths are tests (main thread: the operator list is the server's)
@@ -175,7 +182,7 @@ public final class Rumours {
 
     private record Sale(String text, boolean paid) {}
 
-    private static Sale sell(UUID buyer, Deque<String> recent, Set<UUID> hidden, boolean morpheus) {
+    private static Sale sell(UUID buyer, @Nullable String team, Deque<String> recent, Set<UUID> hidden, boolean morpheus) {
         TownTexts.Rumours texts = TownTexts.rumours();
         try {
             if (!Taxes.payFee(buyer, PRICE)) return new Sale(any(texts.broke(), "Zehn Schilling auf dem Konto, sonst gibt es kein Extrablatt."), false);
@@ -184,7 +191,7 @@ public final class Rumours {
             return new Sale("Warte, mir sind die Blätter runtergefallen. Komm gleich noch mal.", false);
         }
         try {
-            Told told = tell(buyer, recent, hidden, morpheus, texts);
+            Told told = tell(buyer, team, recent, hidden, morpheus, texts);
             if (told != null) {
                 recent.addLast(told.key());
                 while (recent.size() > REMEMBERED) recent.pollFirst();
@@ -207,14 +214,17 @@ public final class Rumours {
     }
 
     // one rumour: gossip now and then, otherwise news, true or not; whatever is not to be had falls back to the next
-    private static @Nullable Told tell(UUID buyer, Collection<String> recent, Set<UUID> hidden, boolean morpheus, TownTexts.Rumours texts) {
+    private static @Nullable Told tell(UUID buyer, @Nullable String team, Collection<String> recent, Set<UUID> hidden, boolean morpheus,
+                                       TownTexts.Rumours texts) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Told told = null;
         if (random.nextInt(100) >= GOSSIP_PERCENT) {
             Facts known = facts();
             boolean lie = random.nextInt(100) < LIE_PERCENT;
-            told = news(lie ? Sort.LIE : Sort.TRUE, known, buyer, recent, hidden, morpheus, texts);
-            if (told == null) told = news(lie ? Sort.TRUE : Sort.LIE, known, buyer, recent, hidden, morpheus, texts);
+            told = news(lie ? Sort.LIE : Sort.TRUE, known, buyer, team, recent, hidden, morpheus, texts);
+            // a lie with nothing to tell may become the truth, but the truth never becomes a lie: on a young server with
+            // hardly anything true to tell she would otherwise lie in almost every Extrablatt (gossip instead)
+            if (told == null && lie) told = news(Sort.TRUE, known, buyer, team, recent, hidden, morpheus, texts);
         }
         if (told == null) told = gossip(recent, texts);
         if (told == null) {
@@ -235,10 +245,10 @@ public final class Rumours {
     }
 
     // a piece of news of that sort: first a kind that has something to tell, then one of its subjects
-    private static @Nullable Told news(Sort sort, Facts known, UUID buyer, Collection<String> recent, Set<UUID> hidden, boolean morpheus,
-                                       TownTexts.Rumours texts) {
+    private static @Nullable Told news(Sort sort, Facts known, UUID buyer, @Nullable String team, Collection<String> recent, Set<UUID> hidden,
+                                       boolean morpheus, TownTexts.Rumours texts) {
         Map<String, List<Story>> byKind = new java.util.LinkedHashMap<>();
-        for (Story story : stories(sort, known, buyer, hidden, morpheus, texts)) {
+        for (Story story : stories(sort, known, buyer, team, hidden, morpheus, texts)) {
             if (recent.contains(story.key()) || texts.kinds().getOrDefault(story.kind(), List.of()).isEmpty()) continue;
             byKind.computeIfAbsent(story.kind(), kind -> new ArrayList<>()).add(story);
         }
@@ -251,6 +261,7 @@ public final class Rumours {
             Story story = candidates.remove(random.nextInt(candidates.size()));
             if (candidates.isEmpty()) kinds.remove(kind);
             String subject = story.team();
+            if (story.kind().equals("wanted") && !stillWanted(story.person())) continue;
             if (story.person() != null) {
                 subject = Bukkit.getOfflinePlayer(story.person()).getName();
                 if (subject == null) continue;
@@ -263,21 +274,33 @@ public final class Rumours {
         return null;
     }
 
-    // everything of that sort she could tell right now (without the buyer themself and without the admins)
-    private static List<Story> stories(Sort sort, Facts known, UUID buyer, Set<UUID> hidden, boolean morpheus, TownTexts.Rumours texts) {
+    // blocking: whether the player is wanted right now (the facts are read every few minutes; a lie would send hunters)
+    private static boolean stillWanted(UUID player) {
+        Boolean wanted = Database.queryOne("SELECT is_wanted AND NOT jail AND (jail_end = 0 OR jail_end > ?) FROM players WHERE uuid = ?",
+                row -> row.getBoolean(1), System.currentTimeMillis(), player);
+        return wanted != null && wanted;
+    }
+
+    // everything of that sort she could tell right now (without the buyer themself, their team and the admins)
+    private static List<Story> stories(Sort sort, Facts known, UUID buyer, @Nullable String own, Set<UUID> hidden, boolean morpheus,
+                                       TownTexts.Rumours texts) {
         boolean truth = sort == Sort.TRUE;
         long now = System.currentTimeMillis();
         List<Story> stories = new ArrayList<>();
 
-        // Morpheus: where he really is, or the opposite
-        stories.add(new Story(morpheus == truth ? "morpheus_here" : "morpheus_away", "", null, sort));
+        // Morpheus: where he really is, or the opposite. Whether she lies about him is settled once per buyer and hour, not
+        // per purchase: otherwise one buyer hears "he has wares" and "he has nothing" seconds apart
+        long mixed = (buyer.getMostSignificantBits() ^ buyer.getLeastSignificantBits()) + (now / 3_600_000L) * 0x9E3779B97F4A7C15L;
+        mixed = (mixed ^ (mixed >>> 33)) * 0xff51afd7ed558ccdL;
+        boolean liesAboutMorpheus = Math.floorMod(mixed ^ (mixed >>> 33), 100L) < LIE_PERCENT;
+        if (liesAboutMorpheus != truth) stories.add(new Story(morpheus == truth ? "morpheus_here" : "morpheus_away", "", null, sort));
 
         List<Team> teams = known.teams();
         Set<String> names = new HashSet<>();
         for (Team team : teams) names.add(team.name().toLowerCase(java.util.Locale.ROOT));
         if (truth) {
             for (Team team : teams) {
-                if (now - team.created() < NEW_TEAM_MILLIS) stories.add(new Story("team_new", team.name(), null, sort));
+                if (now - team.created() < NEW_TEAM_MILLIS && !team.id().equals(own)) stories.add(new Story("team_new", team.name(), null, sort));
             }
         } else {
             // a team nobody ever founded
@@ -295,14 +318,14 @@ public final class Rumours {
             Team team = byPoints.get(i);
             boolean top = i < 3 && team.points() >= POINTS_FROM && team.points() > byPoints.get(byPoints.size() / 2).points();
             boolean low = i >= Math.max(3, byPoints.size() / 2) && team.points() < POINTS_FROM;
-            if (truth ? top : low) stories.add(new Story("team_points", team.name(), null, sort));
+            if ((truth ? top : low) && !team.id().equals(own)) stories.add(new Story("team_points", team.name(), null, sort));
         }
         List<Team> bySize = teams.stream().sorted(Comparator.comparingInt(Team::members).reversed()).toList();
         for (int i = 0; i < bySize.size(); i++) {
             Team team = bySize.get(i);
             boolean top = i < 2 && team.members() >= BIG_TEAM_FROM && team.members() > bySize.get(bySize.size() / 2).members();
             boolean low = i >= Math.max(2, bySize.size() / 2) && team.members() < BIG_TEAM_FROM;
-            if (truth ? top : low) stories.add(new Story("team_big", team.name(), null, sort));
+            if ((truth ? top : low) && !team.id().equals(own)) stories.add(new Story("team_big", team.name(), null, sort));
         }
 
         List<Person> people = new ArrayList<>();
@@ -323,11 +346,16 @@ public final class Rumours {
             boolean low = i >= Math.max(5, byDeaths.size() / 2) && person.deaths() < DEATHS_FROM;
             if (truth ? top : low) stories.add(new Story("deaths", null, person.uuid(), sort));
         }
+        // "new here" is only news next to people who are not: the truth is someone who came more than two days after the one
+        // in the middle of the list (in a season's first days everybody is new, the players table starts empty)
+        long[] joined = people.stream().mapToLong(Person::created).sorted().toArray();
+        long middle = joined.length == 0 ? now : joined[joined.length / 2];
         for (Person person : people) {
             // who is wanted is only told when it is true: a lie would send hunters after someone who has done nothing
             if (truth && person.wanted()) stories.add(new Story("wanted", null, person.uuid(), sort));
             long here = now - person.created();
-            if (truth ? here < NEW_PLAYER_MILLIS : here > OLD_PLAYER_MILLIS) stories.add(new Story("newcomer", null, person.uuid(), sort));
+            boolean fresh = here < NEW_PLAYER_MILLIS && person.created() - middle > NEW_PLAYER_MILLIS;
+            if (truth ? fresh : here > OLD_PLAYER_MILLIS) stories.add(new Story("newcomer", null, person.uuid(), sort));
         }
         return stories;
     }
@@ -339,9 +367,9 @@ public final class Rumours {
         if (known != null && now - known.read() < FACTS_MILLIS) return known;
         // teams of one under a title (Söldner, Händler, Vagabund) are no teams to talk about
         List<Team> teams = Database.query("""
-                SELECT t.name, t.points, (SELECT COUNT(*) FROM team_members m WHERE m.team_id = t.team_id), t.created_at
+                SELECT t.team_id, t.name, t.points, (SELECT COUNT(*) FROM team_members m WHERE m.team_id = t.team_id), t.created_at
                 FROM teams t WHERE t.title IS NULL""",
-                row -> new Team(row.getString(1), row.getInt(2), row.getInt(3), row.getTimestamp(4).getTime()));
+                row -> new Team(row.getString(1), row.getString(2), row.getInt(3), row.getInt(4), row.getTimestamp(5).getTime()));
         List<Person> people = Database.query("""
                 SELECT uuid, money, deaths, is_wanted AND NOT jail AND (jail_end = 0 OR jail_end > ?), created_at
                 FROM players WHERE last_seen >= now() - make_interval(days => ?) ORDER BY last_seen DESC LIMIT 300""",
@@ -364,13 +392,14 @@ public final class Rumours {
         Set<UUID> hidden = hidden();
         boolean morpheus = BlackMarketHandler.isOpen();
         UUID self = sender instanceof Player player ? player.getUniqueId() : new UUID(0, 0);
+        String team = sender instanceof Player player ? teamOf(player) : null;
         Tasks.async(() -> {
             List<String> report = new ArrayList<>();
             List<String> told = new ArrayList<>();
             try {
                 TownTexts.Rumours texts = TownTexts.rumours();
                 for (int i = 0; i < count; i++) {
-                    Told one = tell(self, told, hidden, morpheus, texts);
+                    Told one = tell(self, team, told, hidden, morpheus, texts);
                     if (one == null) break;
                     told.add(one.key());
                     report.add((one.sort() == Sort.TRUE ? "§a(wahr) " : one.sort() == Sort.LIE ? "§c(gelogen) " : "§7(Klatsch) ") + "§f" + one.text());

@@ -246,7 +246,8 @@ public final class TownAdminView implements InventoryHolder {
         }
         if (!counts.isEmpty()) lore.add("§7Nur an: " + listed(counts));
         // two at one fixed place: only one of them can stand there
-        Resident shares = resident.wanders() && !TownNpcs.inRound(resident) ? TownNpcs.sharesHome(resident) : null;
+        // a keeper's stall counts too: of two put into each other only one stands there (and only that one closes at night)
+        Resident shares = !resident.wanders() || !TownNpcs.inRound(resident) ? TownNpcs.sharesHome(resident) : null;
         if (shares != null) lore.add("§cFester Platz doppelt belegt (mit " + shares.name() + ")");
         if (action != null) {
             lore.add("");
@@ -689,6 +690,8 @@ public final class TownAdminView implements InventoryHolder {
                     return;
                 }
                 player.sendMessage(Main.getChatPrefix() + who.color() + who.name() + " §fsteht jetzt hier." + placedNote(who));
+                String crowded = sharedPlaceNote(who);
+                if (crowded != null) player.sendMessage(Main.getChatPrefix() + crowded);
                 show(player, page, who);
             }
             case SLOT_VISIT -> {
@@ -880,6 +883,17 @@ public final class TownAdminView implements InventoryHolder {
         List<String> names = new ArrayList<>();
         for (String name : TownNpcs.choice(resident)) names.add("§e" + name + (TownNpcs.rests(resident, name) ? " §7(ruht)" : ""));
         return String.join("§7, ", names);
+    }
+
+    /**
+     * A warning after a resident was placed into another one's fixed place (closer than a villager is wide): only one of
+     * them can stand there. Null if the place is free. For {@code /dorf spawn} and the menu.
+     */
+    public static @Nullable String sharedPlaceNote(@NotNull Resident who) {
+        Resident other = TownNpcs.sharesHome(who);
+        if (other == null) return null;
+        return "§cAchtung: §7" + other.name() + " steht fast genau hier. Nur einer von beiden kann dort stehen; stell " + who.name()
+                + " einen Schritt weiter weg (Seite an Seite geht, ineinander nicht).";
     }
 
     /** What a spot is for, in a few words. */

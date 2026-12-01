@@ -562,6 +562,8 @@ public final class BankView implements InventoryHolder {
             case BankLog.BOUNTY -> "Kopfgeld" + (entry.note() == null ? "" : " für " + entry.note());
             case BankLog.PLEDGE -> "Kopfgeld ausgesetzt auf " + names.getOrDefault(entry.note(), "?");
             case BankLog.PLEDGE_REFUND -> "Kopfgeld zurück (" + names.getOrDefault(entry.note(), "?") + ")";
+            case BankLog.TOWN_BUY -> "Stadt: " + townShop(entry.note());
+            case BankLog.TOWN_REFUND -> "Stadt erstattet: " + townShop(entry.note());
             case "TAX_DEATH_TAX" -> "Todessteuer";
             case "TAX_NETHER_TAX" -> "Nether-Steuer";
             case "TAX_FEES" -> "Gebühr";
@@ -571,6 +573,12 @@ public final class BankView implements InventoryHolder {
             default -> kind;
         };
         return Component.text(text, NamedTextColor.GRAY);
+    }
+
+    // a town shop's name from its key (a shop that is gone since keeps its key)
+    private static String townShop(@Nullable String key) {
+        xyz.jupp.minecraft.town.Shop shop = xyz.jupp.minecraft.town.Shops.get(key);
+        return shop != null ? shop.title() : key == null ? "?" : key;
     }
 
     private static Component line(String legacy) {

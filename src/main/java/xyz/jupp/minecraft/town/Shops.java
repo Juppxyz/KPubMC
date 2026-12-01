@@ -89,6 +89,10 @@ public final class Shops {
         if (Nomad.isTaskGood(offer.pricedAs()) && Market.get(offer.pricedAs()) == null) {
             return "Nomad asks for it in contracts and the shop has no price to hold it to";
         }
+        // the Händler has it only as an offer of the day now and then: a stall would be the steady source for contracts
+        if (Nomad.isTaskGood(offer.pricedAs()) && !Market.get(offer.pricedAs()).core()) {
+            return "Nomad asks for it in contracts and the shop has it only on some days";
+        }
         // priced as something else (raw iron as iron ingots): the price holds, but the piece itself fills a contract
         // that could only be mined until now, and a team can collect it over several days
         if (offer.material() != offer.pricedAs() && Nomad.isTaskGood(offer.material()) && Market.get(offer.material()) == null) {
@@ -100,14 +104,17 @@ public final class Shops {
 
     /*
      * The saloon: cheap drinks that mostly make things worse, taxed. Each of the two keepers has a beer on the board
-     * every day (the owner: there has to be beer somewhere, always) and two drinks of the rotation.
+     * every day (the owner: there has to be beer somewhere, always) and two drinks of the rotation. The beer is
+     * enough for a full spawn: a hundred players can each have their six without the barrel running dry.
      */
+
+    private static final int BEER_STOCK = 600;
 
     private static void saloon() {
         register("saloon_wanda", "Saloon", Material.POTION, List.of("§7Bier und Wandas harte Sachen.", "§7Auf eigene Gefahr."), 3, 3,
                 new Pool(TaxClass.STANDARD, 30, 5)
                         .always("helles", brew("§6Klotzscher Helles", 0xE3A72F, "Frisch gezapft. Geht immer.",
-                                effect(PotionEffectType.NAUSEA, 6), effect(PotionEffectType.SLOWNESS, 10)), 10, 60, 6)
+                                effect(PotionEffectType.NAUSEA, 6), effect(PotionEffectType.SLOWNESS, 10)), 10, BEER_STOCK, 6)
                         .add("korn", brew("§eKlotzscher Korn", 0xE8D9A0, "Brennt zweimal.",
                                 effect(PotionEffectType.NAUSEA, 12), effect(PotionEffectType.SLOWNESS, 20)), 15)
                         .add("feuerwasser", brew("§6Feuerwasser", 0xD9541E, "Löscht den Durst, nicht das Feuer.",
@@ -122,7 +129,7 @@ public final class Shops {
         register("saloon_knut", "Saloon", Material.HONEY_BOTTLE, List.of("§7Bier und Knuts Mischungen.", "§7Jede ein Experiment."), 3, 3,
                 new Pool(TaxClass.STANDARD, 30, 5)
                         .always("kellerbier", brew("§eKnuts Kellerbier", 0xB8791F, "Trüb, aber ehrlich.",
-                                effect(PotionEffectType.NAUSEA, 6), effect(PotionEffectType.HUNGER, 12)), 10, 60, 6)
+                                effect(PotionEffectType.NAUSEA, 6), effect(PotionEffectType.HUNGER, 12)), 10, BEER_STOCK, 6)
                         .add("huepfbrause", brew("§aHüpfbrause", 0x7ED957, "Kribbelt in den Beinen.",
                                 effect(PotionEffectType.JUMP_BOOST, 45, 2), effect(PotionEffectType.NAUSEA, 5)), 25)
                         .add("schwebeschnaps", brew("§bSchwebeschnaps", 0xBFE9FF, "Hebt die Stimmung. Und dich.",
@@ -278,7 +285,9 @@ public final class Shops {
                                 enchant(Enchantment.LURE, 1)), 160, 3, 1)
                         .add("gluecksangel", crafted(Material.FISHING_ROD, "§3Glücksangel", "Zieht öfter etwas Gutes aus dem Wasser.", null,
                                 enchant(Enchantment.LUCK_OF_THE_SEA, 1)), 180, 3, 1)
-                        .rare("axolotl", "Axolotleimer", plain(Material.AXOLOTL_BUCKET, 1), 300, 2, 1));
+                        // the Händler has the axolotl as a spawn egg for far more: here one bucket a day for everyone, at a
+                        // price near it (the owner, 2026-11-30)
+                        .rare("axolotl", "Axolotleimer", plain(Material.AXOLOTL_BUCKET, 1), 1750, 1, 1));
     }
 
 
@@ -319,7 +328,6 @@ public final class Shops {
         register("baeckerei", "Bäckerei", Material.BREAD, List.of("§7Frisch aus dem Ofen.", "§7Wer früh kommt, kriegt das meiste."), 2, 3,
                 new Pool(TaxClass.BASIC, 24, 4)
                         .add("brot", "Brot", plain(Material.BREAD, 8), 23)
-                        .add("kekse", "Keks", plain(Material.COOKIE, 8), 23)
                         .add("kuerbiskuchen", "Kürbiskuchen", plain(Material.PUMPKIN_PIE, 4), 30)
                         .add("ofenkartoffel", "Ofenkartoffel", plain(Material.BAKED_POTATO, 8), 23)
                         .add("brezel", named(Material.BREAD, 4, "§6Laugenbrezel", "Noch warm."), 14)
@@ -363,10 +371,10 @@ public final class Shops {
                         .add("regal", "Bücherregal", plain(Material.BOOKSHELF, 2), 80, 6, 2)
                         .add("federn", "Feder", plain(Material.FEATHER, 16), 30)
                         .add("bote", journal("§fKlotzscher Bote", "Die Zeitung der Stadt.", "Klotzscher Bote", "Theobald", List.of(
-                                "KLOTZSCHER BOTE\nZeitung für Stadt\nund Umland\n\nErscheint, sobald\ngenug passiert ist.\n\nHerausgeber:\nTheobald, Druckerei\n\nWas hier steht,\nist geprüft. Alles\nandere ist Gerede.",
-                                "BEKANNTMACHUNG\n\nWer nachts vor die\nStadt geht, nimmt\nLicht und Schwert\nmit. Die Ärztin\ndankt.\n\nIN EIGENER SACHE\nWoher Fritzi ihr\nExtrablatt hat,\nfragt sich auch\ndie Druckerei.",
+                                "KLOTZSCHER BOTE\nZeitung für Stadt\nund Umland\n\nErscheint, sobald\ngenug passiert ist.\n\nHerausgeber:\nTheobald, Druckerei\n\nWas hier steht,\nist gesetzt und\ngegengelesen.",
+                                "BEKANNTMACHUNG\n\nWer nachts vor die\nStadt geht, nimmt\nLicht und Schwert\nmit. Die Ärztin\ndankt.\n\nIN EIGENER SACHE\nWoher Fritzi ihr\nExtrablatt hat,\nweiß nur Fritzi.",
                                 "KLEINANZEIGEN\n\nProf. Balduin:\nWundertinkturen.\nWirken garantiert.\nMeistens.\n\nGustav, Meister:\nStiefel nach Maß.\nPreis steht fest.\n\nHedda: Pflanzen\nnur in gute Hände.",
-                                "Wanda, Saloon:\nAngeschrieben\nwird nicht.\n\nKasimir nimmt Maß,\nrein vorsorglich.\nBis bald.\n\nSPRUCH ZUM SCHLUSS\nGerüchte laufen,\nGedrucktes bleibt.")), 8, 24, 2));
+                                "Wanda, Saloon:\nAngeschrieben\nwird nicht.\n\nKasimir nimmt Maß,\nrein vorsorglich.\nBis bald.\n\nSPRUCH ZUM SCHLUSS\nErst lesen,\ndann reden.")), 8, 24, 2));
 
         // healing and regeneration only here, a few a day; soups and the golden apple at the shop's price
         register("praxis", "Arztpraxis", Material.GLISTERING_MELON_SLICE, List.of("§7Was dich wieder auf die Beine bringt.", "§7Vorsicht wäre billiger gewesen."), 1, 3,
@@ -377,7 +385,7 @@ public final class Shops {
                         .add("wurfheilung", "Wurftrank der Heilung", potion(Material.SPLASH_POTION, PotionType.HEALING), 110, 5, 1)
                         .with(TaxClass.BASIC, 12, 2)
                         .add("pilzsuppe", "Pilzsuppe", plain(Material.MUSHROOM_STEW, 1), 15)
-                        .add("eintopf", "Kanincheneintopf", plain(Material.RABBIT_STEW, 1), 40)
+                        .add("eintopf", named(Material.RABBIT_STEW, 1, "§6Kanincheneintopf", "Nach Adelheids Rezept."), 40)
                         .add("kraftbruehe", stew("§aKraftbrühe", "Nach altem Hausrezept.", effect(PotionEffectType.REGENERATION, 8)), 28)
                         .add("milch", "Milcheimer", plain(Material.MILK_BUCKET, 1), 40)
                         .add("hustensaft", named(Material.HONEY_BOTTLE, 1, "§eHustensaft", "Hilft gegen Gift. Und gegen Husten."), 25)

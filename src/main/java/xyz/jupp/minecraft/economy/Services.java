@@ -231,13 +231,18 @@ public final class Services {
     }
 
     /** Damage points of a repairable item, 0 if it cannot be repaired here (undamaged, no durability, plugin items). */
+    // the key the town's shops mark their goods with (town.Goods.MARK)
+    private static final String TOWN_MARK = "town";
+
     public static int repairDamage(@Nullable ItemStack item) {
         if (item == null || item.getType().isAir()) return 0;
         ItemMeta meta = item.getItemMeta();
         if (!(meta instanceof Damageable damageable) || !damageable.hasDamage()) return 0;
-        // custom items (bedrock breaker, flamethrower, ...) keep their durability as part of their balance
+        // custom items (bedrock breaker, flamethrower, ...) keep their durability as part of their balance; the mark of the
+        // town's shops (town.Goods: "town") is only on plain gear from Gustav, Bruno and Tjark, which repairs like any other
         String pluginNamespace = new NamespacedKey(Main.getInstance(), "custom").getNamespace();
-        if (meta.getPersistentDataContainer().getKeys().stream().anyMatch(key -> key.getNamespace().equals(pluginNamespace))) {
+        if (meta.getPersistentDataContainer().getKeys().stream()
+                .anyMatch(key -> key.getNamespace().equals(pluginNamespace) && !key.getKey().equals(TOWN_MARK))) {
             return 0;
         }
         return damageable.getDamage();

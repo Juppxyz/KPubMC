@@ -51,24 +51,33 @@ public final class TownTexts {
         /** a keeper after closing time, standing somewhere else than at the stall */
         OFF,
         /** what a keeper tells about tomorrow's wares after a round, with {wares} */
-        TIP
+        TIP,
+        /** a keeper after closing time who does not understand: nothing about the stall, the work or ordering */
+        OFF_DEFLECT,
+        /** a keeper after closing time who is hit */
+        OFF_HIT
     }
 
     public record Persona(@NotNull String about, @NotNull String persona, @NotNull String style, @NotNull List<String> topics) {}
 
     public record Hint(@NotNull String id, @NotNull String topic, @NotNull String text) {}
 
-    private static final Map<Kind, List<String>> DEFAULT_LINES = Map.of(
-            Kind.FIRST, List.of("Ein neues Gesicht! Willkommen in der Stadt, {name}."),
-            Kind.GREET, List.of("Na, {name}? Auch wieder da.", "Tag, {name}."),
-            Kind.CHAT, List.of("Ruhiger Tag heute.", "Man kommt ja zu nichts."),
-            Kind.DEFLECT, List.of("Hm. Da fragst du den Falschen.", "Darüber muss ich erst nachdenken."),
-            Kind.HIT, List.of("He! Lass das.", "Aua! Was soll das?"),
-            Kind.SHOP, List.of("Schau dich ruhig um."),
-            Kind.THANKS, List.of("Danke dir!"),
-            Kind.HINT, List.of("Hab ich neulich gehört: {hint}"),
-            Kind.OFF, List.of("Feierabend. Der Laden macht morgen früh wieder auf.", "Heute verkaufe ich nichts mehr. Morgen wieder."),
-            Kind.TIP, List.of("Unter uns: Morgen gibt es bei mir {wares}."));
+    // a keeper's own deflect and hit lines are written for the open stall (the oven, the barrel, "order something"):
+    // after closing time the keeper says one of the plain ones below unless they have "off_deflect"/"off_hit" lines
+    private static final Map<Kind, List<String>> DEFAULT_LINES = Map.ofEntries(
+            Map.entry(Kind.FIRST, List.of("Ein neues Gesicht! Willkommen in der Stadt, {name}.")),
+            Map.entry(Kind.GREET, List.of("Na, {name}? Auch wieder da.", "Tag, {name}.")),
+            Map.entry(Kind.CHAT, List.of("Ruhiger Tag heute.", "Man kommt ja zu nichts.")),
+            Map.entry(Kind.DEFLECT, List.of("Hm. Da fragst du den Falschen.", "Darüber muss ich erst nachdenken.")),
+            Map.entry(Kind.HIT, List.of("He! Lass das.", "Aua! Was soll das?")),
+            Map.entry(Kind.SHOP, List.of("Schau dich ruhig um.")),
+            Map.entry(Kind.THANKS, List.of("Danke dir!")),
+            Map.entry(Kind.HINT, List.of("Hab ich neulich gehört: {hint}")),
+            Map.entry(Kind.OFF, List.of("Feierabend. Der Laden macht morgen früh wieder auf.", "Heute verkaufe ich nichts mehr. Morgen wieder.")),
+            Map.entry(Kind.TIP, List.of("Unter uns: Morgen gibt es bei mir {wares}.")),
+            Map.entry(Kind.OFF_DEFLECT, List.of("Hm. Da fragst du den Falschen.", "Feierabend ist Feierabend, da denk ich an nichts Schweres.",
+                    "Da bin ich überfragt, ehrlich.")),
+            Map.entry(Kind.OFF_HIT, List.of("He! Lass das.", "Aua! Nicht mal nach Feierabend hat man seine Ruhe.", "Was soll das? Ich hab frei!")));
 
     /**
      * The texts of Fritzi's Extrablatt (rumors.json): per kind of news its sentences ({team} or {player} is filled in),

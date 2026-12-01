@@ -23,6 +23,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.cache.TeamCacheObject;
 import xyz.jupp.minecraft.team.Teams;
+import xyz.jupp.minecraft.town.TownNpcs;
 import xyz.jupp.minecraft.utils.ClaimedAreaHelper;
 import xyz.jupp.minecraft.utils.Locations;
 
@@ -71,6 +72,8 @@ public class MobLimiterListener implements Listener {
         Entity entity = event.getEntity();
         // the invisible end of an admin's fence lead (FenceLeashListener), marked before it spawns
         if (FenceLeashListener.isAnchor(entity)) return;
+        // a villager of the town, marked before it spawns: a crowd of players at the spawn must not keep them away
+        if (TownNpcs.of(entity) != null) return;
         EntityType entityType = event.getEntityType();
         Location location = entity.getLocation();
 

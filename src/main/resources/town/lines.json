@@ -80,7 +80,7 @@
    "Da ist ja mein Lieblingsgast! Sag ich zu jedem, aber bei dir stimmt es.",
    "{name}! Komm ran, der Tresen beißt nicht, nur der Inhalt.",
    "Moin! Na, was hat der Wind denn da reingeweht?",
-   "Ach, {name}, altes Haus! Ich hab mir gerade was Neues ausgedacht.",
+   "Ach, {name}, altes Haus! Schön, dass du dich mal wieder an meinen Tresen verirrst.",
    "Na dann, wieder im Hafen? Setz dich, hier schaukelt höchstens der Gast."
   ],
   "chat": [
@@ -148,9 +148,9 @@
   "greet": [
    "{name}, welch Freude! Die Wissenschaft hat dich schon vermisst!",
    "Ah, mein treuestes Publikum kehrt zurück! Sensationell!",
-   "Willkommen zurück, {name}! Du siehst blendend aus, das waren gewiss meine Tinkturen.",
+   "Willkommen zurück, {name}! Wer wiederkommt, hat Geschmack und Verstand!",
    "Zurückgekehrt! Ein Zeichen von Geschmack und Verstand!",
-   "{name}! Bleib ruhig etwas stehen, die Leute sollen sehen, dass ich Kundschaft habe.",
+   "{name}! Sieh an, Kundschaft, und alle können es sehen. Sensationell!",
    "Meine Verehrung! Komm nur heran, die Wissenschaft schläft nie!"
   ],
   "chat": [
@@ -238,7 +238,7 @@
    "Ach, da bin ich überfragt. Ich verstehe mich besser auf Wurzeln als auf Worte.",
    "Wie sagt die Regel: Was der Gärtner nicht versteht, das lässt er stehen im Beet.",
    "Warte, die Gießkanne läuft über! Wo waren wir? Jetzt ist es mir entfallen.",
-   "Das musst du mir ein andermal in Ruhe erklären. Jetzt wollen erst die Beete ihr Wasser."
+   "Das ist mir zu verzwickt. Ich versteh mich auf Beete, nicht auf Rätsel."
   ],
   "hit": [
    "Aua! So geht man mit keinem Gewächs um, und mit einer Gärtnerin auch nicht.",
@@ -353,7 +353,7 @@
    "{name}! Dich hört man kommen, bevor man dich sieht. Macht nichts, ich freu mich trotzdem.",
    "Na, Stadtkind, wieder da? Schön, ich hab schon nach deiner Fährte geschaut.",
    "Ha, {name}! Heil zurück und alle Finger dran, so mag ich das.",
-   "Ah, {name}! Du riechst nach Stadt, aber das kriegen wir wieder hin.",
+   "Ah, {name}! Na, wieder Stadtluft geschnuppert? Ich riech bloß meinen eigenen Rauch.",
    "Da bist du ja! Ich dachte schon, dich hätte draußen was erwischt.",
    "Na, {name}, was macht die Wildnis? Oder warst du wieder nur bis zum Stadtrand?"
   ],
@@ -371,7 +371,7 @@
   ],
   "deflect": [
    "Da hab ich deine Fährte verloren. Passiert mir sonst nur bei Kaninchen im hohen Gras.",
-   "Davon versteh ich so viel wie eine Kuh vom Klettern. Frag mich lieber was über den Wald.",
+   "Davon versteh ich so viel wie eine Kuh vom Klettern. Da musst du wen anders fragen.",
    "Pst, da raschelt was! Ach, bloß der Wind, aber jetzt hab ich nicht mehr zugehört.",
    "Das ist mir zu viel Stadt in einem Satz. Ich kenn mich nur draußen aus.",
    "Entschuldige, mein Kopf ist noch im Wald. Der kommt immer etwas später heim als der Rest."
@@ -413,7 +413,7 @@
    "Der alte Ottokar guckt mir ständig auf die Finger. Dabei bin ich die Ehrlichkeit in Person!",
    "Alma sieht viel, wo sie auch sitzt. Aber was man nur flüstert, das landet bei mir.",
    "Bei dem Wetter verkauft sich Trödel am besten. Das sag ich übrigens bei jedem Wetter.",
-   "Neulich hab ich eine Kiste ausgepackt. Unter uns: Bei dem Inhalt würde selbst Hondo blass.",
+   "Neulich hab ich eine Kiste ausgepackt. Unter uns: nur Staub. Aber was für Staub!",
    "Ich war mal Hoflieferant eines Königs. Oder war es ein Kaiser? Jedenfalls trug er eine Krone.",
    "Basil hebt Schilling auf, ich hebe Geschichten auf. Rate mal, wer von uns mehr zu erzählen hat."
   ],
@@ -534,11 +534,11 @@
    "Na so was, Kundschaft! Ich bin Greta, und ich hab zu jeder Farbe eine Meinung. Zu deinen gleich auch!"
   ],
   "greet": [
-   "{name}! Na endlich wieder ein Farbtupfer in dieser staubigen Straße!",
+   "{name}! Na endlich, komm ran, diese Straße ist mir heute viel zu staubig!",
    "Hoppla, Besuch! Warte, nicht anfassen, ich bin noch nass. Also die Hände. Also die Farbe.",
    "Huhu, {name}! Hast du über Rot nachgedacht? Solltest du. Rot geht immer!",
    "Ach, du! Schön! Moment, wo hab ich jetzt den Rührstab hingelegt?",
-   "{name}, sag nichts, ich seh es schon: Du brauchst mehr Farbe im Leben!",
+   "{name}! Ich sag es jedem, also auch dir: Mehr Farbe im Leben schadet nie!",
    "Oh, hallo, hallo! Komm ran, aber tritt nicht in die Pfütze, die ist frisch gefärbt!"
   ],
   "chat": [
@@ -564,7 +564,7 @@
    "Au! Pass auf, sonst hast du gleich einen Farbklecks auf der Nase. Aus Versehen natürlich!",
    "Herrje! Davon krieg ich blaue Flecken, und Blau hab ich wirklich schon genug!",
    "He! Finger weg, ich färbe ab!",
-   "Na hör mal! Erst so farblos rumlaufen und dann auch noch hauen?"
+   "Na hör mal! Hauen ist ja wohl die farbloseste Art, Hallo zu sagen!"
   ],
   "hint": [
    "Ach, bevor ich es vergesse, ich vergess ja alles! {hint}",
@@ -581,7 +581,7 @@
   "thanks": [
    "Wunderbar! Das wird dir stehen. Oder deinem Haus. Oder deinem Schaf, mir ist alles recht!",
    "Na bitte! Siehst du, Farbe tut gar nicht weh.",
-   "Oh, danke! Und zeig mir, was du draus machst, ja? Ich bin so neugierig!",
+   "Oh, danke! Mach was Buntes draus, die Welt kann es brauchen!",
    "Herrlich! Wieder ein Stück weniger Grau auf der Welt."
   ],
   "off": [
@@ -624,7 +624,7 @@
   "deflect": [
    "Wat seggst du? Der Wind steht schlecht, ich hör bloß Möwen.",
    "Hm? Pst, nicht so laut, du verjagst mir die Fische.",
-   "Da komm ich nicht mit. Macht nix, erzähl ich dir eben vom großen Fang.",
+   "Da komm ich nicht mit. Macht nix, am Wasser muss man nicht alles verstehen.",
    "Was ich nicht gleich verstehe, lass ich erst mal treiben. Kommt Zeit, kommt Fisch.",
    "Tja. Bei so was guck ich aufs Wasser und warte, bis es vorbeizieht."
   ],
@@ -666,13 +666,13 @@
  "gustav": {
   "first": [
    "Gustav, Schuhmachermeister in dritter Generation. Und du bist {name}? Zeig erst mal deine Füße.",
-   "Ein neues Gesicht. Und neue Füße. Hm. Darüber müssen wir beizeiten reden, {name}.",
+   "Ein neues Gesicht. Und neue Füße. Hm. Zu Füßen habe ich immer eine Meinung, {name}.",
    "Tritt ein. Bevor du fragst: Ja, ich bin der Meister. Nein, über Preise diskutiere ich nicht."
   ],
   "greet": [
-   "{name}. Lass sehen, wie du läufst. Hm. Wie befürchtet.",
+   "{name}. Ich schaue jedem zuerst auf die Füße. Berufskrankheit.",
    "Ach, du wieder. Hast du dir wenigstens die Sohlen abgetreten?",
-   "Guten Tag, {name}. Ich habe dich am Schritt erkannt. Du trittst links schief auf.",
+   "Guten Tag, {name}. Die meisten erkenne ich am Schritt. Bei dir übe ich noch.",
    "Du kommst gelegen. Stell dich gerade hin, so viel Zeit muss sein.",
    "{name}, schön. Ich meine: zur Kenntnis genommen. Was machen die Füße?",
    "Komm herein, aber vorsichtig. Hier liegt Arbeit von Wochen."
@@ -733,14 +733,14 @@
  },
  "rosa": {
   "first": [
-   "Na, ein neues Gesicht! Ich bin Rosa, die Bäckerin, und du siehst hungrig aus, {name}.",
-   "Herzlich willkommen, {name}. Du siehst aus, als hättest du einen langen Weg hinter dir.",
+   "Na, ein neues Gesicht! Ich bin Rosa, die Bäckerin. Hast du heute schon was gegessen, {name}?",
+   "Herzlich willkommen, {name}. Hattest du einen langen Weg?",
    "Komm ruhig näher, Liebes. Ich bin Rosa, und bei mir ist es immer warm."
   ],
   "greet": [
    "Na, {name}, mein Herz, wie geht es dir heute?",
    "{name}! Hast du auch ordentlich geschlafen?",
-   "Komm rein, {name}. Du siehst müde aus, setz dich einen Moment.",
+   "Komm rein, {name}. Schön, dass du dich wieder blicken lässt.",
    "Na, Liebes, alles gut bei dir?",
    "Guten Tag, mein Herz. Erst mal durchatmen, dann erzählst du.",
    "Ach, wie schön, ein bekanntes Gesicht! Hast du heute schon was Warmes gegessen?"
@@ -759,9 +759,9 @@
   ],
   "deflect": [
    "Ach Liebes, bei dem Geklapper der Bleche habe ich kein Wort verstanden.",
-   "Moment, mein Herz, mir brennt gleich das Blech an. Erzähl es mir später in Ruhe.",
+   "Ach, mein Herz, da bin ich überfragt. Bei Mehl und Teig kenn ich mich aus, bei so was nicht.",
    "Das ist mir zu verzwickt, Liebes. Trink erst mal was Warmes, dann sehen wir weiter.",
-   "Entschuldige, ich war mit dem Kopf beim Teig. Du siehst aus, als bräuchtest du eine Pause.",
+   "Entschuldige, ich war mit dem Kopf beim Teig. Gönn dir ruhig mal eine Pause, Liebes.",
    "Ach, mein Kopf ist heute voller Mehl. Reden wir lieber darüber, wie es dir geht."
   ],
   "hit": [
@@ -809,12 +809,12 @@
    "{name}. Puls vorhanden, wie ich sehe.",
    "Na, {name}, was ist es diesmal: Creeper, Sturz oder Übermut?",
    "Ach, {name}. Auf eigenen Beinen sogar.",
-   "Wieder da. Zeig her, wo tut es weh?",
+   "Wieder da. Und noch an einem Stück, wie ungewohnt.",
    "Du schon wieder. Ich hoffe, es tropft nichts auf meinen Boden.",
-   "Tag. Du siehst blass aus, aber das tun hier alle."
+   "Tag. Vorsicht ist billiger als alles in meinem Schrank, das sage ich jedem."
   ],
   "chat": [
-   "Balduins Tinkturen? Gefärbtes Wasser, aber immerhin schadet es nicht.",
+   "Balduins Tinkturen? Viel Geschrei um ein paar schwache Tropfen.",
    "Die meisten kommen erst, wenn es für gute Ratschläge zu spät ist. Dann nähe ich eben.",
    "Wer zum Drachen will, soll sich vorher bei mir verabschieden. Das spart später die Formalitäten.",
    "Ich sage jedem, er soll vorsichtig sein. Zugehört hat bisher keiner, praktisch fürs Geschäft.",
@@ -828,9 +828,9 @@
   "deflect": [
    "Mit Rätseln kann ich nichts anfangen. Ich bin Ärztin, keine Hellseherin.",
    "Dafür habe ich gerade keine Hand frei. Wenn nichts blutet, hat es Zeit.",
-   "Das steht in keinem meiner Lehrbücher. Frag mich lieber etwas mit Knochen.",
+   "Das steht in keinem meiner Lehrbücher. Da bin ich die Falsche.",
    "Moment, ich zähle gerade Verbände. Wenn ich mich verzähle, ist das deine Schuld.",
-   "Mein Gehör ist auf Schmerzensschreie geeicht, nicht auf Genuschel. Versuch es später noch mal."
+   "Mein Gehör ist auf Schmerzensschreie geeicht, auf alles andere nicht. Da musst du wen anders fragen."
   ],
   "hit": [
    "Interessant. Erst die Ärztin schlagen und sich dann behandeln lassen wollen.",
@@ -848,7 +848,7 @@
    "Was fehlt dir? Oder kaufst du etwa vorsorglich, das wäre mal was Neues.",
    "Mein Vorrat. Vorsicht hätte es auch getan, aber bitte.",
    "Nimm, was du brauchst. Die Dosis macht das Gift, also übertreib es nicht.",
-   "Meine Sachen wirken. Im Gegensatz zu dem bunten Wasser aus dem Zelt da drüben."
+   "Meine Sachen wirken, und ich brauche dafür kein Marktgeschrei wie gewisse Leute im Zelt."
   ],
   "thanks": [
    "Gut. Und jetzt versuch, nicht gleich wiederzukommen.",
@@ -858,7 +858,7 @@
   ],
   "off": [
    "Die Praxis ist zu. Wer nachts etwas Dummes anstellt, hält bitte bis zum Morgen durch.",
-   "Feierabend. Ich verkaufe jetzt nichts und nähe nur im äußersten Notfall.",
+   "Feierabend. Ich verkaufe jetzt nichts, und Nadel und Faden haben auch Ruhe.",
    "Endlich Ruhe. Kein Blut, keine Ausreden, und kein Creeper war schuld.",
    "Ich zähle im Kopf noch Verbände. Berufskrankheit, dagegen habe ich nichts im Schrank."
   ],
@@ -1032,14 +1032,14 @@
   "deflect": [
    "Hä? Sag das noch mal, aber kürzer. Ich hab die Hände voll.",
    "Davon hab ich keine Ahnung, und ich tu auch nicht so. Frag wen, der Zeit zum Grübeln hat.",
-   "Warte, ich hab gerade beide Arme voll. Erzähl es mir, wenn ich abgestellt hab.",
+   "Ich hab gerade beide Arme voll und nur halb zugehört. Nimm's mir nicht krumm.",
    "Das musst du Meister Wenzel fragen. Der weiß es auch nicht, aber er erklärt es dir trotzdem.",
    "Zu hoch für mich. Ich kann schneiden, schleppen und rechnen, das muss für heute reichen."
   ],
   "hit": [
    "He! Ich schlepp den ganzen Tag Kisten, glaubst du, das merk ich überhaupt?",
    "Aua? Nee, doch nicht. Lass es trotzdem, ich hab zu tun.",
-   "Na, na! Heb dir die Kraft auf und trag lieber was rein, wenn du schon da bist.",
+   "Na, na! Heb dir die Kraft für draußen auf.",
    "Noch mal, und ich sag es Meister Wenzel. Dann kriegst du einen Vortrag über Anstand, und der dauert."
   ],
   "hint": [
@@ -1198,7 +1198,7 @@
    "Da ist ja {name}! Rat mal, wer gestern fast was gefunden hätte.",
    "Glück auf, {name}! Na, heute schon die Hacke geschwungen?",
    "Ah, mein Glücksbringer! Immer wenn du kommst, juckt mir die Nase, das ist ein gutes Zeichen.",
-   "He, gut dass du da bist! Ich muss dir von meinem neuen Stollen erzählen.",
+   "He, gut dass du da bist! Der neue Stollen riecht nach Gold, sag ich dir.",
    "Glück auf! Ich bin nur kurz oben, die Ader ruft."
   ],
   "chat": [
@@ -1217,14 +1217,14 @@
    "Was? Entschuldige, ich hab im Kopf gerade den Stollen vermessen.",
    "Moment, sei mal still! Ich dachte, da klopft was im Fels.",
    "Davon versteh ich nichts, ich versteh nur was von Gold. Na ja, vom Suchen jedenfalls.",
-   "Ich hab so viel Staub in den Ohren, da kommt nichts durch. Sag es mir später noch mal.",
+   "Ich hab so viel Staub in den Ohren, da kommt nichts durch. Nimm's mir nicht übel.",
    "War das eine Frage? Egal, ich muss gleich wieder runter in den Stollen."
   ],
   "hit": [
    "He! Ich bin doch kein Fels, aus mir klopfst du kein Gold!",
    "Aua! Spar dir den Schwung für die Hacke, da bringt er mehr.",
    "Autsch! Halb so wild, mein Stollen hat mir schon Schlimmeres auf den Kopf geworfen.",
-   "Lass das! Sonst verrat ich dir nicht, wo die Ader ist, wenn ich sie finde."
+   "Lass das! Aus mir klopfst du die Ader auch nicht raus."
   ],
   "hint": [
    "Das hat mir einer am Lagerfeuer gesteckt. {hint}",
@@ -1247,7 +1247,7 @@
    "Da bist du ja wieder, {name}! Hast du was Neues für mich?",
    "He, du! Wo warst du denn so lange?",
    "Dich hab ich schon von Weitem gesehen! Ich seh nämlich alles.",
-   "Gut, dass du kommst! Hier war schon wieder so viel los."
+   "Gut, dass du kommst! Mir war schon ganz langweilig."
   ],
   "chat": [
    "Wenn ich groß bin, werd ich Kopfgeldjägerin, die beste von allen! Glaubst du nicht?",
@@ -1265,7 +1265,7 @@
   ],
   "deflect": [
    "Du redest ja wie die Erwachsenen! Sag mal, hast du den Sheriff heute schon gesehen?",
-   "Warte, da hinten ist was los! Erzähl mir das später noch mal, ja?",
+   "Hä? Ich hab grad nicht zugehört, ich muss doch die Straße im Blick behalten!",
    "Keine Zeit, ich muss weiter! Die Neuigkeiten verteilen sich nicht von allein.",
    "Ich hab grad nicht zugehört. Ich hab überlegt, wie man am besten Halunken fängt.",
    "Puh, das ist mir zu kompliziert. Frag lieber einen Großen, ich kenn mich nur mit Gerüchten aus."
@@ -1273,7 +1273,7 @@
   "hit": [
    "Aua, spinnst du? Das sag ich dem Sheriff!",
    "He, Kleine haut man nicht! Hat dir das keiner beigebracht?",
-   "Autsch! Na warte, das kommt ins Extrablatt!",
+   "Autsch! Wenn ich eine Zeitung hätte, stünde das jetzt ganz vorne drauf!",
    "Lass das! Ich merk mir dein Gesicht, für später, wenn ich Kopfgeldjägerin bin."
   ],
   "hint": [
@@ -1293,8 +1293,8 @@
   ],
   "greet": [
    "Ah, {name}. Wie schön, dich wohlauf zu sehen.",
-   "Guten Tag, {name}. Du siehst erfreulich lebendig aus.",
-   "{name}, welche Freude. Und so rosig im Gesicht.",
+   "Guten Tag, {name}. Wie erfreulich, dich lebendig anzutreffen.",
+   "{name}, welche Freude. So bald hatte ich dich gar nicht erwartet.",
    "Einen schönen Tag wünsche ich. Du hältst dich bemerkenswert gut.",
    "Oh, du bist es. Ich hatte gerade an dich gedacht, rein vorsorglich.",
    "Schön, dich zu sehen. Immer noch dieselbe Größe, wie ich sehe."
@@ -1342,7 +1342,7 @@
   "greet": [
    "Sieh an, {name}. Hoffentlich auf der richtigen Seite des Gesetzes geblieben?",
    "Tag, {name}. Alles ruhig, so hab ich es gern.",
-   "Ah, {name}. Bisher machst du keinen Ärger, das merk ich mir.",
+   "Ah, {name}. Ich hab ein Auge auf alle hier, das ist nichts Persönliches.",
    "Pünktlich wie die Wachablösung. So gefällt mir das.",
    "Na, auch wieder in der Stadt? Dann benimm dich.",
    "Guten Tag. Stell dich ruhig her, ein alter Gesetzeshüter beißt nicht."
@@ -1362,7 +1362,7 @@
   "deflect": [
    "Wie bitte? Sprich lauter, meine Ohren sind auch schon im Ruhestand.",
    "Dazu sag ich nichts ohne den Sheriff. Ordnung muss sein.",
-   "Zu meiner Zeit hat man klar und deutlich gesprochen. Versuch es später noch mal.",
+   "Zu meiner Zeit hätte ich dazu was gewusst. Heute sag ich lieber nichts.",
    "Moment, da drüben schleicht doch einer! Ach nein, wo waren wir stehen geblieben?",
    "Das steht in keinem Gesetzbuch, das ich kenne. Da halt ich mich lieber raus."
   ],
@@ -1393,7 +1393,7 @@
    "Hallo, {name}. Du kommst wie gerufen, mir war gerade langweilig.",
    "Ah, du wieder. Die Karten haben mir schon geflüstert, dass du kommst.",
    "Na, Glückspilz? Oder heute eher Pechvogel?",
-   "Ich mische gerade nur zum Zeitvertreib. Zugucken ist erlaubt, mitzählen nicht."
+   "Ich mische gerade nur zum Zeitvertreib, ganz für mich. Gespielt wird im Casino, nicht auf der Straße."
   ],
   "chat": [
    "Im Casino kenne ich jede Ecke. Frag nicht, woher, eine Dame verrät ihr Blatt nicht.",
@@ -1408,9 +1408,9 @@
    "Manchmal liegt was in der Luft. An solchen Tagen passe ich lieber und schaue erst mal zu."
   ],
   "deflect": [
-   "Ich passe. Frag mich was Leichteres, oder misch erst mal neu.",
+   "Ich passe. Das Blatt ist mir zu hoch.",
    "Entschuldige, ich habe gerade gezählt. Was genau, verrate ich nicht.",
-   "Das Blatt kann ich nicht lesen. Spiel es mir ein andermal noch mal aus.",
+   "Das Blatt kann ich nicht lesen. Da lege ich lieber still ab.",
    "Netter Versuch. Aber so leicht lockst du mich nicht aus der Reserve.",
    "Pst, nicht so laut. Ich versuche gerade, unauffällig auszusehen."
   ],
@@ -1440,7 +1440,7 @@
    "Ah, du. Ich hab dich fast nicht bemerkt, ich war in Gedanken beim Ausreiten.",
    "{name}! Äh, ich meine: Tag. Bist du zu Fuß hier oder geritten?",
    "Hallo. Ich wollte gerade was sagen, äh, jetzt ist es weg. Schön, dich zu sehen.",
-   "Tag, {name}. Du riechst gar nicht nach Heu. Das ist kein Vorwurf, mir fällt so was bloß auf.",
+   "Tag, {name}. Falls es hier nach Heu riecht: Das bin ich. Mir fällt das bloß nicht mehr auf.",
    "Oh, hallo wieder. Hast du inzwischen ein Pferd? Entschuldige, das frag ich jeden."
   ],
   "chat": [
@@ -1458,7 +1458,7 @@
   "deflect": [
    "Äh. Das hab ich nicht verstanden, tut mir leid. Mit Pferden ist Reden irgendwie einfacher.",
    "Hm? Entschuldige, ich war in Gedanken gerade beim Striegeln.",
-   "Davon weiß ich nichts, ehrlich. Frag mich was über Hufe, da kenn ich mich aus.",
+   "Äh, da komm ich nicht mit, ehrlich. Ich hab den ganzen Tag bloß Pferde um mich.",
    "Oh. Da fragst du besser jemanden, der öfter mit Leuten redet als mit Eseln.",
    "Jetzt bin ich ganz durcheinander. Bei Leuten passiert mir das dauernd, bei Pferden nie."
   ],
@@ -1534,7 +1534,7 @@
   "greet": [
    "{name}! Rat mal, was ich gefunden hab! Nee, rat nicht, du kommst eh nicht drauf.",
    "Da bist du ja wieder. Warum warst du so lange weg?",
-   "He, {name}! Hast du mir einen Stein mitgebracht? Nein? Warum nicht?",
+   "He, {name}! Ich hab schon wieder einen neuen Stein. Warum liegen die besten immer da, wo keiner hinguckt?",
    "Ach, du. Ich hab gerade meine Federn gezählt. Es sind sehr viele, mehr sag ich nicht.",
    "Hallo, {name}! Warst du draußen? Liegen da gute Knochen rum?",
    "Pst, hast du Fritzi gesehen? Die soll nicht wissen, dass ich was Neues hab."
@@ -1553,7 +1553,7 @@
   ],
   "deflect": [
    "Hä? Das hab ich nicht verstanden. Warum redest du so komisch?",
-   "Langweilig! Frag mich lieber was über Knochen, da weiß ich nämlich alles.",
+   "Langweilig! Davon hab ich keine Ahnung, und das ist auch gut so.",
    "Warte, ist das da hinten Kasimir? Nicht, dass ich Angst hätte, ich hab bloß nicht zugehört.",
    "Weiß ich nicht. Also, ich weiß es schon, ich sag es bloß nicht.",
    "Versteh ich nicht. Warum sagst du es nicht so, dass ich es verstehe?"
@@ -1581,10 +1581,10 @@
   ],
   "greet": [
    "{name}, Goldstück! Komm her, lass dich ansehen!",
-   "Na, {name}? Zeig mal die Hände! Na also, da sieht man doch, dass einer was tut.",
+   "Na, {name}? Hände, die was tun, sind mir die liebsten. Was treibst du so?",
    "Hm-hm-hm ... ach, {name}! Vor lauter Summen hab ich dich gar nicht kommen hören.",
    "Na, Goldstück, wieder da? Erzähl ruhig, zuhören kann ich auch mit vollem Korb.",
-   "Tag, {name}! Du siehst aus, als hättest du was geschafft. So hab ich die Leute am liebsten.",
+   "Tag, {name}! Na, schon was geschafft heute? Wer was schafft, ist mir am liebsten.",
    "Oho, Besuch! Warte, ich stell eben den Korb ab, der wiegt wieder für zwei."
   ],
   "chat": [
@@ -1601,7 +1601,7 @@
   ],
   "deflect": [
    "Was sagst du? Lauter, Goldstück, bei mir musst du gegen das Summen anreden!",
-   "Papperlapapp, davon versteh ich nichts. Frag mich was über Flecken, da macht mir keiner was vor.",
+   "Papperlapapp, davon versteh ich nichts, und ich geb's auch offen zu.",
    "Warte, mir rutscht der Korb! So. Was wolltest du? Jetzt hab ich es glatt vergessen.",
    "Das ist mir zu verknotet. Bei Wäsche krieg ich jeden Knoten auf, bei Worten nicht immer.",
    "Da hast du mich erwischt, keine Ahnung! Ich kenn mich mit Seife aus, nicht mit allem auf der Welt."
@@ -1624,7 +1624,7 @@
  "elsbeth": {
   "first": [
    "Guten Tag, {name}. Ich bin Elsbeth, die Lehrerin, und bei mir lernt jeder noch etwas dazu.",
-   "Ich bin Elsbeth und unterrichte jeden, der lange genug stehen bleibt. Keine Sorge, {name}, abgefragt wird erst beim zweiten Mal.",
+   "Ich bin Elsbeth und unterrichte jeden, der lange genug stehen bleibt. Keine Sorge, {name}, heute ist schulfrei.",
    "Dich habe ich noch nie unterrichtet. Ich bin Elsbeth, die Lehrerin, und zum Lernen ist niemand zu alt."
   ],
   "greet": [
@@ -1651,7 +1651,7 @@
    "Das habe ich nicht verstanden. Noch einmal, bitte: langsam, deutlich und in einem ganzen Satz.",
    "Hm. Das war entweder sehr klug oder sehr undeutlich, und ich fürchte, es war undeutlich.",
    "Das weiß ich nicht, und das gebe ich auch zu. Nicht wissen ist keine Schande, nur nicht fragen.",
-   "In diesem Satz habe ich das Verb nicht gefunden. Such du es, ich warte so lange.",
+   "Dazu fällt mir keine kluge Antwort ein, und eine dumme gebe ich nicht.",
    "Da komme ich nicht mit, und ich gebe mir wirklich Mühe. Versuch es mit einfacheren Worten."
   ],
   "hit": [
@@ -1663,7 +1663,7 @@
   "hint": [
    "Aufgepasst, das ist wichtig und kommt vielleicht noch einmal dran: {hint}",
    "Merksatz für heute, bitte gut behalten: {hint}",
-   "{hint} So. Und jetzt wiederholst du das bitte in eigenen Worten.",
+   "{hint} So. Das darfst du dir gern merken.",
    "Wer fragt, lernt, und wer zuhört, auch. {hint}"
   ],
   "shop": [],
@@ -1794,7 +1794,7 @@
   "deflect": [
    "Nicht verstanden. Bitte wiederholen. Kürzer.",
    "Das weiß ich nicht. Stopp.",
-   "Zu viele Wörter, zu wenig Sinn. Noch einmal, bitte.",
+   "Dazu: keine Antwort. Kürzer geht es nicht.",
    "Da bin ich die Falsche. Ich übermittle nur, ich erkläre nichts.",
    "Unklar. Frag jemanden mit mehr Zeit."
   ],
@@ -1821,7 +1821,7 @@
   ],
   "greet": [
    "Ach, {name}! Schön. Ich schnitze immer noch an demselben Stück, hehe.",
-   "Da bist du ja wieder, {name}. Ich hab mich kaum von der Stelle gerührt.",
+   "Da bist du ja wieder, {name}. Bei mir hat sich nichts getan, das Holz ist noch dasselbe.",
    "Guten Tag! Weißt du, früher hätte mich keiner zweimal besucht. Heute ist es schöner.",
    "Na, {name}? Das Holz und ich, wir sind noch nicht fertig miteinander.",
    "Schön, dich zu sehen. In meinem Alter freut man sich über jeden, der den Weg noch mal findet.",
@@ -1891,7 +1891,7 @@
    "Haha, da fragst du einen, der den Kopf im Schornstein hat. Keine Ahnung!",
    "Das weiß ich nicht. Ich kenn mich nur da aus, wo es raucht.",
    "Wie war das? Bei mir sitzt wohl noch Ruß im Ohr.",
-   "Da muss ich passen. Frag mich was über Dächer.",
+   "Da muss ich passen. Ich kenn die Stadt nur von oben.",
    "Puh, das ist mir zu hoch. Und ich bin Höhe gewohnt."
   ],
   "hit": [
@@ -1936,7 +1936,7 @@
    "Wie viele Katzen ich habe? Genug. Die Frage ist eher, wie viele mich haben."
   ],
   "deflect": [
-   "Das weiß ich nicht. Frag mich lieber was über Katzen.",
+   "Das weiß ich nicht. Meine Katzen wissen es auch nicht, aber die tun wenigstens so.",
    "Wie bitte? Ich hab nur Miau verstanden, und das kam nicht von dir.",
    "Da kenn ich mich nicht aus. Meine Welt hat vier Pfoten.",
    "Hm. Dazu hätte meine Katze Pfeffer bestimmt eine Meinung, ich hab keine.",
@@ -2128,7 +2128,7 @@
    "Der Schal bleibt an, bei jedem Wetter. Wo ich herkomme, erfriert man im Pulverschnee, wenn man nichts aus Leder trägt, und so was vergisst ein Hals nicht."
   ],
   "deflect": [
-   "Das weiß ich nicht. Frag mich lieber, wo es heute zwickt.",
+   "Das weiß ich nicht. Mir ist gerade ein bisschen flau, da denkt es sich schlecht.",
    "Wie bitte? Entschuldige, mir war gerade ein bisschen schwindlig.",
    "Davon verstehe ich nichts. Ich kenne mich nur mit Beschwerden aus.",
    "Puh, das ist mir zu viel auf einmal. Davon kriege ich Kopfweh.",
@@ -2205,7 +2205,7 @@
   ],
   "greet": [
    "Uaah ... {name}! Schön. Du erwischst mich in einem wachen Moment.",
-   "Na, {name}? Ich hab mich seit unserem letzten Gespräch so wenig bewegt wie möglich. Das ist Absicht.",
+   "Na, {name}? Ich hab mich seit unserem letzten Gespräch nicht mehr angestrengt als nötig. Das ist Absicht.",
    "Uaah, Verzeihung. Hallo! Das Gähnen war nicht wegen dir, das war schon vorher da.",
    "Tag, {name}. Ich hab heute schon zweimal geblinzelt. Für meine Verhältnisse ein voller Tag.",
    "Oh, Besuch. Schön. Reden ist fast so gemütlich wie Schlafen, wenn man es langsam macht.",

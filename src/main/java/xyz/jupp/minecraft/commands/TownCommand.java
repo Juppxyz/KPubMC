@@ -185,6 +185,8 @@ public class TownCommand implements CommandExecutor, TabCompleter {
                 : TownNpcs.hasSpots() ? " §7Geht gleich an den Platz der laufenden Runde und wechselt dann alle zweieinhalb Stunden; bei zu wenigen "
                 + "Plätzen setzt jede Runde jemand aus (§f/dorf platz§7)."
                 : " §7Bleibt hier stehen, bis es Plätze zum Wechseln gibt: §f/dorf platz"));
+        String crowded = xyz.jupp.minecraft.town.TownAdminView.sharedPlaceNote(resident);
+        if (crowded != null) say(sender, crowded);
     }
 
     private void remove(CommandSender sender, String[] args) {

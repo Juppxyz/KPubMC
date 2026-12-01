@@ -36,6 +36,9 @@ public final class BankLog {
     // money put on a wanted player's head, and back when nobody caught them; note: the wanted player's uuid
     public static final String PLEDGE = "PLEDGE";
     public static final String PLEDGE_REFUND = "PLEDGE_REFUND";
+    // a purchase at a villager's counter in the spawn town, and its refund; note: the shop's key
+    public static final String TOWN_BUY = "TOWN_BUY";
+    public static final String TOWN_REFUND = "TOWN_REFUND";
 
     /**
      * SQL for the part of the account an open loan locks (borrowed amount plus its full interest): it may be spent,

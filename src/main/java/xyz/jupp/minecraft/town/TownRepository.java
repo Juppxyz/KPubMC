@@ -2,6 +2,7 @@ package xyz.jupp.minecraft.town;
 
 import org.jetbrains.annotations.NotNull;
 import xyz.jupp.minecraft.Main;
+import xyz.jupp.minecraft.database.BankLog;
 import xyz.jupp.minecraft.database.Database;
 import xyz.jupp.minecraft.economy.AdminSettings;
 import xyz.jupp.minecraft.economy.Treasury;
@@ -142,6 +143,8 @@ public final class TownRepository {
                 connection.rollback();
                 return Outcome.INSUFFICIENT_FUNDS;
             }
+            // so Basil's statement says where the money went
+            BankLog.add(connection, player, BankLog.TOWN_BUY, -(net + tax), shop.key());
             Treasury.deposit(connection, Treasury.Source.TRADE_TAX, tax, player);
             return Outcome.OK;
         });
@@ -160,6 +163,7 @@ public final class TownRepository {
         Date sqlDay = Date.valueOf(day);
         Database.inTransaction(connection -> {
             Database.update(connection, "UPDATE players SET money = money + ? WHERE uuid = ?", net + tax, player);
+            BankLog.add(connection, player, BankLog.TOWN_REFUND, net + tax, shop.key());
             Treasury.withdraw(connection, Treasury.Source.TRADE_TAX, tax, player);
             Database.update(connection, "UPDATE town_stock SET sold = GREATEST(0, sold - 1) WHERE day = ? AND shop = ? AND offer = ?",
                     sqlDay, shop.key(), offer.key());

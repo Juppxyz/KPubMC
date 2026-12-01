@@ -111,7 +111,8 @@ public final class Treat {
         Tasks.asyncOrNow(() -> {
             try {
                 Database.inTransaction(connection -> {
-                    Treasury.deposit(connection, Treasury.Source.FEES, PRICE, player);
+                    // paid in notes, not from the account: without the player, or Basil's statement would list it as a debit
+                    Treasury.deposit(connection, Treasury.Source.FEES, PRICE, null);
                     return null;
                 });
                 Treasury.committed(PRICE);
