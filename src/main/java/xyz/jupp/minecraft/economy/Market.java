@@ -381,7 +381,7 @@ public final class Market {
 
     /** Net price of the random item, 0 if there is nothing to buy today. */
     public static int randomItemPrice() {
-        List<MarketItem> buyable = dailyOffers().stream().filter(MarketItem::buyable).toList();
+        List<MarketItem> buyable = randomPool();
         if (buyable.isEmpty()) return 0;
         double average = buyable.stream().mapToInt(item -> item.buyTotal(1, dailyDiscount())).average().orElse(0);
         return (int) Math.max(1, Math.round(average * RANDOM_ITEM_SHARE));
@@ -390,9 +390,16 @@ public final class Market {
     public static @Nullable MarketItem randomDailyOffer() {
         // the price is an average: an item the shop pays more for than that is never the random item
         int price = randomItemPrice();
-        List<MarketItem> buyable = dailyOffers().stream().filter(MarketItem::buyable)
+        List<MarketItem> buyable = randomPool().stream()
                 .filter(item -> !item.sellable() || Math.round(item.basePrice() * item.sellRatio()) < price).toList();
         return buyable.isEmpty() ? null : buyable.get(ThreadLocalRandom.current().nextInt(buyable.size()));
+    }
+
+    // rare and luxury goods are never the random item and do not raise its price: a cheap draw on a totem or a heavy
+    // core would skip the hourly limit, the price reaction and the luxury tax
+    private static List<MarketItem> randomPool() {
+        return dailyOffers().stream().filter(MarketItem::buyable)
+                .filter(item -> item.category() != Category.RARE && item.taxClass() != TaxClass.LUXURY).toList();
     }
 
 

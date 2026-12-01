@@ -545,6 +545,7 @@ public final class ShopView implements InventoryHolder {
         inventory.setItem(SLOT_GOOD, named(Material.EXPERIENCE_BOTTLE, "§5§oZufall", List.of(
                 "§7Du bekommst ein zufälliges Paket",
                 "§7aus den heutigen Tagesangeboten.",
+                "§7Seltene Waren sind nicht dabei.",
                 "§7Ein Versuch pro Tag.",
                 "§7Preis: " + Main.getCurrencyName(net + tax) + " §7(inkl. " + tax + " Steuer)")));
         if (net <= 0) return;
