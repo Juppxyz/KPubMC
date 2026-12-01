@@ -84,8 +84,16 @@ public final class HondoView implements InventoryHolder {
     /** Re-renders every open counter, e.g. after the prices changed. */
     public static void refreshAll() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof HondoView view) view.render();
+            if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof HondoView view) view.redraw();
         }
+    }
+
+    // a redraw for new prices locks the clicks only if this counter shows something else now (a trade of another good
+    // must not swallow the clicks here)
+    private void redraw() {
+        ItemStack[] before = ShopView.snapshot(inventory);
+        render(false);
+        if (!java.util.Arrays.equals(before, ShopView.snapshot(inventory))) ignoreClicksUntil = System.currentTimeMillis() + CLICK_COOLDOWN_MILLIS;
     }
 
     // a booking came back: free for the next click after a moment (the second click of a double click would book twice)

@@ -27,6 +27,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -145,8 +146,8 @@ public final class ShopView implements InventoryHolder {
 
     /**
      * Main thread: re-renders every open shop in place, e.g. after a trade or a price decay; Hondo shows the same
-     * prices. Trades in the same tick share one redraw on the next tick. Every redraw locks the clicks for a moment:
-     * a click aimed at the old price must not book the new one.
+     * prices. Trades in the same tick share one redraw on the next tick. A redraw locks the clicks for a moment only
+     * where the page changed: a click aimed at the old price must not book the new one.
      */
     public static void refreshAll() {
         if (refreshQueued) return;
@@ -162,9 +163,30 @@ public final class ShopView implements InventoryHolder {
     private static void refreshNow() {
         refreshQueued = false;
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof ShopView shop) shop.render();
+            if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof ShopView shop) shop.redraw();
         }
         HondoView.refreshAll();
+    }
+
+    // a redraw for new prices: another player's trade of another good must not swallow this player's clicks; the
+    // overview only opens pages, so a redraw there never locks
+    private void redraw() {
+        if (view == Page.OVERVIEW) {
+            render(false);
+            return;
+        }
+        ItemStack[] before = snapshot(inventory);
+        render(false);
+        if (!Arrays.equals(before, snapshot(inventory))) ignoreClicksUntil = System.currentTimeMillis() + CLICK_COOLDOWN_MILLIS;
+    }
+
+    /** Copies of what an inventory shows, to tell whether a redraw changed anything. */
+    static ItemStack[] snapshot(@NotNull Inventory inventory) {
+        ItemStack[] contents = inventory.getContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (contents[i] != null) contents[i] = contents[i].clone();
+        }
+        return contents;
     }
 
     // a new window, because the title (current tab or good) cannot be changed on an open inventory
