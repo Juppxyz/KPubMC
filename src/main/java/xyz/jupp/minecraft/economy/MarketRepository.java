@@ -49,10 +49,11 @@ public final class MarketRepository {
             Map.entry("name", "display_name"),
             Map.entry("beschreibung", "description"),
             Map.entry("steuerklasse", "tax_class"),
-            Map.entry("notverkauf", "emergency_sale"));
+            Map.entry("notverkauf", "emergency_sale"),
+            Map.entry("verfall", "sell_decay"));
 
     private static final String COLUMNS = "material, category, display_name, description, amount, base_price, min_price, "
-            + "max_price, elasticity, sell_ratio, buyable, sellable, core, rotation_weight, enabled, demand, tax_class";
+            + "max_price, elasticity, sell_ratio, buyable, sellable, core, rotation_weight, enabled, demand, tax_class, sell_decay";
 
     private static @Nullable MarketItem map(ResultSet row) throws SQLException {
         Material material = Material.matchMaterial(row.getString("material"));
@@ -77,7 +78,8 @@ public final class MarketRepository {
                 row.getInt("rotation_weight"),
                 row.getBoolean("enabled"),
                 row.getDouble("demand"),
-                TaxClass.parse(row.getString("tax_class")));
+                TaxClass.parse(row.getString("tax_class")),
+                row.getDouble("sell_decay"));
     }
 
 
@@ -140,6 +142,28 @@ public final class MarketRepository {
     }
 
     /**
+     * Once per database (the key in market_meta): the extra sell decay of these goods (the start catalog's farm goods),
+     * each change logged; returns the goods changed, 0 if already done or nothing differed.
+     */
+    public static int setSellDecayOnce(@NotNull String key, @NotNull java.util.Map<Material, Double> decays) {
+        return Database.inTransaction(connection -> {
+            if (Database.update(connection, "INSERT INTO market_meta (key, value) VALUES (?, '1') ON CONFLICT (key) DO NOTHING", key) == 0) return 0;
+            int changed = 0;
+            for (java.util.Map.Entry<Material, Double> entry : decays.entrySet()) {
+                Double old = Database.queryOne(connection, "SELECT sell_decay FROM market_items WHERE material = ? FOR UPDATE",
+                        row -> row.getDouble(1), entry.getKey().name());
+                if (old == null || old.doubleValue() == entry.getValue()) continue;
+                Database.update(connection, "UPDATE market_items SET sell_decay = ? WHERE material = ?", entry.getValue(), entry.getKey().name());
+                Database.update(connection, "INSERT INTO market_adjustments (day, material, field, old_value, new_value, reason, source) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        Date.valueOf(LocalDate.now(Market.ZONE)), entry.getKey().name(), "sell_decay", MarketReview.exact(old),
+                        MarketReview.exact(entry.getValue()), "Extra-Verfall für Farm-Waren (2026-12)", "Katalog");
+                changed++;
+            }
+            return changed;
+        });
+    }
+
+    /**
      * Once per database (the key in market_meta): base price and sell ratio (in thousandths) of these goods, each change
      * logged like any other; returns the goods changed, 0 if already done.
      */
@@ -172,12 +196,12 @@ public final class MarketRepository {
 
     /** Inserts the item unless the material already exists; true if inserted. */
     public static boolean insert(@NotNull MarketItem item) {
-        return Database.update("INSERT INTO market_items (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+        return Database.update("INSERT INTO market_items (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
                         + "ON CONFLICT (material) DO NOTHING",
                 item.material().name(), item.category().name(), item.displayName(), item.description(), item.amount(),
                 item.basePrice(), item.minPrice(), item.maxPrice(), item.elasticity(), item.sellRatio(), item.buyable(),
                 item.sellable(), item.core(), item.rotationWeight(), item.enabled(), item.demand(),
-                item.taxClassOverride() == null ? null : item.taxClassOverride().name()) > 0;
+                item.taxClassOverride() == null ? null : item.taxClassOverride().name(), item.sellDecay()) > 0;
     }
 
     /** Sets one editable column (see {@link #EDITABLE_COLUMNS}); false if the material is not in the catalog. */
@@ -285,7 +309,8 @@ public final class MarketRepository {
             if (Database.update(connection, "UPDATE players SET money = money + ? WHERE uuid = ?", payout, player) == 0) {
                 return new Trade(Outcome.UNAVAILABLE, payout, 0, item);
             }
-            // a sold bundle lowers the demand by the admins' factor (above 1: the buy-back falls faster than buying raises it)
+            // a sold bundle lowers the demand by the admins' factor (above 1: the buy-back falls faster than buying raises it),
+            // farm goods by their extra factor on top
             double demand = item.demandAfterSelling(bundles);
             // the next bundle would pay nothing: the good is saturated and stays so for the admins' saturation hours
             if (item.sellPriceAt(demand) == 0) {

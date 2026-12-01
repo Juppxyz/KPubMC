@@ -348,6 +348,7 @@ public final class ShopView implements InventoryHolder {
         lore.add(!item.sellable() || item.sellPriceAt(0) == 0 ? "§7Verkaufen: §7wird nicht angekauft"
                 : item.saturated() ? "§7Verkaufen: §cgesättigt §7" + saturatedText(item)
                 : "§7Verkaufen: " + Main.getCurrencyName(item.sellPrice()));
+        if (item.sellable() && item.sellDecay() > 1 && item.sellPriceAt(0) > 0) lore.add("§7Farm-Ware: der Ankauf fällt schneller");
         String trend = trendLine(item);
         if (trend != null) lore.add(trend);
         if (daily && item.buyable()) lore.add("§6★ Tagesangebot §a-" + percent(Market.dailyDiscount()));
@@ -374,7 +375,8 @@ public final class ShopView implements InventoryHolder {
     private void renderInfo() {
         inventory.setItem(20, named(Material.WRITABLE_BOOK, "§ePreise", List.of(
                 "§7Was oft gekauft wird, wird teurer.",
-                "§7Was oft verkauft wird, wird billiger.",
+                "§7Was oft verkauft wird, wird billiger,",
+                "§7Farm-Waren noch schneller.",
                 "§7Nach ein paar Stunden pendeln sich",
                 "§7die Preise wieder ein.")));
 

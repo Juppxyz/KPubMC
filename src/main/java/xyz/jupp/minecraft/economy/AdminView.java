@@ -15,6 +15,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,6 +32,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -46,7 +48,8 @@ import static xyz.jupp.minecraft.economy.ShopView.percent;
 
 /**
  * /wirtschaft, admins only: the economy at a glance, the switches of {@link AdminSettings}, emergency stops, the
- * Händler's frames for the offers of the day ({@link OfferFrames}) and three monitoring pages (players online, what
+ * Händler's frames for the offers of the day ({@link OfferFrames}), the extra sell decay of farm goods and three
+ * monitoring pages (players online, what
  * stands out in the last 24 hours, where the money flowed). Left click lowers
  * or switches back, right click raises or switches on, shift + left click puts a setting back to its default.
  * Players never see these decisions as such (no dates, no "an admin closed it", only "closed" or "not in stock").
@@ -54,7 +57,7 @@ import static xyz.jupp.minecraft.economy.ShopView.percent;
  */
 public final class AdminView implements InventoryHolder {
 
-    private enum Page { MAIN, PLAYERS, ALERTS, FLOWS, FRAMES }
+    private enum Page { MAIN, PLAYERS, ALERTS, FLOWS, FRAMES, FARM }
 
     private static final int SIZE = 54;
     private static final int SLOT_INFO = 4;
@@ -84,6 +87,7 @@ public final class AdminView implements InventoryHolder {
     // main page: the Händler
     private static final int SLOT_TRADER_LABEL = 36;
     private static final int SLOT_FRAMES = 37;
+    private static final int SLOT_FARM = 38;
     // the page of the frames
     private static final int SLOT_MARK = 19;
     private static final int SLOT_ROTATE = 21;
@@ -91,6 +95,13 @@ public final class AdminView implements InventoryHolder {
     private static final int SLOT_FRAMES_HELP = 25;
     private static final int FRAMES_FIRST = 27;
     private static final int FRAMES_LAST = 44;
+    // the page of the farm goods (the goods between the top row and the back button)
+    private static final int FARM_PREV = 48;
+    private static final int FARM_HELP = 49;
+    private static final int FARM_NEXT = 50;
+    private static final double SELL_DECAY_STEP = 0.5;
+    // bundles counted at most for "saturated after" (a good with elasticity 0 never saturates)
+    private static final int FARM_COUNT_LIMIT = 10_000;
     // main page: monitoring
     private static final int SLOT_MONITOR_LABEL = 45;
     private static final int SLOT_PLAYERS = 47;
@@ -113,6 +124,9 @@ public final class AdminView implements InventoryHolder {
     private final Map<Integer, UUID> headSlots = new HashMap<>();
     // slot -> marked frame (page of the frames)
     private final Map<Integer, UUID> frameSlots = new HashMap<>();
+    // slot -> good (page of the farm goods)
+    private final Map<Integer, Material> farmSlots = new HashMap<>();
+    private int farmPage;
     private boolean busy;
     // the admin this menu was opened for (the first render happens before the window is open)
     private @Nullable Player lastViewer;
@@ -267,6 +281,7 @@ public final class AdminView implements InventoryHolder {
         for (int slot = 0; slot < SIZE; slot++) inventory.setItem(slot, frame);
         headSlots.clear();
         frameSlots.clear();
+        farmSlots.clear();
         inventory.setItem(SLOT_INFO, infoItem());
         inventory.setItem(SLOT_CLOSE, named(Material.BARRIER, "§cSchließen", List.of()));
         switch (page) {
@@ -275,6 +290,7 @@ public final class AdminView implements InventoryHolder {
             case ALERTS -> renderAlerts();
             case FLOWS -> renderFlows();
             case FRAMES -> renderFrames();
+            case FARM -> renderFarm();
         }
     }
 
@@ -345,6 +361,11 @@ public final class AdminView implements InventoryHolder {
                 "§7Rahmen am Stand des Händlers, die immer", "§7die Angebote des Tages zeigen.",
                 "§7Markiert (in geladenen Chunks): §f" + OfferFrames.count(), "",
                 "§e» Klick: Rahmen markieren und ansehen")));
+        long decaying = Market.all().stream().filter(item -> item.enabled() && item.sellable() && item.sellDecay() > 1).count();
+        inventory.setItem(SLOT_FARM, named(Material.BAMBOO, "§6Farm-Waren: schnellerer Preisverfall", List.of(
+                "§7Waren aus automatischen Farmen: jedes", "§7verkaufte Paket drückt den Ankauf zusätzlich,",
+                "§7der Händler ist schneller gesättigt.", "§7Gerade mit Extra-Verfall: §f" + decaying + " Waren", "",
+                "§e» Klick: ansehen und einstellen")));
 
         inventory.setItem(SLOT_MONITOR_LABEL, named(Material.LIGHT_BLUE_STAINED_GLASS_PANE, "§bÜberblick §7▶", List.of()));
         inventory.setItem(SLOT_PLAYERS, named(Material.PLAYER_HEAD, "§bSpieler online", List.of(
@@ -401,6 +422,65 @@ public final class AdminView implements InventoryHolder {
         if (marked.isEmpty()) {
             inventory.setItem(31, named(Material.GRAY_DYE, "§7Noch kein Rahmen markiert", List.of("§7Häng Rahmen auf und markier sie oben links.")));
         }
+    }
+
+    // every good the Händler buys, the ones with the strongest extra decay first
+    private static List<MarketItem> farmGoods() {
+        return Market.all().stream().filter(item -> item.enabled() && item.sellable())
+                .sorted(Comparator.comparingDouble(MarketItem::sellDecay).reversed().thenComparing(item -> item.material().name()))
+                .toList();
+    }
+
+    private void renderFarm() {
+        inventory.setItem(SLOT_BACK, named(Material.ARROW, "§7Zurück", List.of()));
+        List<MarketItem> goods = farmGoods();
+        int perPage = HEADS_LAST - HEADS_FIRST + 1;
+        int pages = Math.max(1, (goods.size() + perPage - 1) / perPage);
+        farmPage = Math.max(0, Math.min(farmPage, pages - 1));
+        for (int i = 0; i < perPage && farmPage * perPage + i < goods.size(); i++) {
+            MarketItem item = goods.get(farmPage * perPage + i);
+            farmSlots.put(HEADS_FIRST + i, item.material());
+            inventory.setItem(HEADS_FIRST + i, farmItem(item));
+        }
+        if (goods.isEmpty()) inventory.setItem(22, named(Material.GRAY_DYE, "§7Der Händler kauft gerade nichts an", List.of()));
+        if (farmPage > 0) inventory.setItem(FARM_PREV, named(Material.ARROW, "§7◀ Seite " + farmPage + " von " + pages, List.of()));
+        if (farmPage < pages - 1) inventory.setItem(FARM_NEXT, named(Material.ARROW, "§7Seite " + (farmPage + 2) + " von " + pages + " ▶", List.of()));
+        inventory.setItem(FARM_HELP, named(Material.BOOK, "§fSo geht es", List.of(
+                "§7Jedes verkaufte Paket drückt den Ankauf um", "§7den Preisverfall beim Verkauf (Hauptseite,",
+                "§7gerade ×" + factor(AdminSettings.sellStep()) + "), bei diesen Waren mal ihren",
+                "§7Extra-Verfall: bei ×3 ist der Händler nach", "§7einem Drittel der Pakete gesättigt, und mit",
+                "§7einer Farm verdient man dauerhaft ein Drittel.", "§7Die Erholung über die Zeit bleibt gleich.",
+                "§7Spieler sehen nur \"Farm-Ware\" am Item.", "",
+                "§7Kaufen, Hondo und Tagesangebote: unverändert.")));
+    }
+
+    private static ItemStack farmItem(MarketItem item) {
+        MarketItem fresh = item.withDemand(0);
+        int price = fresh.sellPrice();
+        int saturated = fresh.payingBundles(FARM_COUNT_LIMIT);
+        int half = 0;
+        while (half < saturated && fresh.sellPriceAt(fresh.demandAfterSelling(half)) * 2 > price) half++;
+        double decay = item.sellDecay();
+        List<String> lore = new ArrayList<>();
+        lore.add(decay > 1 ? "§7Extra-Verfall: §e×" + factor(decay) : "§7Extra-Verfall: §fkeiner");
+        lore.add("§7Mit dem Preisverfall beim Verkauf: §f×" + factor(fresh.sellStep()));
+        lore.add("§7Ankauf ohne Druck: §f" + Items.format(price) + " §7für " + item.amount() + " Stück");
+        if (price > 0) {
+            lore.add("§7Halber Preis nach §f" + Items.format((long) half * item.amount()) + " §7Stück,");
+            lore.add(saturated >= FARM_COUNT_LIMIT ? "§7nie gesättigt"
+                    : "§7gesättigt nach §f" + Items.format((long) saturated * item.amount()) + " §7Stück");
+        }
+        MarketItem seed = Market.seed(item.material());
+        if (seed != null && seed.sellDecay() != decay) lore.add("§7Katalog: ×" + factor(seed.sellDecay()));
+        lore.add("");
+        lore.add("§e» Links / Rechts: §f-0,5 / +0,5");
+        lore.add("§e» Shift + Links: §fKatalogwert");
+        ItemStack stack = new ItemStack(item.material());
+        ItemMeta meta = stack.getItemMeta();
+        if (item.displayName() != null) meta.customName(Text.of(item.displayName()));
+        meta.lore(Text.lore(lore));
+        stack.setItemMeta(meta);
+        return stack;
     }
 
     // who looks at this menu (one player per view)
@@ -581,6 +661,10 @@ public final class AdminView implements InventoryHolder {
             framesClicked(player, slot, click == ClickType.SHIFT_LEFT || click == ClickType.SHIFT_RIGHT);
             return;
         }
+        if (page == Page.FARM && slot != SLOT_BACK) {
+            farmClicked(player, slot, click);
+            return;
+        }
         if (page != Page.MAIN) {
             if (slot == SLOT_BACK) {
                 load(player, AdminView::info, fresh -> {
@@ -602,6 +686,13 @@ public final class AdminView implements InventoryHolder {
         }
         if (slot == SLOT_FRAMES) {
             page = Page.FRAMES;
+            render();
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
+            return;
+        }
+        if (slot == SLOT_FARM) {
+            page = Page.FARM;
+            farmPage = 0;
             render();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
             return;
@@ -770,6 +861,41 @@ public final class AdminView implements InventoryHolder {
         }
         // gone meanwhile
         render();
+    }
+
+    private void farmClicked(Player player, int slot, ClickType click) {
+        if (slot == FARM_PREV || slot == FARM_NEXT) {
+            farmPage += slot == FARM_NEXT ? 1 : -1;
+            render();
+            return;
+        }
+        Material material = farmSlots.get(slot);
+        boolean reset = click == ClickType.SHIFT_LEFT;
+        boolean up = click == ClickType.RIGHT;
+        if (material == null || (!reset && click != ClickType.LEFT && !up)) return;
+        String admin = player.getName();
+        boolean[] changed = new boolean[1];
+        load(player, () -> {
+            // from the database's value, not the menu's: another admin may have changed it meanwhile
+            Market.reload();
+            MarketItem item = Market.get(material);
+            if (item == null) return info();
+            MarketItem seed = Market.seed(material);
+            double next = reset ? (seed == null ? 1 : seed.sellDecay())
+                    : Math.round((item.sellDecay() + (up ? SELL_DECAY_STEP : -SELL_DECAY_STEP)) * 2) / 2.0;
+            next = Math.max(1, Math.min(MarketItem.MAX_SELL_DECAY, next));
+            if (next != item.sellDecay() && MarketRepository.update(material, "sell_decay", next)) {
+                MarketRepository.logAdjustment(LocalDate.now(Market.ZONE), material, "sell_decay", item.sellDecay(), next, "per /wirtschaft", admin);
+                Market.reload();
+                changed[0] = true;
+            }
+            return info();
+        }, fresh -> {
+            info = fresh;
+            if (!changed[0]) return;
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
+            ShopView.refreshAll();
+        });
     }
 
     // stores a setting on a worker, then shows the menu again

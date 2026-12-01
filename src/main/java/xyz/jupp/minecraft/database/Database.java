@@ -392,6 +392,8 @@ public final class Database {
             "ALTER TABLE teams ADD COLUMN IF NOT EXISTS zone_alarm BOOLEAN NOT NULL DEFAULT TRUE",
             // purchases per player and item within an hour, in bundles (null: the category's default)
             "ALTER TABLE market_items ADD COLUMN IF NOT EXISTS hourly_limit INTEGER CHECK (hourly_limit > 0)",
+            // goods from automatic farms: each sold bundle lowers the demand this many times more (MarketItem.sellDecay)
+            "ALTER TABLE market_items ADD COLUMN IF NOT EXISTS sell_decay DOUBLE PRECISION NOT NULL DEFAULT 1 CHECK (sell_decay >= 1 AND sell_decay <= 5)",
             // when a member joined: the vice longest in the team takes over when the boss leaves
             "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS joined_at TIMESTAMPTZ NOT NULL DEFAULT now()",
             // the Bauamt: building templates (blocks as text lines) and every copy that was reported, paid or found broken

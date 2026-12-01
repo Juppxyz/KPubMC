@@ -200,6 +200,7 @@ public class ShopAdminCommand implements TabExecutor {
             case "description" -> item.description();
             case "tax_class" -> item.taxClassOverride() == null ? null : item.taxClassOverride().name();
             case "hourly_limit" -> Market.hourlyLimitOverride(material);
+            case "sell_decay" -> item.sellDecay();
             case "emergency_sale" -> Database.queryOne("SELECT emergency_sale FROM market_items WHERE material = ?",
                     row -> row.getBoolean(1), material.name());
             default -> null;
@@ -322,6 +323,7 @@ public class ShopAdminCommand implements TabExecutor {
             case "rotation_weight" -> within(Integer.parseInt(raw), 0, 1000, "0 bis 1000");
             case "sell_ratio" -> within(Double.parseDouble(raw.replace(',', '.')), 0.0, 0.9, "0 bis 0,9");
             case "elasticity" -> within(Double.parseDouble(raw.replace(',', '.')), 0.0, 0.5, "0 bis 0,5");
+            case "sell_decay" -> none ? 1.0 : within(Double.parseDouble(raw.replace(',', '.')), 1.0, MarketItem.MAX_SELL_DECAY, "1 bis 5");
             case "core", "enabled", "buyable", "sellable", "emergency_sale" -> switch (raw.toLowerCase(Locale.ROOT)) {
                 case "ja", "true", "an" -> true;
                 case "nein", "false", "aus" -> false;
@@ -375,7 +377,7 @@ public class ShopAdminCommand implements TabExecutor {
             return;
         }
         MarketItem item = new MarketItem(material, category, null, null, amount, price, null, null,
-                Market.defaultElasticity(category), 0.5, true, false, true, 1, true, 0, null);
+                Market.defaultElasticity(category), 0.5, true, false, true, 1, true, 0, null, 1);
         change(sender, () -> MarketRepository.insert(item), "§f" + material + " ist im Katalog §7(verkaufbar per set ... verkaufbar ja)§f.");
     }
 

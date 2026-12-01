@@ -12,6 +12,9 @@ import org.jetbrains.annotations.Nullable;
  * almost nothing, for everyone: whoever dumps a farm's output ruins its price), capped at the base price and the
  * maximum price, times sellRatio. Selling therefore never profits from demand spikes, so buying somewhere and selling
  * here cannot print money.
+ * <p>
+ * sellDecay: goods from automatic farms (bamboo, kelp, iron, ...) get an extra factor on top of the admins' sell step, so
+ * a farm's dump saturates them after a fraction of the bundles; 1 for everything else.
  */
 public record MarketItem(
         Material material,
@@ -30,8 +33,12 @@ public record MarketItem(
         int rotationWeight,
         boolean enabled,
         double demand,
-        @Nullable TaxClass taxClassOverride
+        @Nullable TaxClass taxClassOverride,
+        double sellDecay
 ) {
+
+    /** The highest extra sell decay of a good (the database checks the same range). */
+    public static final double MAX_SELL_DECAY = 5;
 
     /*
      * Selling can push the buy-back down to 0; the sale that gets there saturates the good: the demand drops so far that
@@ -72,9 +79,9 @@ public record MarketItem(
         return sellable && demand < 0 && sellPriceAt(demand) == 0 && sellPriceAt(0) > 0;
     }
 
-    /** How far one sold bundle lowers the demand (the admins' factor, AdminSettings.sellStep). */
-    public static double sellStep() {
-        return AdminSettings.sellStep();
+    /** How far one sold bundle lowers the demand: the admins' factor (AdminSettings.sellStep) times the good's own. */
+    public double sellStep() {
+        return AdminSettings.sellStep() * Math.max(1, sellDecay);
     }
 
     /** The demand after selling these bundles. */
@@ -162,7 +169,7 @@ public record MarketItem(
 
     public MarketItem withDemand(double newDemand) {
         return new MarketItem(material, category, displayName, description, amount, basePrice, minPrice, maxPrice,
-                elasticity, sellRatio, buyable, sellable, core, rotationWeight, enabled, newDemand, taxClassOverride);
+                elasticity, sellRatio, buyable, sellable, core, rotationWeight, enabled, newDemand, taxClassOverride, sellDecay);
     }
 
 }

@@ -96,6 +96,9 @@ public final class Market {
         int repriced = MarketRepository.setPricesOnce("hondo_prices_2026_11", HONDO_PRICES_2026_11);
         if (repriced > 0) Main.getInstance().getSLF4JLogger().info("Hondo's jewels repriced: {}", repriced);
         seedCatalog();
+        // 2026-12-01: goods from automatic farms saturate faster (the start catalog's sellDecay), once for older databases
+        int decaying = MarketRepository.setSellDecayOnce("sell_decay_2026_12", seedSellDecays());
+        if (decaying > 0) Main.getInstance().getSLF4JLogger().info("extra sell decay set for {} farm goods", decaying);
         reload();
         LocalDate today = LocalDate.now(ZONE);
         List<Material> stored = MarketRepository.loadRotation(today);
@@ -339,6 +342,15 @@ public final class Market {
         items.remove(material);
     }
 
+    // the start catalog's extra sell decays (only the goods that have one)
+    private static Map<Material, Double> seedSellDecays() {
+        Map<Material, Double> decays = new java.util.EnumMap<>(Material.class);
+        for (MarketItem seed : seeds.values()) {
+            if (seed.sellDecay() > 1) decays.put(seed.material(), seed.sellDecay());
+        }
+        return decays;
+    }
+
     /** The fixed catalog of a tab: enabled core items, cheapest first. */
     public static List<MarketItem> category(@NotNull Category category) {
         return items.values().stream()
@@ -440,7 +452,8 @@ public final class Market {
                 json.has("weight") ? json.get("weight").getAsInt() : 1,
                 true,
                 0,
-                json.has("taxClass") ? TaxClass.parse(json.get("taxClass").getAsString()) : null);
+                json.has("taxClass") ? TaxClass.parse(json.get("taxClass").getAsString()) : null,
+                json.has("sellDecay") ? Math.max(1, Math.min(MarketItem.MAX_SELL_DECAY, json.get("sellDecay").getAsDouble())) : 1);
     }
 
     public static double defaultElasticity(Category category) {
