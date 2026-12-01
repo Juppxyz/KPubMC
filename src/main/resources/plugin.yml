@@ -27,7 +27,7 @@ commands:
   hover:
   todestafel:
   umfrage:
-    usage: /<command> start|ende|löschen|liste
+    usage: /<command> [neu|löschen|start|ende|liste]
   head:
     aliases: [kopf]
     usage: /<command>

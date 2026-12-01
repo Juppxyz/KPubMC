@@ -1,6 +1,7 @@
 package xyz.jupp.minecraft.listener;
 
 import io.papermc.paper.event.player.PlayerOpenSignEvent;
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -35,16 +36,26 @@ import xyz.jupp.minecraft.utils.Tasks;
 import xyz.jupp.minecraft.utils.Text;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Signs at the spawn. Everywhere in a spawn area a sign may only be clicked (click commands, shops), never written on,
  * dyed or waxed, except by admins. The opinion boards (/ort meinungstafel) are the exception: there every player may put
  * up {@link #MAX_SIGNS} signs and write on them; a sign belongs to whoever put it up (stored on the sign), only they
- * (and admins) change or break it. Polls (/umfrage) on any sign: a right click votes yes, a left click no.
+ * (and admins) change or break it. Polls (/umfrage, see {@link Polls}): a right click votes yes, a left click no; a
+ * player's poll goes on the next sign the player puts up on a board after asking the question in the chat.
  */
 public class OpinionBoardListener implements Listener {
+
+    public OpinionBoardListener() {
+        Bukkit.getScheduler().runTaskTimer(Main.getInstance(), OpinionBoardListener::expire, 20L * 60, 20L * 60);
+    }
 
     public static final int MAX_SIGNS = 2;
     private static final NamespacedKey OWNER = new NamespacedKey(Main.getInstance(), "opinion_owner");
@@ -95,8 +106,8 @@ public class OpinionBoardListener implements Listener {
         return false;
     }
 
-    // the signs the player has on all opinion boards (chunks that are not loaded hold nobody's sign who stands there)
-    private static int signsOf(@NotNull Player player) {
+    /** The signs the player has on all opinion boards (chunks that are not loaded hold nobody's sign who stands there). */
+    public static int signsOf(@NotNull Player player) {
         String uuid = player.getUniqueId().toString();
         int count = 0;
         for (Locations.Area area : Locations.all()) {
@@ -141,6 +152,85 @@ public class OpinionBoardListener implements Listener {
         if (placed.getState(false) instanceof Sign sign) {
             sign.getPersistentDataContainer().set(OWNER, PersistentDataType.STRING, event.getPlayer().getUniqueId().toString());
         }
+        Player player = event.getPlayer();
+        Draft draft = drafts.remove(player.getUniqueId());
+        if (draft != null && draft.until() >= System.currentTimeMillis()) post(player, placed, draft);
+    }
+
+
+    /* a player's poll: the question from the chat (PollCommand), then a sign on the board */
+
+    private record Draft(String question, List<String> lines, long until) {}
+
+    // the question waiting for its sign; main thread only
+    private static final Map<UUID, Draft> drafts = new HashMap<>();
+    // signs just put up for a poll that is not in the database yet: their editor stays shut; main thread only
+    private static final Set<Polls.Pos> posting = new HashSet<>();
+    public static final int DRAFT_MINUTES = 2;
+
+    /** Main thread: the next sign the player puts up on an opinion board (within DRAFT_MINUTES) gets this poll. */
+    public static void draft(@NotNull Player player, @NotNull String question, @NotNull List<String> lines) {
+        drafts.put(player.getUniqueId(), new Draft(question, lines, System.currentTimeMillis() + DRAFT_MINUTES * 60_000L));
+    }
+
+    private static void post(Player player, Block block, Draft draft) {
+        Polls.Pos pos = Polls.Pos.of(block);
+        posting.add(pos);
+        UUID uuid = player.getUniqueId();
+        String name = player.getName();
+        String prefix = Main.getChatPrefix();
+        Tasks.supplyAsync(() -> Optional.ofNullable(Polls.startForPlayer(pos, draft.question(), uuid, name)), poll -> {
+            posting.remove(pos);
+            if (poll.isEmpty()) {
+                // another poll of the player came first: the sign stays an ordinary (empty) one
+                player.sendMessage(prefix + "§cDu hast schon eine laufende Umfrage. §7Das Schild bleibt ein normales Schild.");
+                return;
+            }
+            // broken meanwhile
+            if (!isSign(block)) {
+                Tasks.async(() -> Polls.remove(pos));
+                return;
+            }
+            // written now, not while the sign is being placed (its block entity is not in the world yet then)
+            Polls.write(block, draft.lines());
+            Polls.draw(block, poll.get());
+            player.sendMessage(prefix + "§fDeine Umfrage läuft: §e" + draft.question());
+            player.sendMessage(prefix + "§7Rechtsklick aufs Schild stimmt mit Ja, Linksklick mit Nein. Nach " + Polls.PLAYER_DAYS
+                    + " Tagen verschwindet sie mit dem Schild, mit §f/umfrage löschen §7schon früher.");
+        });
+    }
+
+    /**
+     * Main thread: the poll at pos is over (time up, or removed by hand) and stays only in the admins' list. A player's
+     * sign goes, an admin's stays without the count. after gets the poll with its result, null if there was none.
+     */
+    public static void close(@NotNull Polls.Pos pos, @NotNull Consumer<Polls.Poll> after) {
+        Tasks.supplyAsync(() -> Optional.ofNullable(Polls.remove(pos)), removed -> {
+            Polls.Poll poll = removed.orElse(null);
+            World world = Bukkit.getWorld(pos.world());
+            if (poll != null && world != null) {
+                // the sign's chunk may be unloaded (a poll running out with nobody near)
+                world.getChunkAtAsync(pos.x() >> 4, pos.z() >> 4).thenAccept(chunk -> {
+                    Block block = world.getBlockAt(pos.x(), pos.y(), pos.z());
+                    if (!isSign(block)) return;
+                    if (poll.owner() != null) block.setType(Material.AIR);
+                    else Polls.draw(block, null);
+                });
+            }
+            after.accept(poll);
+        });
+    }
+
+    // every minute: the players' polls whose time is up; the owner hears the result if online
+    private static void expire() {
+        for (Polls.Poll running : Polls.expired()) {
+            close(running.pos(), poll -> {
+                if (poll == null || poll.owner() == null) return;
+                Player owner = Bukkit.getPlayer(poll.owner());
+                if (owner != null) owner.sendMessage(Main.getChatPrefix() + "§fDeine Umfrage §e" + poll.question()
+                        + " §fist vorbei: §a" + poll.yes() + " Ja§f, §c" + poll.no() + " Nein§f. §7Das Schild ist abgehängt.");
+            });
+        }
     }
 
 
@@ -151,6 +241,11 @@ public class OpinionBoardListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onOpenSign(PlayerOpenSignEvent event) {
         Block block = event.getSign().getBlock();
+        // the server writes a poll's question
+        if (posting.contains(Polls.Pos.of(block)) || Polls.at(block) != null) {
+            event.setCancelled(true);
+            return;
+        }
         boolean own = event.getCause() == PlayerOpenSignEvent.Cause.PLACE || isOwner(block, event.getPlayer());
         if (!mayWrite(event.getPlayer(), block, own)) event.setCancelled(true);
     }
@@ -207,6 +302,7 @@ public class OpinionBoardListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         lastVote.remove(event.getPlayer().getUniqueId());
+        drafts.remove(event.getPlayer().getUniqueId());
     }
 
 }

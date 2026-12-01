@@ -530,7 +530,9 @@ public final class Database {
                     ALTER TABLE map_areas ADD CONSTRAINT map_areas_kind_check CHECK (kind IN ('spawn', 'arena', 'build', 'board'));
                 END IF;
             END $$""",
-            // polls on signs (/umfrage): the sign's position, the question; one vote per player, changeable
+            // polls on signs (/umfrage): the sign's position, the question; one vote per player, changeable. A player's
+            // poll (owner_uuid) runs until expires_at, an admin's (no owner) until removed. A removed poll stays with its
+            // votes for the admins' list; only one poll per sign and one per player at a time
             """
             CREATE TABLE IF NOT EXISTS opinion_polls (
                 id         INTEGER     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -542,8 +544,17 @@ public final class Database {
                 started_by TEXT        NOT NULL,
                 started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
                 ended_at   TIMESTAMPTZ,
-                UNIQUE (world, x, y, z)
+                owner_uuid UUID,
+                expires_at TIMESTAMPTZ,
+                removed_at TIMESTAMPTZ
             )""",
+            // older tables: no player polls, removed polls were deleted (one poll per sign for ever)
+            """
+            ALTER TABLE opinion_polls ADD COLUMN IF NOT EXISTS owner_uuid UUID,
+                ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS removed_at TIMESTAMPTZ""",
+            "ALTER TABLE opinion_polls DROP CONSTRAINT IF EXISTS opinion_polls_world_x_y_z_key",
+            "CREATE UNIQUE INDEX IF NOT EXISTS opinion_polls_on_sign ON opinion_polls (world, x, y, z) WHERE removed_at IS NULL",
+            "CREATE UNIQUE INDEX IF NOT EXISTS opinion_polls_one_per_player ON opinion_polls (owner_uuid) WHERE removed_at IS NULL",
             """
             CREATE TABLE IF NOT EXISTS opinion_votes (
                 poll_id     INTEGER     NOT NULL REFERENCES opinion_polls (id) ON DELETE CASCADE,
