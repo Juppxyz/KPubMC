@@ -210,16 +210,18 @@ public final class Loans {
     public static final int BOUNTY_START = 2_500;
     public static final int BOUNTY_PER_HOUR = 500;
     public static final int BOUNTY_MAX = 5_000;
-    // the bounty for a defaulted loan: this share of the missing principal, at least DEFAULT_BOUNTY_MIN
-    static final double DEFAULT_BOUNTY_SHARE = 0.10;
-    static final int DEFAULT_BOUNTY_MIN = 500;
+    // the bounty for a debt behind a warrant (defaulted loan, overdue Bauamt bills): this share of what is missing, at
+    // least DEBT_BOUNTY_MIN, never more than is missing
+    static final double DEBT_BOUNTY_SHARE = 0.10;
+    static final int DEBT_BOUNTY_MIN = 500;
 
     /**
      * The state's bounty for catching this player: BOUNTY_START, growing with the time on the run up to BOUNTY_MAX;
-     * for an unpaid loan or an overdue Bauamt fine at most what is still missing of them (the treasury pays it, a default or an unpaid fine on purpose must not pay off for a
-     * friend). wantedEnd: the end of the current warrant, 0 = until caught; the debts only cap such a warrant (an
-     * old debt must not cap the bounty of a later escape), and each only the warrant it started (see
-     * {@link #warrantServed}). Blocking.
+     * for an unpaid loan or overdue Bauamt bills only a share of what is still missing of them (see {@link #debtPart}:
+     * the treasury pays the hunter, the debt itself is never collected by the catch, so a default or an unpaid bill on
+     * purpose, caught by a friend, must not pay off). wantedEnd: the end of the current warrant, 0 = until caught; the
+     * debts only cap such a warrant (an old debt must not cap the bounty of a later escape), and each only the warrant
+     * it started (see {@link #warrantServed}). Blocking.
      */
     public static int bounty(@NotNull UUID player, long wantedEnd) {
         Integer seconds = Database.queryOne("SELECT wanted_seconds FROM players WHERE uuid = ?", row -> row.getInt(1), player);
@@ -229,12 +231,17 @@ public final class Loans {
         int fines = wantedEnd == 0 ? Bauamt.wantedBill(player) : 0;
         if (!defaulted && fines <= 0) return base;
         long missingPrincipal = loan != null ? Math.max(0, loan.principal() - loan.paid()) : 0;
-        // the treasury lost the principal already: catching the defaulter pays only a share of it (a default on purpose
-        // plus a friend's catch would otherwise cost the state twice)
-        long loanPart = missingPrincipal == 0 ? 0
-                : Math.min(missingPrincipal, Math.max(DEFAULT_BOUNTY_MIN, Math.round(missingPrincipal * DEFAULT_BOUNTY_SHARE)));
-        long missing = loanPart + fines;
-        return (int) Math.min(base, missing);
+        return (int) Math.min(base, debtPart(missingPrincipal + fines));
+    }
+
+    /**
+     * The hunter's share of a debt behind a warrant. The treasury lost a defaulted principal already and never gets an
+     * unpaid Bauamt bill by the catch: the full amount would let an alt break a few blocks of a state build (or default
+     * on a loan), stay unpaid, and be caught by a friend for up to BOUNTY_MAX from the treasury every few days.
+     */
+    static long debtPart(long missing) {
+        if (missing <= 0) return 0;
+        return Math.min(missing, Math.max(DEBT_BOUNTY_MIN, Math.round(missing * DEBT_BOUNTY_SHARE)));
     }
 
     /** Blocking: the player defaulted and the warrant of that default was not served yet. */
@@ -252,9 +259,7 @@ public final class Loans {
         if (bounty <= 0) return;
         Loan loan = current(player);
         if (loan == null || loan.state() != State.DEFAULTED || loan.caught()) return;
-        long missingPrincipal = Math.max(0, loan.principal() - loan.paid());
-        long loanPart = missingPrincipal == 0 ? 0
-                : Math.min(missingPrincipal, Math.max(DEFAULT_BOUNTY_MIN, Math.round(missingPrincipal * DEFAULT_BOUNTY_SHARE)));
+        long loanPart = debtPart(Math.max(0, loan.principal() - loan.paid()));
         long charge = Math.min(bounty, loanPart);
         if (charge > 0) {
             Database.update("UPDATE bank_loans SET locked = locked + ? WHERE id = ? AND state = 'DEFAULTED' AND NOT caught", (int) charge, loan.id());
