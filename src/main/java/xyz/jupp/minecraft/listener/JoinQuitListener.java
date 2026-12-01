@@ -1,6 +1,8 @@
 package xyz.jupp.minecraft.listener;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -162,6 +164,10 @@ public class JoinQuitListener implements Listener {
         p.sendMessage(Text.section(Main.getChatPrefix() + "§a§lHerzlich Willkommen auf unserem Minecraft-Server!"));
         p.sendMessage(Text.section(Main.getChatPrefix() + "§fMelde dich bei Fragen oder Problemen einfach"));
         p.sendMessage(Text.section(Main.getChatPrefix() + "§fim Discord Channel §a§l#minecraft§f."));
+        p.sendMessage(Text.section(Main.getChatPrefix() + "§fBitte lies einmal die Regeln: §e§n/regeln")
+                .clickEvent(ClickEvent.runCommand("/regeln")).hoverEvent(HoverEvent.showText(Text.section("§fKlick öffnet die Regeln"))));
+        p.sendMessage(Text.section(Main.getChatPrefix() + "§fDas Wichtigste zum Server erklärt dir §e§n/hilfe")
+                .clickEvent(ClickEvent.runCommand("/hilfe")).hoverEvent(HoverEvent.showText(Text.section("§fKlick öffnet die Hilfe"))));
         p.sendMessage(Text.section(Main.getChatPrefix() + "§aViel Spaß!"));
         p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 2f, 2f);
     }

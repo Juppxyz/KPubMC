@@ -155,6 +155,7 @@ public final class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new EnderDragonListener(), this);
         Bukkit.getPluginManager().registerEvents(new SpawnListener(), this);
         Bukkit.getPluginManager().registerEvents(new OpinionBoardListener(), this);
+        Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.guide.Guide(), this);
         Bukkit.getPluginManager().registerEvents(new TeamAreaListener(), this);
         Bukkit.getPluginManager().registerEvents(new ClaimGuardListener(), this);
         Bukkit.getPluginManager().registerEvents(new AntiBugListener(), this);
