@@ -68,7 +68,7 @@ public class SeasonResetCommand implements CommandExecutor, TabCompleter {
                 lines.add("§7sind danach nichts mehr wert. Vorher werden alle Tabellen des Plugins gesichert.");
                 int capital = xyz.jupp.minecraft.config.ConfigManager.getManager().getTreasuryStartCapital();
                 if (capital > 0) lines.add("§7Die Staatskasse startet danach mit §f" + capital + " Schilling §7Startkapital.");
-                int casino = xyz.jupp.minecraft.config.ConfigManager.getManager().getCasinoStartCapital();
+                int casino = xyz.jupp.minecraft.economy.Casino.startCapital();
                 if (casino > 0) lines.add("§7Die Casinokasse startet mit §f" + casino + " Schilling§7.");
                 lines.forEach(sender::sendMessage);
             });

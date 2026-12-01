@@ -19,6 +19,7 @@ import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.Main;
+import xyz.jupp.minecraft.config.ConfigManager;
 import xyz.jupp.minecraft.database.Database;
 import xyz.jupp.minecraft.database.SeasonReset;
 import xyz.jupp.minecraft.inventory.Items;
@@ -69,6 +70,11 @@ public final class AdminView implements InventoryHolder {
     private static final int SLOT_LOANS = 16;
     private static final int SLOT_AI = 17;
     private static final int SLOT_SELL_STEP = 19;
+    private static final int SLOT_CASINO_LIMIT = 20;
+    private static final int SLOT_CASINO_CAPITAL = 21;
+    private static final int CASINO_LIMIT_STEP = 1_000;
+    private static final int CASINO_LIMIT_MAX = 100_000;
+    private static final int CASINO_CAPITAL_STEP = 10_000;
     // main page: emergency stops
     private static final int SLOT_STOP_LABEL = 27;
     private static final Map<Integer, String> STOP_SLOTS = Map.of(
@@ -307,6 +313,20 @@ public final class AdminView implements InventoryHolder {
                         "§7×1: gleich stark, ×2: doppelt so schnell fallend."), "-0,25 / +0,25"));
         inventory.setItem(SLOT_AI, setting(Material.WRITABLE_BOOK, "§fKI-Marktprüfung: " + (AdminSettings.aiReview() ? "§aan" : "§caus"),
                 List.of("§7Täglicher Marktbericht und Korrekturen am Katalog", "§7(braucht den API-Schlüssel in der Config)."), "an / aus"));
+        int casinoLimit = Casino.dailyLimit();
+        inventory.setItem(SLOT_CASINO_LIMIT, setting(Material.GOLD_NUGGET, "§fCasino-Tageslimit: "
+                        + (casinoLimit > 0 ? "§a" + Items.format(casinoLimit) : "§ckein Limit"), List.of(
+                "§7So viel Bargeld darf ein Spieler in 24 Stunden",
+                "§7netto (Gewinne minus Einsätze) aus der Casinokasse holen.",
+                "§7Darüber behält er seine Jetons und tauscht später.",
+                "§7Gilt sofort."), "-" + Items.format(CASINO_LIMIT_STEP) + " / +" + Items.format(CASINO_LIMIT_STEP)));
+        inventory.setItem(SLOT_CASINO_CAPITAL, setting(Material.RAW_GOLD_BLOCK, "§fCasino-Startkapital: §a" + Items.format(Casino.startCapital()),
+                List.of("§7Kasse gerade: §f" + Items.format(Casino.balance()),
+                        "§7Mit diesem Betrag startet die Kasse jede Saison.",
+                        "§7Eine Änderung bucht den Unterschied sofort:",
+                        "§7mehr = neues Geld in die Kasse,",
+                        "§7weniger = aus der Kasse genommen (höchstens, was drin ist)."),
+                "-" + Items.format(CASINO_CAPITAL_STEP) + " / +" + Items.format(CASINO_CAPITAL_STEP)));
 
         inventory.setItem(SLOT_STOP_LABEL, named(Material.RED_STAINED_GLASS_PANE, "§cNotfall-Schalter §7▶", List.of(
                 "§7Für einen Fehler oder Exploit, bis er behoben ist.",
@@ -619,6 +639,24 @@ public final class AdminView implements InventoryHolder {
         boolean reset = click == ClickType.SHIFT_LEFT;
         boolean up = click == ClickType.RIGHT;
         if (!reset && click != ClickType.LEFT && !up) return;
+        // the start capital moves money (the difference goes into or out of the till), not just a value
+        if (slot == SLOT_CASINO_CAPITAL) {
+            int wanted = reset ? ConfigManager.getManager().getCasinoStartCapital()
+                    : Casino.startCapital() + (up ? CASINO_CAPITAL_STEP : -CASINO_CAPITAL_STEP);
+            int[] now = new int[1];
+            load(player, () -> {
+                now[0] = Casino.setStartCapital(wanted, reset, player.getName());
+                return info();
+            }, fresh -> {
+                info = fresh;
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
+                if (now[0] != Math.max(0, Math.min(AdminSettings.CASINO_START_CAPITAL_MAX, wanted))) {
+                    player.sendMessage(Main.getChatPrefix() + "§fDie Casinokasse hatte nicht genug, das Startkapital ist jetzt §e"
+                            + Items.format(now[0]) + "§f.");
+                }
+            });
+            return;
+        }
         String key;
         String value;
         switch (slot) {
@@ -660,6 +698,14 @@ public final class AdminView implements InventoryHolder {
             case SLOT_AI -> {
                 key = AdminSettings.AI_REVIEW;
                 value = AdminSettings.aiReview() ? "false" : "true";
+            }
+            case SLOT_CASINO_LIMIT -> {
+                // in the menu at least one step: "no limit" only through the config, never by one click too many
+                key = AdminSettings.CASINO_DAILY_LIMIT;
+                int current = Casino.dailyLimit();
+                int next = current <= 0 ? (up ? CASINO_LIMIT_MAX : CASINO_LIMIT_STEP)
+                        : (current / CASINO_LIMIT_STEP + (up ? 1 : -1)) * CASINO_LIMIT_STEP;
+                value = String.valueOf(Math.max(CASINO_LIMIT_STEP, Math.min(CASINO_LIMIT_MAX, next)));
             }
             default -> {
                 return;

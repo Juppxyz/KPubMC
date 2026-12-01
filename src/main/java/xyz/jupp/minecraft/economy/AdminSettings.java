@@ -34,6 +34,11 @@ public final class AdminSettings {
     // how much a sold bundle lowers the demand (buying raises it by one): above 1 the buy-back falls faster
     public static final String SELL_STEP = "sell_step";
     public static final double SELL_STEP_DEFAULT = 1.5;
+    // the casino till (Casino): what one player may take out in 24 hours, and the till's start capital; both stay over
+    // a season reset, the config's values are the defaults
+    public static final String CASINO_DAILY_LIMIT = "casino_daily_limit";
+    public static final String CASINO_START_CAPITAL = "casino_start_capital";
+    public static final int CASINO_START_CAPITAL_MAX = 1_000_000;
 
     // emergency switches ("true": stopped), for a bug or an exploit until it is fixed; players only see "closed"
     public static final String STOP_SHOP_SELL = "stop_shop_sell";
@@ -117,6 +122,16 @@ public final class AdminSettings {
 
     public static double saturatedHours() {
         return number(SATURATED_HOURS, SATURATED_HOURS_DEFAULT, 1, 72);
+    }
+
+    /** The most cash one player may take out of the casino till in 24 hours, net; 0: no limit (only from the config). */
+    public static int casinoDailyLimit() {
+        return (int) number(CASINO_DAILY_LIMIT, ConfigManager.getManager().getCasinoDailyPayoutLimit(), 0, 1_000_000);
+    }
+
+    /** What the casino till starts a season with (a change in the menu also books the difference into the running till). */
+    public static int casinoStartCapital() {
+        return (int) number(CASINO_START_CAPITAL, ConfigManager.getManager().getCasinoStartCapital(), 0, CASINO_START_CAPITAL_MAX);
     }
 
     /** An emergency switch is on (the thing behind it is stopped). */

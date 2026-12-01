@@ -12,10 +12,11 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The casino's own till (Casinokasse), apart from the treasury: one row with the balance (casino_till, never below 0)
- * and a log of every booking (casino_ledger). A new season (an emptied till) starts with the config's casinoStartCapital.
- * Only the API ({@link EconomyApi}) books here: bets taken from a player in cash come in, wins handed out in cash go out,
- * never more than the till holds. So the casino can hand out at most its start capital plus what players lost there,
- * and one player at most the config's casinoDailyPayoutLimit in 24 hours (net). What the casino collects for the state
+ * and a log of every booking (casino_ledger). A new season (an emptied till) starts with the start capital (/wirtschaft,
+ * default: the config's casinoStartCapital). Only the API ({@link EconomyApi}) and that setting book here: bets taken from
+ * a player in cash come in, wins handed out in cash go out, never more than the till holds. So the casino can hand out at
+ * most its start capital plus what players lost there, and one player at most the daily limit (/wirtschaft, default: the
+ * config's casinoDailyPayoutLimit) in 24 hours (net). What the casino collects for the state
  * goes from the till into the treasury, only out of the surplus above the start capital.
  * Cash only on purpose: a win paid to an account would be a tax-free deposit, a bet from an account a tax-free
  * withdrawal; and money bound to a loan can never become cash (LOAN_LOCK at Basil), so it cannot be gambled either.
@@ -55,8 +56,40 @@ public final class Casino {
         balance.set(value == null ? 0 : value);
     }
 
+    /** What the till starts a season with: the admins' setting in /wirtschaft, else the config's casinoStartCapital. */
     public static int startCapital() {
-        return ConfigManager.getManager().getCasinoStartCapital();
+        return AdminSettings.casinoStartCapital();
+    }
+
+    /**
+     * Blocking (/wirtschaft): sets the start capital and books the difference into the running till at once, as a
+     * START_CAPITAL entry: more is new money for the till, less is taken out of it, at most what it holds. So the till
+     * can be topped up mid-season, and the surplus that may go to the treasury still counts from the new capital.
+     * Returns the capital now in force (lower than asked if the till held too little); default: back to the config's value.
+     */
+    public static int setStartCapital(int wanted, boolean backToDefault, @NotNull String by) {
+        int target = Math.max(0, Math.min(AdminSettings.CASINO_START_CAPITAL_MAX, wanted));
+        long[] moved = new long[2];
+        Database.inTransaction(connection -> {
+            Long till = Database.queryOne(connection, "SELECT balance FROM casino_till WHERE id = 1 FOR UPDATE", row -> row.getLong(1));
+            if (till == null) throw new IllegalStateException("the casino till is missing");
+            long started = startedWith(connection);
+            long delta = target - started;
+            if (delta < 0) delta = -Math.min(-delta, till);
+            if (delta != 0) {
+                Database.update(connection, "UPDATE casino_till SET balance = balance + ? WHERE id = 1", delta);
+                Database.update(connection, "INSERT INTO casino_ledger (kind, amount, game) VALUES (?, ?, ?)", START_CAPITAL, delta, "admin " + by);
+            }
+            moved[0] = delta;
+            moved[1] = started + delta;
+            return null;
+        });
+        balance.addAndGet(moved[0]);
+        int now = (int) moved[1];
+        boolean asDefault = backToDefault && now == ConfigManager.getManager().getCasinoStartCapital();
+        AdminSettings.set(AdminSettings.CASINO_START_CAPITAL, asDefault ? null : String.valueOf(now), by);
+        Main.getInstance().getSLF4JLogger().info("casino start capital {} (till {}{}, set by {})", now, moved[0] >= 0 ? "+" : "", moved[0], by);
+        return now;
     }
 
     /** What the till holds (cached, follows every booking). */
@@ -107,9 +140,9 @@ public final class Casino {
         return left;
     }
 
-    /** The most cash one player may take out of the till in 24 hours, net (wins minus bets); 0: no limit. */
+    /** The most cash one player may take out of the till in 24 hours, net (wins minus bets); 0: no limit. Set in /wirtschaft. */
     public static int dailyLimit() {
-        return ConfigManager.getManager().getCasinoDailyPayoutLimit();
+        return AdminSettings.casinoDailyLimit();
     }
 
     /** Blocking: what the player may still take out of the till now (Long.MAX_VALUE without a limit). */
