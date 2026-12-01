@@ -19,7 +19,7 @@ import java.util.List;
 public class PlacesCommand implements CommandExecutor, TabCompleter {
 
     private static final String PREFIX = Main.getChatPrefix();
-    private static final List<String> SUBCOMMANDS = List.of("spawn", "spawnbereich", "arena", "liste");
+    private static final List<String> SUBCOMMANDS = List.of("spawn", "spawnbereich", "arena", "bauzone", "liste");
     private static final List<String> AREA_ACTIONS = List.of("ecke1", "ecke2", "löschen");
 
     @Override
@@ -58,6 +58,7 @@ public class PlacesCommand implements CommandExecutor, TabCompleter {
         return switch (subcommand.toLowerCase()) {
             case "spawnbereich" -> Locations.Kind.SPAWN;
             case "arena" -> Locations.Kind.ARENA;
+            case "bauzone" -> Locations.Kind.BUILD;
             default -> null;
         };
     }
@@ -83,9 +84,11 @@ public class PlacesCommand implements CommandExecutor, TabCompleter {
     private void handleArea(CommandSender sender, String label, String[] args, Locations.Kind kind) {
         if (args.length < 3) {
             sender.sendMessage(PREFIX + "§fNutze: §e/" + label + " " + args[0].toLowerCase() + " <Name> <ecke1|ecke2|löschen>");
-            sender.sendMessage(PREFIX + (kind == Locations.Kind.SPAWN
-                    ? "§7Ecken: stell dich in zwei gegenüberliegende Ecken, der Bereich gilt in jeder Höhe."
-                    : "§7Ecken: diagonal gegenüber, eine unten und eine oben (zwei Blöcke darüber zählen noch dazu)."));
+            sender.sendMessage(PREFIX + switch (kind) {
+                case SPAWN -> "§7Ecken: stell dich in zwei gegenüberliegende Ecken, der Bereich gilt in jeder Höhe.";
+                case ARENA -> "§7Ecken: diagonal gegenüber, eine unten und eine oben (zwei Blöcke darüber zählen noch dazu).";
+                case BUILD -> "§7Ecken: diagonal gegenüber, ecke1 auf dem Boden (der Block darunter zählt mit), ecke2 so hoch, wie gebaut werden darf.";
+            });
             return;
         }
         String name = args[1];
@@ -120,7 +123,20 @@ public class PlacesCommand implements CommandExecutor, TabCompleter {
         }, area -> {
             if (area == null) return;
             sender.sendMessage(PREFIX + "§f" + kind.label() + " §e" + area.name() + "§f: §a" + action + " gesetzt§f. " + areaStatus(area));
+            if (kind == Locations.Kind.BUILD && area.ready() && !insideSpawn(area)) {
+                sender.sendMessage(PREFIX + "§7Die Bauzone liegt nicht ganz in einem Spawnbereich; außerhalb ändert sie nichts.");
+            }
         });
+    }
+
+    // both corner columns in one spawn area (a build zone only matters there)
+    private static boolean insideSpawn(Locations.Area zone) {
+        for (Locations.Area spawn : Locations.all()) {
+            if (spawn.kind() == Locations.Kind.SPAWN && spawn.ready()
+                    && spawn.containsColumn(zone.world(), zone.corner1()[0], zone.corner1()[2])
+                    && spawn.containsColumn(zone.world(), zone.corner2()[0], zone.corner2()[2])) return true;
+        }
+        return false;
     }
 
     // /ort liste
@@ -163,6 +179,7 @@ public class PlacesCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/" + label + " spawn §7- Spawnpunkt auf deine Position setzen");
         sender.sendMessage("§e/" + label + " spawnbereich <Name> <ecke1|ecke2|löschen> §7- geschützter Bereich, jede Höhe");
         sender.sendMessage("§e/" + label + " arena <Name> <ecke1|ecke2|löschen> §7- Tod ohne Itemverlust");
+        sender.sendMessage("§e/" + label + " bauzone <Name> <ecke1|ecke2|löschen> §7- im Spawnbereich: Spieler dürfen bauen und abbauen");
         sender.sendMessage("§e/" + label + " liste §7- alles, was gesetzt ist");
         sender.sendMessage("§8§m----------------------------------");
     }

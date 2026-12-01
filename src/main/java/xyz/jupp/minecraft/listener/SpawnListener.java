@@ -38,7 +38,8 @@ import xyz.jupp.minecraft.utils.PermissionsUtil;
 /**
  * The spawn areas belong to the server: only admins change them. A block counts by where it is, not by where the
  * player stands, so nobody builds or digs into the spawn from just outside; explosions, liquids from outside, frames
- * and armor stands are covered too.
+ * and armor stands are covered too. Exception: the build zones (/ort bauzone), where players may place and break blocks
+ * (the Bauamt's rails up to the spawn); buckets, fire and explosions stay off there as well.
  */
 public class SpawnListener implements Listener {
 
@@ -59,6 +60,9 @@ public class SpawnListener implements Listener {
         boolean playerInSpawn = Locations.isLocationASpawn(player.getLocation());
         if (!playerInSpawn && !Locations.isSpawnBlock(block)) return;
         if (PermissionsUtil.isPlayerAdmin(player)) return;
+        // a build zone: its blocks may be broken, used and built on (where a placed block lands is onPlace's job;
+        // buckets, fire and explosions stay off)
+        if (Locations.isBuildZoneBlock(block)) return;
 
         if (event.getAction().equals(Action.PHYSICAL)) {
             if (block.getType() == Material.STONE_PRESSURE_PLATE) return;
@@ -96,10 +100,13 @@ public class SpawnListener implements Listener {
         return type == Material.MILK_BUCKET || type.isEdible();
     }
 
-    // placed against a block outside the spawn, the new block may still land inside
+    // placed against a block outside the spawn, the new block may still land inside; in a build zone it may
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onPlace(BlockPlaceEvent event) {
-        if (Locations.isSpawnBlock(event.getBlockPlaced()) && !PermissionsUtil.isPlayerAdmin(event.getPlayer())) event.setCancelled(true);
+        Block placed = event.getBlockPlaced();
+        if (Locations.isSpawnBlock(placed) && !Locations.isBuildZoneBlock(placed) && !PermissionsUtil.isPlayerAdmin(event.getPlayer())) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)

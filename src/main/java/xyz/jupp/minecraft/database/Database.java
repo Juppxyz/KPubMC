@@ -510,7 +510,7 @@ public final class Database {
             """
             CREATE TABLE IF NOT EXISTS map_areas (
                 id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                kind  TEXT    NOT NULL CHECK (kind IN ('spawn', 'arena')),
+                kind  TEXT    NOT NULL CHECK (kind IN ('spawn', 'arena', 'build')),
                 name  TEXT    NOT NULL,
                 world TEXT    NOT NULL,
                 x1    INTEGER,
@@ -521,6 +521,15 @@ public final class Database {
                 z2    INTEGER,
                 UNIQUE (kind, name)
             )""",
+            // build zones inside a spawn area (kind 'build'): tables made before them only allow spawn and arena
+            """
+            DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'map_areas_kind_check'
+                               AND pg_get_constraintdef(oid) LIKE '%build%') THEN
+                    ALTER TABLE map_areas DROP CONSTRAINT IF EXISTS map_areas_kind_check;
+                    ALTER TABLE map_areas ADD CONSTRAINT map_areas_kind_check CHECK (kind IN ('spawn', 'arena', 'build'));
+                END IF;
+            END $$""",
             // the "Gesucht" board: per place the head block and the sign whose line gets the name
             """
             CREATE TABLE IF NOT EXISTS wanted_board (

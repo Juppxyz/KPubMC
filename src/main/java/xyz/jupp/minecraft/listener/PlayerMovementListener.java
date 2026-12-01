@@ -18,6 +18,7 @@ import xyz.jupp.minecraft.cache.ChunkCacheObject;
 import xyz.jupp.minecraft.cache.PlayerCacheObject;
 import xyz.jupp.minecraft.cache.TeamCacheObject;
 import xyz.jupp.minecraft.utils.JailHandler;
+import xyz.jupp.minecraft.utils.Locations;
 import xyz.jupp.minecraft.utils.Text;
 
 import java.util.HashMap;
@@ -34,12 +35,18 @@ public class PlayerMovementListener implements Listener {
     private static final String PVP_OFF = "§c§lPVP";
     private static final String MOBGRIEF_ON = "§a§lMob-Griefing";
     private static final String MOBGRIEF_OFF = "§c§lMob-Griefing";
+    // the spawn areas (the server's, no team) and the build zones inside them
+    private static final Component SPAWN_AREA = Text.of("§f§lSpawnbereich §8§l| §c§lAbbauen aus §8§l| §a§lPvP an");
+    private static final Component BUILD_ZONE = Text.of("§f§lBauzone am Spawn §8§l| §a§lBauen erlaubt §8§l| §a§lPvP an");
     // interaction option on: strangers may use things there
     private static final String INTERACT_OPEN = "§a§lOffen";
     private static final String INTERACT_LOCKED = "§c§lGesichert";
 
     // the team whose area a player stood in after the last chunk change (absent: wilderness); main thread only
     private final Map<UUID, String> areaOf = new HashMap<>();
+    // whether a player stood in a spawn area (SPAWN) or one of its build zones (BUILD) at the last block change; absent:
+    // neither. Spawn areas are not chunk-aligned, so checked per block, which is a few comparisons; main thread only
+    private final Map<UUID, Locations.Kind> spawnOf = new HashMap<>();
 
     @EventHandler
     public void onMove(PlayerMoveEvent e) {
@@ -52,23 +59,40 @@ public class PlayerMovementListener implements Listener {
 
         if (e.hasExplicitlyChangedBlock()) JailHandler.handlePossibleEscape(player);
         if (!sameChunk(from, to)) enteredChunk(player, to);
+        spawnZone(player, to);
     }
 
     // a warp or another teleport into an area counts like walking in
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onTeleport(PlayerTeleportEvent e) {
         if (!sameChunk(e.getFrom(), e.getTo())) enteredChunk(e.getPlayer(), e.getTo());
+        spawnZone(e.getPlayer(), e.getTo());
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         areaOf.remove(e.getPlayer().getUniqueId());
+        spawnOf.remove(e.getPlayer().getUniqueId());
     }
 
     // a respawn moves the player without a move or teleport event: the next area counts as entered from outside
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent e) {
         areaOf.remove(e.getPlayer().getUniqueId());
+        spawnOf.remove(e.getPlayer().getUniqueId());
+    }
+
+    // entering or leaving a spawn area or a build zone in it: what holds there, like the hint of a team's area
+    private void spawnZone(Player player, Location to) {
+        Locations.Kind now = Locations.buildZoneAt(to) != null ? Locations.Kind.BUILD
+                : Locations.isLocationASpawn(to) ? Locations.Kind.SPAWN : null;
+        UUID uuid = player.getUniqueId();
+        Locations.Kind before = now == null ? spawnOf.remove(uuid) : spawnOf.put(uuid, now);
+        if (now == before) return;
+        if (now == Locations.Kind.BUILD) player.sendActionBar(BUILD_ZONE);
+        else if (now == Locations.Kind.SPAWN) player.sendActionBar(SPAWN_AREA);
+        // out of the spawn: into a team's area its own hint has come already (no team may claim next to the spawn)
+        else if (!areaOf.containsKey(uuid)) player.sendActionBar(WILDERNESS);
     }
 
     // chunk coordinates from the block coordinates, getChunk() would look the chunk up (and could load it)
