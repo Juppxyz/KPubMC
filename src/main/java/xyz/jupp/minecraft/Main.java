@@ -278,6 +278,8 @@ public final class Main extends JavaPlugin {
         Deputies.shutdown();
         // the admins' marks of the town's spots are entities: they go with the plugin
         xyz.jupp.minecraft.town.SpotMarks.shutdown();
+        // so are the building plan previews
+        Bauamt.shutdown();
         TownAi.shutdown();
         awaitRunningWorkers(5_000L);
         MainThread.runPending();

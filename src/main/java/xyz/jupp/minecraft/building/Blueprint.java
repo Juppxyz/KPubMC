@@ -124,6 +124,8 @@ public final class Blueprint {
     private final List<Cell> blocks;
     private final List<Prop> props;
     private final List<Variant> variants;
+    // all eight turns, a dropped twin of a symmetric template points to the one kept
+    private final Map<Integer, Variant> orientations;
     private final Map<Material, Integer> materials;
     private final Material icon;
 
@@ -144,7 +146,9 @@ public final class Blueprint {
         this.props = List.copyOf(props);
         this.materials = count(blocks, props);
         this.icon = materials.keySet().stream().filter(Material::isItem).findFirst().orElse(Material.BRICKS);
-        this.variants = variants(sizeX, sizeY, sizeZ, blocks, props);
+        Turns turns = variants(sizeX, sizeY, sizeZ, blocks, props);
+        this.variants = turns.unique();
+        this.orientations = turns.all();
     }
 
     public int id() {
@@ -203,7 +207,7 @@ public final class Blueprint {
         return variants;
     }
 
-    /** The template as the admin built it, not turned or mirrored (the building plan shows this one). */
+    /** The template as the admin built it, not turned or mirrored. */
     public @NotNull Variant original() {
         return variants.getFirst();
     }
@@ -214,6 +218,18 @@ public final class Blueprint {
             if (variant.rotation() == rotation && variant.mirrored() == mirrored) return variant;
         }
         return null;
+    }
+
+    /**
+     * The template turned and mirrored like this, never null: for a symmetric template, whose turn was dropped as a
+     * twin, the variant with the same blocks in the same cells.
+     */
+    public @NotNull Variant oriented(@NotNull StructureRotation rotation, boolean mirrored) {
+        return orientations.get(orientationKey(rotation, mirrored));
+    }
+
+    private static int orientationKey(StructureRotation rotation, boolean mirrored) {
+        return (mirrored ? 4 : 0) + rotation.ordinal();
     }
 
     /** Material and count, most frequent first (for the material list); cushions by their item. */
@@ -439,11 +455,14 @@ public final class Blueprint {
 
     /* the turned copies */
 
-    private static List<Variant> variants(int sizeX, int sizeY, int sizeZ, List<Cell> blocks, List<Prop> props) {
+    private record Turns(List<Variant> unique, Map<Integer, Variant> all) {}
+
+    private static Turns variants(int sizeX, int sizeY, int sizeZ, List<Cell> blocks, List<Prop> props) {
         Map<Material, Integer> counts = new HashMap<>();
         for (Cell cell : blocks) counts.merge(cell.material(), 1, Integer::sum);
         // a symmetric template turns into the same thing twice, that copy is dropped
         Map<String, Variant> unique = new LinkedHashMap<>();
+        Map<Integer, Variant> all = new HashMap<>();
         for (boolean mirrored : new boolean[]{false, true}) {
             for (StructureRotation rotation : StructureRotation.values()) {
                 int turns = switch (rotation) {
@@ -492,10 +511,11 @@ public final class Blueprint {
                 byMaterial.replaceAll((material, list) -> List.copyOf(list));
                 Variant variant = new Variant(rotation, mirrored, turnedX, sizeY, turnedZ,
                         List.copyOf(turnedBlocks), List.copyOf(gaps), List.copyOf(turnedProps), grid, byMaterial);
-                unique.putIfAbsent(signature(variant), variant);
+                Variant kept = unique.putIfAbsent(signature(variant), variant);
+                all.put(orientationKey(rotation, mirrored), kept == null ? variant : kept);
             }
         }
-        return List.copyOf(unique.values());
+        return new Turns(List.copyOf(unique.values()), Map.copyOf(all));
     }
 
     // the mirror flips z (north <-> south, like Mirror.LEFT_RIGHT); a quarter turn clockwise seen from above: (x, z) -> (-z, x)

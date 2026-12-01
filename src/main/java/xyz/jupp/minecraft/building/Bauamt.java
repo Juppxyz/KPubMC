@@ -126,7 +126,18 @@ public final class Bauamt {
                 row.getTimestamp("wanted_at") != null, row.getTimestamp("served_at") != null, row.getBoolean("warrant_shared"))));
         rebuildIndex();
         refreshFunding();
-        Bauplan.load();
+        try {
+            Bauplan.dropOldMaps();
+        } catch (RuntimeException e) {
+            Main.getInstance().getSLF4JLogger().warn("Could not drop the table of the old map building plans", e);
+        }
+        Bauplan.checkMapCounter();
+    }
+
+    /** In onDisable: the building plan's previews and check marks go with the plugin. */
+    public static void shutdown() {
+        PlanPreview.shutdown();
+        PlanCheck.shutdown();
     }
 
     private static @Nullable Instant instant(@Nullable Timestamp timestamp) {
@@ -496,6 +507,21 @@ public final class Bauamt {
             default -> {}
         }
         return true;
+    }
+
+    /**
+     * Main thread: the building plan's preview found the copy at this placement complete. Reported as if its last
+     * block had just been placed, with the same notices and cooldowns (the placed block may have reported it already).
+     */
+    static @NotNull Finished report(@NotNull Player player, @NotNull World world, @NotNull Blueprint template, @NotNull Blueprint.Variant variant,
+                                    int ox, int oy, int oz) {
+        Finished finished = finish(player, world.getName(), template, variant, ox, oy, oz);
+        switch (finished.kind()) {
+            case REGISTERED, PENDING -> hint(player, template, finished.build());
+            case NO_ORDER -> orderHint(player, template);
+            default -> {}
+        }
+        return finished;
     }
 
     /** What a complete copy means: newly reported, no order for it, repaired, already reported, known, in another build's way. */

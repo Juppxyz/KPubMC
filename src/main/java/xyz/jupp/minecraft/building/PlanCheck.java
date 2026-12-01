@@ -172,15 +172,19 @@ final class PlanCheck {
     /* the marks */
 
     // what a mark shows: the block that belongs there (small when the cell is empty, over the wrong one), red glass
-    // over a block that has to go; cushions as a small cube of their colour on the floor of the cell
-    private record Look(@NotNull BlockData block, float size, @NotNull Color glow, boolean onFloor) {}
+    // over a block that has to go; cushions as a small cube of their colour on the floor of the cell. No glow: a
+    // missing piece in the preview, where hundreds of outlines through every wall would hide the build
+    private record Look(@NotNull BlockData block, float size, @Nullable Color glow, boolean onFloor) {}
+
+    // the preview's missing piece: bigger than the check's mark, still a little smaller than a real block
+    private static final float GHOST_SIZE = 0.8f;
 
     private static int mark(Player player, World world, List<Blueprint.Problem> problems) {
         Map<Spot, BlockDisplay> mine = new HashMap<>();
         for (Blueprint.Problem problem : problems) {
             Spot spot = new Spot(world.getUID(), problem.x(), problem.y(), problem.z());
             if (mine.containsKey(spot)) continue;
-            BlockDisplay display = spawn(world, problem);
+            BlockDisplay display = spawn(world, problem, false);
             player.showEntity(Main.getInstance(), display);
             mine.put(spot, display);
         }
@@ -193,12 +197,17 @@ final class PlanCheck {
         return mine.size();
     }
 
-    private static BlockDisplay spawn(World world, Blueprint.Problem problem) {
+    /**
+     * Main thread: the mark of a cell, seen by nobody until the caller shows it to its player; never saved with the
+     * chunk. preview: a missing piece as the preview shows it (bigger, without glow), the faults look the same.
+     */
+    static @NotNull BlockDisplay spawn(@NotNull World world, @NotNull Blueprint.Problem problem, boolean preview) {
         Look look = switch (problem.fault()) {
-            case MISSING -> new Look(visible(problem.expected()), 0.6f, GLOW_MISSING, false);
+            case MISSING -> preview ? new Look(visible(problem.expected()), GHOST_SIZE, null, false)
+                    : new Look(visible(problem.expected()), 0.6f, GLOW_MISSING, false);
             case WRONG, TURNED -> new Look(visible(problem.expected()), 1.02f, GLOW_WRONG, false);
             case EXTRA -> new Look(Material.RED_STAINED_GLASS.createBlockData(), 1.02f, GLOW_EXTRA, false);
-            case CUSHION_MISSING -> new Look(wool(problem.expectedColor()), 0.45f, GLOW_MISSING, true);
+            case CUSHION_MISSING -> new Look(wool(problem.expectedColor()), 0.45f, preview ? null : GLOW_MISSING, true);
             case CUSHION_WRONG -> new Look(wool(problem.expectedColor()), 0.45f, GLOW_WRONG, true);
             case CUSHION_EXTRA -> new Look(Material.RED_STAINED_GLASS.createBlockData(), 0.45f, GLOW_EXTRA, true);
         };
@@ -206,13 +215,14 @@ final class PlanCheck {
         Transformation transformation = new Transformation(new Vector3f(shift, look.onFloor() ? 0.02f : shift, shift),
                 new AxisAngle4f(), new Vector3f(look.size(), look.size(), look.size()), new AxisAngle4f());
         return world.spawn(new Location(world, problem.x(), problem.y(), problem.z()), BlockDisplay.class, display -> {
-            // only the checking player sees it, and it is never saved with the chunk
             display.setVisibleByDefault(false);
             display.setPersistent(false);
             display.setBlock(look.block());
             display.setTransformation(transformation);
-            display.setGlowing(true);
-            display.setGlowColorOverride(look.glow());
+            if (look.glow() != null) {
+                display.setGlowing(true);
+                display.setGlowColorOverride(look.glow());
+            }
             display.setBrightness(new Display.Brightness(15, 15));
         });
     }
@@ -251,6 +261,13 @@ final class PlanCheck {
     static void forget(@NotNull UUID player) {
         clear(player);
         checks.remove(player);
+    }
+
+    /** In onDisable: the task that takes the marks down is cancelled with the plugin, so they go now. */
+    static void shutdown() {
+        marks.values().forEach(mine -> mine.values().forEach(Entity::remove));
+        marks.clear();
+        checks.clear();
     }
 
 }

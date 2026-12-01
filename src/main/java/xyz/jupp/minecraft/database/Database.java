@@ -640,14 +640,6 @@ public final class Database {
                 amount BIGINT NOT NULL,
                 PRIMARY KEY (day, holder)
             )""",
-            // the Bauamt's building plans: one map per template and layer, drawn by the plugin after every start
-            """
-            CREATE TABLE IF NOT EXISTS bauamt_maps (
-                template_id INTEGER NOT NULL REFERENCES bauamt_templates (id) ON DELETE CASCADE,
-                layer       INTEGER NOT NULL,
-                map_id      INTEGER NOT NULL,
-                PRIMARY KEY (template_id, layer)
-            )""",
             // the casino's own till (Casino, the API for the casino plugin): one row with the balance, and every booking
             """
             CREATE TABLE IF NOT EXISTS casino_till (

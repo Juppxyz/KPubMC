@@ -83,7 +83,7 @@ public final class BauamtView implements InventoryHolder {
         Bauamt.Funding funding = Bauamt.funding();
         List<String> info = new ArrayList<>(List.of(
                 "§71. Auftrag annehmen: Linksklick auf eine Vorlage.",
-                "§7   Den Bauplan (Karte) gibt es dazu.",
+                "§7   Den Bauplan gibt es dazu.",
                 "§72. Irgendwo nachbauen. Beim letzten Block",
                 "§7   sagt dir das Bauamt Bescheid.",
                 "§73. Hierher zurück: Abnahme und Auszahlung.",
@@ -101,8 +101,9 @@ public final class BauamtView implements InventoryHolder {
         info.addAll(List.of(
                 "",
                 "§7Ohne Auftrag gibt es kein Geld. Luft im Rahmen",
-                "§7muss frei bleiben. Was noch fehlt, zeigt dir ein",
-                "§7Linksklick mit dem Bauplan auf deinen Bau.",
+                "§7muss frei bleiben. Rechtsklick mit dem Bauplan",
+                "§7auf einen Block zeigt den Bau als Vorschau,",
+                "§7ein Linksklick auf deinen Bau, was noch fehlt.",
                 "§7Bezahlte Bauwerke sind Staatseigentum:",
                 "§7wer sie beschädigt, zahlt " + Items.format(Bauamt.DAMAGE_FLAT) + " + " + Bauamt.DAMAGE_PER_BLOCK + " je Block."));
         inventory.setItem(SLOT_INFO, Items.named(Material.SCAFFOLDING, "§6§lBauamt", info));
@@ -245,7 +246,7 @@ public final class BauamtView implements InventoryHolder {
     private static void givePlan(Player player, Blueprint template) {
         if (Bauplan.give(player, template)) {
             player.sendMessage(Main.getChatPrefix() + "§fHier ist der §6Bauplan §e" + template.name()
-                    + "§f. Rechtsklick blättert durch die Ebenen, ein Linksklick auf deinen Bau zeigt, was noch fehlt.");
+                    + "§f. Rechtsklick auf einen Block zeigt den Bau dort als Vorschau, ein Linksklick auf deinen Bau, was noch fehlt.");
             player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1f, 1f);
         } else {
             fail(player, "§fDen Bauplan für §e" + template.name() + " §fhast du schon dabei.");
