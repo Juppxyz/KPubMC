@@ -257,8 +257,10 @@ public final class Polls {
     private static Component countLine(Poll poll) {
         Component yes = Component.text((poll.ended() ? "" : "Ja ") + poll.yes(), NamedTextColor.DARK_GREEN);
         Component no = Component.text((poll.ended() ? "" : "Nein ") + poll.no(), NamedTextColor.DARK_RED);
-        if (poll.ended()) return Component.text("Ende ").append(yes).append(Component.text(" : ")).append(no);
-        return yes.append(Component.text(" | ")).append(no);
+        // the separator gets its own colour, else it takes the green of the yes count it is appended to
+        Component separator = Component.text(poll.ended() ? " : " : " | ", NamedTextColor.DARK_GRAY);
+        if (poll.ended()) return Component.text("Ende ").append(yes).append(separator).append(no);
+        return Component.empty().append(yes).append(separator).append(no);
     }
 
 }
