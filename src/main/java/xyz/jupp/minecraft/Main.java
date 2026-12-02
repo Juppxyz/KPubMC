@@ -169,6 +169,7 @@ public final class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new Deputies(), this);
         Bukkit.getPluginManager().registerEvents(new ChatPrompt(), this);
         Bukkit.getPluginManager().registerEvents(new TownListener(), this);
+        Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.items.LightBlocks(), this);
 
         // afk
         Bukkit.getPluginManager().registerEvents(new AfkListener(), this);
@@ -257,6 +258,7 @@ public final class Main extends JavaPlugin {
         if (forgot > 0) Logger.console("town: Marit and Henriette forgot their own earlier lines in " + forgot + " talks (changed roles)");
         Logger.console("loaded " + Market.all().size() + " market items, " + Market.dailyOffers().size() + " daily offers, "
                 + Bauamt.templates().size() + " building templates, " + Bauamt.builds().size() + " builds");
+        xyz.jupp.minecraft.items.LightBlocks.register();
         registerCommands();
         registerListener();
         registerTasks();
