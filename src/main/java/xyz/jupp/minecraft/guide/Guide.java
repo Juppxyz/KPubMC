@@ -111,7 +111,13 @@ public final class Guide implements Listener {
                     "Nach einem Treffer bist du kurz im Kampf: kein Teleport, keine Enderchest, und wer jetzt ausloggt, stirbt.\n\n"
                             + "Wer 30 Minuten nichts tut, wird gekickt. In der Arena behältst du beim Tod deine Items."),
             new Page("casino", "Casino", "Spielen mit Jetons", Material.GOLD_NUGGET,
-                    "Im Casino spielst du mit Jetons. Die tauschst du am Wechsler gegen Schilling und wieder zurück."));
+                    "Im Casino spielst du mit Jetons. Die tauschst du am Wechsler gegen Schilling und wieder zurück."),
+            new Page("licht", "Lichtblöcke", "Unsichtbares Licht craften und abbauen", Material.LIGHT,
+                    "Lichtblöcke leuchten so hell wie Glowstone, sind aber unsichtbar. Acht Glasscheiben rund um eine "
+                            + "Fackel ergeben 16 Stück, das Rezept steht im Rezeptbuch.\n\n"
+                            + "Ihren Umriss siehst du nur, wenn du selbst einen Lichtblock in der Hand hältst. Dann baust du sie "
+                            + "mit Linksklick ab und bekommst sie zurück.\n\n"
+                            + "Wo du keine Blöcke abbauen darfst, zum Beispiel am Spawn, geht das auch mit Lichtblöcken nicht."));
 
     private static final Map<String, Dialog> cache = new ConcurrentHashMap<>();
 
