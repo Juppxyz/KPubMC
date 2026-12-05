@@ -22,8 +22,10 @@ import java.util.Locale;
  * <p>
  * Growth alone never raises the taxes: the Händler must also have paid out enough in the last 24 hours (buy-back minus
  * purchases, per active player, {@link AdminSettings#minTradePerPlayer()}). At the start of a season a few sales double
- * the small start money, which is no reason for higher taxes. Lowering needs no trade. An almost empty treasury raises
- * them only once the state is founded (a young state's treasury is low by nature).
+ * the small start money, which is no reason for higher taxes. Lowering needs no trade. A treasury under the recovery
+ * line raises them only once the state is founded (a young state's treasury is low by nature) and only while it shrinks
+ * (its own money, lent money counted as its own, is lower than at the previous measurement); one that grows just holds
+ * them.
  */
 public final class Economy {
 
@@ -36,8 +38,9 @@ public final class Economy {
     // per-holder measurements are kept this long (only yesterday's are needed)
     private static final int WEALTH_KEEP_DAYS = 30;
 
+    /** treasury: free (deposits and bonds counted off); lentOut: the principal of the loans the treasury funded, still open. */
     public record Snapshot(LocalDate day, long moneySupply, int activePlayers, long treasury, long tradeVolume,
-                           double factor, String note) {
+                           double factor, String note, long lentOut) {
         public long perPlayer() {
             return moneySupply / Math.max(1, activePlayers);
         }
@@ -129,23 +132,28 @@ public final class Economy {
         // the fixed deposits in the treasury belong to the players (counted in the money supply above)
         long treasury = Treasury.balance() - Bank.owedDeposits() - Bonds.owed();
 
+        // lent money comes back: a loan paid out is no loss of the state, a defaulted one is
+        long lentOut = Loans.lentOut();
+
         Snapshot previous = latestBefore(day);
         // stored on the first measurement too, so the second one already has something to compare
         Double growth = cohortGrowth(day, previous == null ? null : previous.day());
+        boolean treasuryShrank = previous != null && treasury + lentOut < previous.treasury() + previous.lentOut();
         ConfigManager config = ConfigManager.getManager();
         Step step = nextFactor(previous, growth, tradePerPlayer, AdminSettings.minTradePerPlayer(), Bankruptcy.isFounded(),
-                treasury / activePlayers, config.getEconomyTargetGrowth(),
+                treasuryShrank, treasury / activePlayers, config.getEconomyTargetGrowth(),
                 config.getTreasuryTargetPerPlayer(), config.getEconomyFactorMin(), config.getEconomyFactorMax());
         // while broke the highest factor applies; stored as such, the taxes sink from there after the recovery
         if (Bankruptcy.isBroke()) step = new Step(config.getEconomyFactorMax(), BROKE_NOTE);
 
-        Snapshot snapshot = new Snapshot(day, moneySupply, activePlayers, treasury, volume == null ? 0 : volume, step.factor(), step.note());
+        Snapshot snapshot = new Snapshot(day, moneySupply, activePlayers, treasury, volume == null ? 0 : volume, step.factor(), step.note(), lentOut);
         Database.update("""
-                INSERT INTO economy_snapshots (day, money_supply, active_players, treasury, trade_volume, factor, note)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO economy_snapshots (day, money_supply, active_players, treasury, trade_volume, factor, note, lent_out)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (day) DO UPDATE SET money_supply = EXCLUDED.money_supply, active_players = EXCLUDED.active_players,
-                    treasury = EXCLUDED.treasury, trade_volume = EXCLUDED.trade_volume, factor = EXCLUDED.factor, note = EXCLUDED.note""",
-                Date.valueOf(day), moneySupply, activePlayers, treasury, snapshot.tradeVolume(), step.factor(), step.note());
+                    treasury = EXCLUDED.treasury, trade_volume = EXCLUDED.trade_volume, factor = EXCLUDED.factor, note = EXCLUDED.note,
+                    lent_out = EXCLUDED.lent_out""",
+                Date.valueOf(day), moneySupply, activePlayers, treasury, snapshot.tradeVolume(), step.factor(), step.note(), lentOut);
 
         previousFactor = previous == null ? step.factor() : previous.factor();
         factor = step.factor();
@@ -234,11 +242,13 @@ public final class Economy {
     /**
      * The controller itself, without database access. growth: of the same holders since the previous measurement, null
      * if unknown; tradePerPlayer: the shop's net payout of the last 24 hours per active player, raising needs at least
-     * minTradePerPlayer (0: no such condition); founded: the state is founded (only then an almost empty treasury
-     * raises the taxes). The note is shown to the players in /staatskasse.
+     * minTradePerPlayer (0: no such condition); founded: the state is founded; treasuryShrank: the treasury's own money
+     * (lent money counted) is lower than at the previous measurement. Only a founded state's treasury under the recovery
+     * line that shrank raises the taxes. The note is shown to the players in /staatskasse.
      */
     static Step nextFactor(@Nullable Snapshot previous, @Nullable Double growth, long tradePerPlayer, int minTradePerPlayer,
-                           boolean founded, long treasuryPerPlayer, double targetGrowth, int treasuryTarget, double min, double max) {
+                           boolean founded, boolean treasuryShrank, long treasuryPerPlayer, double targetGrowth, int treasuryTarget,
+                           double min, double max) {
         if (previous == null) {
             return new Step(clamp(1.0, min, max), "Erste Messung, Steuern normal");
         }
@@ -262,11 +272,17 @@ public final class Economy {
             step -= TREASURY_STEP;
             reason += ", Staatskasse gut gefüllt";
         } else if (founded && treasuryTarget > 0 && treasuryPerPlayer < treasuryTarget * Bankruptcy.RECOVERED_SHARE) {
-            // an almost empty treasury (own money under the recovery line: deposits and bonds counted off) never lowers
-            // the taxes, it raises them a little every day until the state has money of its own again; not before the
-            // state is founded: at the start of a season the treasury is under the line by nature
-            step = Math.min(MAX_DAILY_STEP, Math.max(step, 0) + TREASURY_STEP);
-            reason += ", Staatskasse fast leer";
+            // a treasury under the recovery line (deposits and bonds counted off) never lowers the taxes; it raises them a
+            // little only while it shrinks: one that grows is in no danger, however many players there are. Not before
+            // the state is founded: at the start of a season the treasury is under the line by nature
+            String line = "Staatskasse unter " + amount(Math.round(treasuryTarget * Bankruptcy.RECOVERED_SHARE)) + " pro Spieler";
+            if (treasuryShrank) {
+                step = Math.min(MAX_DAILY_STEP, Math.max(step, 0) + TREASURY_STEP);
+                reason += ", " + line + " und schrumpft";
+            } else if (step < 0) {
+                step = 0;
+                reason += ", " + line;
+            }
         }
         double next = clamp(previous.factor() + step, min, max);
         String direction = next > previous.factor() + 1e-9 ? "Steuern steigen"
@@ -277,7 +293,8 @@ public final class Economy {
     private static @Nullable Snapshot latestBefore(LocalDate day) {
         return Database.queryOne("SELECT * FROM economy_snapshots WHERE day < ? ORDER BY day DESC LIMIT 1", row -> new Snapshot(
                 row.getDate("day").toLocalDate(), row.getLong("money_supply"), row.getInt("active_players"),
-                row.getLong("treasury"), row.getLong("trade_volume"), row.getDouble("factor"), row.getString("note")),
+                // lent_out is null in measurements from before it was stored: 0 then
+                row.getLong("treasury"), row.getLong("trade_volume"), row.getDouble("factor"), row.getString("note"), row.getLong("lent_out")),
                 Date.valueOf(day.equals(LocalDate.MAX) ? LocalDate.of(9999, 12, 31) : day));
     }
 

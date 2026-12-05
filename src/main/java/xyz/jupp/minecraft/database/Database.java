@@ -588,6 +588,8 @@ public final class Database {
             "ALTER TABLE bauamt_damage ADD COLUMN IF NOT EXISTS warrant_shared BOOLEAN NOT NULL DEFAULT FALSE",
             // the AI review: a note for the admins next to the players' market report
             "ALTER TABLE economy_snapshots ADD COLUMN IF NOT EXISTS ai_admin TEXT",
+            // what the treasury had lent out at the measurement: lent money is still the state's (Economy, "the treasury shrank")
+            "ALTER TABLE economy_snapshots ADD COLUMN IF NOT EXISTS lent_out BIGINT",
             // the players' chest shop sales (trade between players, for the economy statistics)
             """
             CREATE TABLE IF NOT EXISTS chest_shop_sales (
