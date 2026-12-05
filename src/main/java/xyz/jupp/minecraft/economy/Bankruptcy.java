@@ -62,6 +62,11 @@ public final class Bankruptcy {
         return broke;
     }
 
+    /** The state reached the recovery line once, or is a week old (before that its treasury is low by nature). */
+    static boolean isFounded() {
+        return founded;
+    }
+
     /** Today's emergency sale, empty while the state is not broke. */
     public static List<Material> sale() {
         return broke ? sale : List.of();

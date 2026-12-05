@@ -39,6 +39,10 @@ public final class AdminSettings {
     public static final String CASINO_DAILY_LIMIT = "casino_daily_limit";
     public static final String CASINO_START_CAPITAL = "casino_start_capital";
     public static final int CASINO_START_CAPITAL_MAX = 1_000_000;
+    // the taxes rise only if the shop paid out at least this much net per active player in 24 hours (Economy.nextFactor)
+    public static final String MIN_TRADE_PER_PLAYER = "min_trade_per_player";
+    public static final int MIN_TRADE_PER_PLAYER_DEFAULT = 1_000;
+    public static final int MIN_TRADE_PER_PLAYER_MAX = 20_000;
 
     // emergency switches ("true": stopped), for a bug or an exploit until it is fixed; players only see "closed"
     public static final String STOP_SHOP_SELL = "stop_shop_sell";
@@ -132,6 +136,11 @@ public final class AdminSettings {
     /** What the casino till starts a season with (a change in the menu also books the difference into the running till). */
     public static int casinoStartCapital() {
         return (int) number(CASINO_START_CAPITAL, ConfigManager.getManager().getCasinoStartCapital(), 0, CASINO_START_CAPITAL_MAX);
+    }
+
+    /** Net shop payout per active player and 24 hours from which money growth may raise the taxes; 0: always. */
+    public static int minTradePerPlayer() {
+        return (int) number(MIN_TRADE_PER_PLAYER, MIN_TRADE_PER_PLAYER_DEFAULT, 0, MIN_TRADE_PER_PLAYER_MAX);
     }
 
     /** An emergency switch is on (the thing behind it is stopped). */

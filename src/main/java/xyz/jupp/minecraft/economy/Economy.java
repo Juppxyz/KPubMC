@@ -19,6 +19,11 @@ import java.util.Locale;
  * before too, and the team treasuries): a newcomer's start money, a player who stops playing or an alt logging in do
  * not count as growth or shrinking. Borrowed money of open loans is not counted (it disappears again on repayment),
  * running fixed deposits and bonds are (they still belong to the players).
+ * <p>
+ * Growth alone never raises the taxes: the Händler must also have paid out enough in the last 24 hours (buy-back minus
+ * purchases, per active player, {@link AdminSettings#minTradePerPlayer()}). At the start of a season a few sales double
+ * the small start money, which is no reason for higher taxes. Lowering needs no trade. An almost empty treasury raises
+ * them only once the state is founded (a young state's treasury is low by nature).
  */
 public final class Economy {
 
@@ -117,11 +122,10 @@ public final class Economy {
                         + " - (SELECT COALESCE(SUM(principal), 0) FROM bank_loans WHERE state = 'OPEN')"
                         + " + (SELECT COALESCE(SUM(treasury), 0) FROM teams) FROM players",
                 row -> row.getLong(1));
-        Integer active = Database.queryOne("SELECT COUNT(*) FROM players WHERE last_seen >= now() - make_interval(days => ?)",
-                row -> row.getInt(1), ACTIVE_DAYS);
         Long volume = Database.queryOne("SELECT COALESCE(SUM(net), 0) FROM market_transactions WHERE created_at >= now() - interval '1 day' AND moves_money",
                 row -> row.getLong(1));
-        int activePlayers = Math.max(1, active == null ? 0 : active);
+        int activePlayers = activePlayers();
+        long tradePerPlayer = Math.max(0, shopNet()) / activePlayers;
         // the fixed deposits in the treasury belong to the players (counted in the money supply above)
         long treasury = Treasury.balance() - Bank.owedDeposits() - Bonds.owed();
 
@@ -129,7 +133,8 @@ public final class Economy {
         // stored on the first measurement too, so the second one already has something to compare
         Double growth = cohortGrowth(day, previous == null ? null : previous.day());
         ConfigManager config = ConfigManager.getManager();
-        Step step = nextFactor(previous, growth, treasury / activePlayers, config.getEconomyTargetGrowth(),
+        Step step = nextFactor(previous, growth, tradePerPlayer, AdminSettings.minTradePerPlayer(), Bankruptcy.isFounded(),
+                treasury / activePlayers, config.getEconomyTargetGrowth(),
                 config.getTreasuryTargetPerPlayer(), config.getEconomyFactorMin(), config.getEconomyFactorMax());
         // while broke the highest factor applies; stored as such, the taxes sink from there after the recovery
         if (Bankruptcy.isBroke()) step = new Step(config.getEconomyFactorMax(), BROKE_NOTE);
@@ -146,9 +151,27 @@ public final class Economy {
         factor = step.factor();
         note = step.note();
         lastDay = day;
-        Main.getInstance().getSLF4JLogger().info("economy {}: money {} ({} per active player), treasury {}, factor {} ({})",
-                day, moneySupply, snapshot.perPlayer(), treasury, String.format(Locale.ROOT, "%.2f", step.factor()), step.note());
+        Main.getInstance().getSLF4JLogger().info("economy {}: money {} ({} per active player), treasury {}, trade {} per active player, factor {} ({})",
+                day, moneySupply, snapshot.perPlayer(), treasury, tradePerPlayer, String.format(Locale.ROOT, "%.2f", step.factor()), step.note());
         return snapshot;
+    }
+
+    /** Blocking: the players active in the last 7 days, at least 1. */
+    static int activePlayers() {
+        Integer active = Database.queryOne("SELECT COUNT(*) FROM players WHERE last_seen >= now() - make_interval(days => ?)",
+                row -> row.getInt(1), ACTIVE_DAYS);
+        return Math.max(1, active == null ? 0 : active);
+    }
+
+    /**
+     * Blocking: what the Händler, Hondo, the random item and the services paid out to the players in the last 24 hours
+     * minus what the players paid there (purchases with their tax); negative when they spent more than they sold.
+     */
+    static long shopNet() {
+        Long net = Database.queryOne("""
+                SELECT COALESCE(SUM(CASE WHEN kind = 'SELL' THEN net ELSE -(net + tax) END), 0) FROM market_transactions
+                WHERE moves_money AND created_at >= now() - interval '24 hours'""", row -> row.getLong(1));
+        return net == null ? 0 : net;
     }
 
     public record Step(double factor, String note) {}
@@ -208,9 +231,14 @@ public final class Economy {
     // below this sum (the holders measured on both days) a growth rate is noise
     private static final long MIN_COMPARED_MONEY = 1_000;
 
-    /** The controller itself, without database access. growth: of the same holders since the previous measurement, null if unknown. */
-    static Step nextFactor(@Nullable Snapshot previous, @Nullable Double growth, long treasuryPerPlayer, double targetGrowth,
-                           int treasuryTarget, double min, double max) {
+    /**
+     * The controller itself, without database access. growth: of the same holders since the previous measurement, null
+     * if unknown; tradePerPlayer: the shop's net payout of the last 24 hours per active player, raising needs at least
+     * minTradePerPlayer (0: no such condition); founded: the state is founded (only then an almost empty treasury
+     * raises the taxes). The note is shown to the players in /staatskasse.
+     */
+    static Step nextFactor(@Nullable Snapshot previous, @Nullable Double growth, long tradePerPlayer, int minTradePerPlayer,
+                           boolean founded, long treasuryPerPlayer, double targetGrowth, int treasuryTarget, double min, double max) {
         if (previous == null) {
             return new Step(clamp(1.0, min, max), "Erste Messung, Steuern normal");
         }
@@ -218,14 +246,25 @@ public final class Economy {
             return new Step(clamp(previous.factor(), min, max), "Noch kein Vergleich mit gestern möglich: Steuern stabil");
         }
         double step = clamp(growth - targetGrowth, -MAX_DAILY_STEP, MAX_DAILY_STEP);
-        String reason = String.format(Locale.GERMANY, "Geld der Spieler %+.1f %% seit gestern (Ziel %+.1f %%)", growth * 100, targetGrowth * 100);
+        String money = String.format(Locale.GERMANY, "Geld der Spieler %+.1f %% seit gestern (gewünscht %+.1f %%)", growth * 100, targetGrowth * 100);
+        String reason;
+        if (step > 0 && tradePerPlayer < minTradePerPlayer) {
+            // the money grew, but without real trade behind it (e.g. a few sales on the start money): no reason to raise
+            step = 0;
+            reason = money + ", aber wenig Handel (" + amount(tradePerPlayer) + " pro Spieler, zählt ab " + amount(minTradePerPlayer) + ")";
+        } else if (step > 0) {
+            reason = (minTradePerPlayer > 0 ? "Viel Handel" : "Handel") + " (" + amount(tradePerPlayer) + " pro Spieler), " + money;
+        } else {
+            reason = money;
+        }
         // a full treasury lowers the taxes only while the money is not growing faster than wanted
         if (treasuryTarget > 0 && treasuryPerPlayer > treasuryTarget && growth <= targetGrowth) {
             step -= TREASURY_STEP;
             reason += ", Staatskasse gut gefüllt";
-        } else if (treasuryTarget > 0 && treasuryPerPlayer < treasuryTarget * Bankruptcy.RECOVERED_SHARE) {
+        } else if (founded && treasuryTarget > 0 && treasuryPerPlayer < treasuryTarget * Bankruptcy.RECOVERED_SHARE) {
             // an almost empty treasury (own money under the recovery line: deposits and bonds counted off) never lowers
-            // the taxes, it raises them a little every day until the state has money of its own again
+            // the taxes, it raises them a little every day until the state has money of its own again; not before the
+            // state is founded: at the start of a season the treasury is under the line by nature
             step = Math.min(MAX_DAILY_STEP, Math.max(step, 0) + TREASURY_STEP);
             reason += ", Staatskasse fast leer";
         }
@@ -265,6 +304,10 @@ public final class Economy {
     public static @Nullable Snapshot snapshot(@NotNull LocalDate day) {
         Snapshot latest = latestBefore(day.plusDays(1));
         return latest != null && latest.day().equals(day) ? latest : null;
+    }
+
+    private static String amount(long schilling) {
+        return String.format(Locale.GERMANY, "%,d", schilling);
     }
 
     static double clamp(double value, double min, double max) {

@@ -82,6 +82,8 @@ public class TreasuryCommand implements CommandExecutor {
             long bonds = Bonds.owed();
             if (bonds > 0) lines.add("§fStaatsanleihen offen: §c" + bonds + " Schilling");
             lines.add("§fSteuern gerade: " + Economy.levelWord());
+            // why they moved at the last daily measurement (while broke the line above says it already)
+            if (!Bankruptcy.isBroke()) lines.add("§8» §7Grund: " + Economy.note());
             lines.add("§8» §7Essen & Farm-Sachen: §a" + percent(Taxes.rate(TaxClass.BASIC))
                     + " §8| §7Normale Waren: §a" + percent(Taxes.rate(TaxClass.STANDARD))
                     + " §8| §7Seltenes: §a" + percent(Taxes.rate(TaxClass.LUXURY)));

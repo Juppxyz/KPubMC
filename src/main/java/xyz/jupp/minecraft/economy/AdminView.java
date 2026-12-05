@@ -78,6 +78,8 @@ public final class AdminView implements InventoryHolder {
     private static final int CASINO_LIMIT_STEP = 1_000;
     private static final int CASINO_LIMIT_MAX = 100_000;
     private static final int CASINO_CAPITAL_STEP = 10_000;
+    private static final int SLOT_MIN_TRADE = 22;
+    private static final int MIN_TRADE_STEP = 250;
     // main page: emergency stops
     private static final int SLOT_STOP_LABEL = 27;
     private static final Map<Integer, String> STOP_SLOTS = Map.of(
@@ -133,7 +135,7 @@ public final class AdminView implements InventoryHolder {
 
     private record Info(long free, long brokeBelow, long recoveredAt, @Nullable String resetPending, long accounts,
                         long loansOpen, long loanCount, long debt, long bondsOwed, long depositsOwed,
-                        long casinoNet, @Nullable Ranked casinoTop) {}
+                        long casinoNet, @Nullable Ranked casinoTop, long shopNet, int activePlayers) {}
 
     private record PlayerRow(UUID uuid, long money, boolean wanted, boolean jail, long shopSold, long chestSold, long fromState,
                              long loan, long debt) {}
@@ -200,7 +202,7 @@ public final class AdminView implements InventoryHolder {
                 + "HAVING -SUM(amount) > 0 ORDER BY net DESC LIMIT 1",
                 r -> new Ranked(r.getObject(1, UUID.class), r.getLong(2)), Casino.BET, Casino.WIN, Casino.WIN_BACK);
         return new Info(level.free(), level.brokeBelow(), level.recoveredAt(), SeasonReset.pending(), v[0], v[1], v[2], v[3], v[4], v[5],
-                casinoNet == null ? 0 : casinoNet, casinoTop);
+                casinoNet == null ? 0 : casinoNet, casinoTop, Economy.shopNet(), Economy.activePlayers());
     }
 
     private static List<PlayerRow> players(List<UUID> online) {
@@ -343,6 +345,19 @@ public final class AdminView implements InventoryHolder {
                         "§7mehr = neues Geld in die Kasse,",
                         "§7weniger = aus der Kasse genommen (höchstens, was drin ist)."),
                 "-" + Items.format(CASINO_CAPITAL_STEP) + " / +" + Items.format(CASINO_CAPITAL_STEP)));
+        int minTrade = AdminSettings.minTradePerPlayer();
+        long tradeNow = Math.max(0, info.shopNet()) / Math.max(1, info.activePlayers());
+        inventory.setItem(SLOT_MIN_TRADE, setting(Material.COMPARATOR, "§fSteuern steigen erst ab Handel: "
+                        + (minTrade > 0 ? "§a" + Items.format(minTrade) + " §7pro Spieler" : "§cimmer"), List.of(
+                "§7Wächst das Geld der Spieler schneller als gewünscht,",
+                "§7steigen die Steuern nur, wenn der Händler in 24 Stunden",
+                "§7so viel pro aktivem Spieler ausgezahlt hat",
+                "§7(Ankauf minus Einkäufe). Sonst bleiben sie stabil.",
+                "§7Sinken können sie immer. 0: keine Bedingung.",
+                "§7Gerade: §f" + Items.format(tradeNow) + " §7pro Spieler §8(§7" + info.activePlayers()
+                        + " aktiv, Händler netto " + Items.format(info.shopNet()) + "§8)",
+                "§7Zählt bei der nächsten Tagesmessung (0 Uhr)."),
+                "-" + Items.format(MIN_TRADE_STEP) + " / +" + Items.format(MIN_TRADE_STEP)));
 
         inventory.setItem(SLOT_STOP_LABEL, named(Material.RED_STAINED_GLASS_PANE, "§cNotfall-Schalter §7▶", List.of(
                 "§7Für einen Fehler oder Exploit, bis er behoben ist.",
@@ -802,6 +817,11 @@ public final class AdminView implements InventoryHolder {
                 int next = current <= 0 ? (up ? CASINO_LIMIT_MAX : CASINO_LIMIT_STEP)
                         : (current / CASINO_LIMIT_STEP + (up ? 1 : -1)) * CASINO_LIMIT_STEP;
                 value = String.valueOf(Math.max(CASINO_LIMIT_STEP, Math.min(CASINO_LIMIT_MAX, next)));
+            }
+            case SLOT_MIN_TRADE -> {
+                key = AdminSettings.MIN_TRADE_PER_PLAYER;
+                int next = (AdminSettings.minTradePerPlayer() / MIN_TRADE_STEP + (up ? 1 : -1)) * MIN_TRADE_STEP;
+                value = String.valueOf(Math.max(0, Math.min(AdminSettings.MIN_TRADE_PER_PLAYER_MAX, next)));
             }
             default -> {
                 return;
