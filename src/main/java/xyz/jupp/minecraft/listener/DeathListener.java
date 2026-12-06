@@ -22,6 +22,7 @@ import xyz.jupp.minecraft.cache.CacheHandler;
 import xyz.jupp.minecraft.cache.PlayerCacheObject;
 import xyz.jupp.minecraft.cache.TeamCacheObject;
 import xyz.jupp.minecraft.commands.DeathBoardCommand;
+import xyz.jupp.minecraft.commands.SpecCommand;
 import xyz.jupp.minecraft.database.PlayerRepository;
 import xyz.jupp.minecraft.items.KeepInventoryItem;
 import xyz.jupp.minecraft.jail.Bounties;
@@ -93,7 +94,8 @@ public class DeathListener implements Listener {
             } else {
                 msg = Main.getChatPrefix() + "§a" + player.getName() + " §fist in der Arena gestorben.";
             }
-            Bukkit.broadcast(Text.section(msg));
+            // a player in spec mode is not given away (SpecSilenceListener does the same for the normal death message)
+            if (!SpecCommand.isHidden(player) && !SpecCommand.isHidden(killedBy)) Bukkit.broadcast(Text.section(msg));
             player.sendMessage(Main.getChatPrefix() + "§aDu bist in der Arena gestorben und behältst daher deine Items und Level.");
             return;
         }

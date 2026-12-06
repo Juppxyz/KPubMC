@@ -143,6 +143,7 @@ public final class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new MoneyInventoryListener(), this);
         Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.inventory.InvseeView.Guard(), this);
         Bukkit.getPluginManager().registerEvents(new JoinQuitListener(), this);
+        Bukkit.getPluginManager().registerEvents(new SpecSilenceListener(), this);
         Bukkit.getPluginManager().registerEvents(new ChatListener(), this);
         Bukkit.getPluginManager().registerEvents(new CommandBlockListener(), this);
         Bukkit.getPluginManager().registerEvents(new TeamViewListener(), this);

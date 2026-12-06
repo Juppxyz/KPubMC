@@ -68,21 +68,23 @@ public class JoinQuitListener implements Listener {
         int activeState = LastSeen.getJoinState(player);
         applyTeamDisplayNames(player);
         TabListUtil.updateTabFor(player);
+        // the owner's second account: always in spec mode, never a join message (first join: spawn and welcome all the same)
+        boolean hidden = SpecCommand.isAlwaysHidden(player);
 
         if (activeState == 1) {
             teleportToSpawn(player);
-            Bukkit.broadcast(Text.section(
+            if (!hidden) Bukkit.broadcast(Text.section(
                     "§8§l[§a§l+§8§l] §a§l" + player.getName() + " §f§lhat den Server zum ersten Mal betreten."
             ));
             sendWelcome(player);
 
         } else if (activeState == 2) {
             teleportToSpawn(player);
-            Bukkit.broadcast(Text.section(
+            if (!hidden) Bukkit.broadcast(Text.section(
                     "§8§l[§a§l+§8§l] §a§l" + player.getName() + " §f§list nach langer Zeit wieder zurückgekehrt"
             ));
 
-        } else {
+        } else if (!hidden) {
             Bukkit.broadcast(Text.section(
                     String.format("§8[§a+§8] %s §fhat den Server betreten.", Text.legacy(player.playerListName()))
             ));
@@ -94,6 +96,7 @@ public class JoinQuitListener implements Listener {
                 player.hidePlayer(Main.getInstance(), target);
             }
         }
+        if (hidden) SpecCommand.hideOnJoin(player);
 
         // jail handling, JailHandler.handleJoin can write to the database
         Tasks.async(() -> JailHandler.handleJoin(player));
