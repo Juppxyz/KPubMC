@@ -102,6 +102,9 @@ public final class Main extends JavaPlugin {
         this.getCommand("rules").setExecutor(new RulesCommand());
         this.getCommand("spec").setExecutor(new SpecCommand());
         this.getCommand("enderchest").setExecutor(new EnderchestCommand());
+        InvseeCommand invsee = new InvseeCommand();
+        this.getCommand("inventar").setExecutor(invsee);
+        this.getCommand("inventar").setTabCompleter(invsee);
         this.getCommand("createshop").setExecutor(new CreateShopCommand());
         this.getCommand("createbankier").setExecutor(new CreateBankierCommand());
         this.getCommand("createjuweler").setExecutor(new CreateJewelerCommand());
@@ -138,6 +141,7 @@ public final class Main extends JavaPlugin {
     private void registerListener() {
         Logger.console("register listener..");
         Bukkit.getPluginManager().registerEvents(new MoneyInventoryListener(), this);
+        Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.inventory.InvseeView.Guard(), this);
         Bukkit.getPluginManager().registerEvents(new JoinQuitListener(), this);
         Bukkit.getPluginManager().registerEvents(new ChatListener(), this);
         Bukkit.getPluginManager().registerEvents(new CommandBlockListener(), this);

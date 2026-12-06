@@ -213,6 +213,7 @@ public final class Guide implements Listener {
                     §e/shopadmin §fKatalog und Preise
                     §e/umfrage liste §falle Umfragen mit Ergebnis
                     §e/spec §fUndercover
+                    §e/inventar <Spieler> §fInventar und Endertruhe ansehen
                     §e/hover §fSchwebetext
                     §e/todestafel §fKöpfe der meisten Tode
                     §e/createshop, /createbankier, /createdealer, /createbauamt, /createsheriff §fNPCs aufstellen""");

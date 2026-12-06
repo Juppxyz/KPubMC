@@ -47,6 +47,9 @@ commands:
   enderchest:
     aliases: [ec]
     usage: /<command>
+  inventar: # admins: a live, read-only look into an online player's inventory
+    aliases: [invsee]
+    usage: /<command> <Spieler>
   createtpdealer:
   dummy:
   bestrafung:
