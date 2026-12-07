@@ -652,10 +652,11 @@ public final class TeamView implements InventoryHolder {
                     role.canManage() ? () -> act(this::upgrade) : null);
         }
         inventory.setItem(41, Items.named(Material.SKELETON_SKULL, "§fVorsicht", List.of(
-                "§7Stirbt ein Mitglied durch einen Spieler,",
-                "§7kostet das " + Teams.DEATH_COST + " Team-Punkte. Reichen sie nicht,",
-                "§7fällt das Team eine Stufe und bekommt",
-                "§7deren Preis als Punkte zurück.")));
+                "§7Tötet ein Spieler aus einem anderen Team",
+                "§7ein Mitglied, kostet das " + Teams.DEATH_COST + " Team-Punkte.",
+                "§7Reichen sie nicht, fällt das Team eine",
+                "§7Stufe und bekommt deren Preis zurück.",
+                "§7Ein Kill im eigenen Team kostet nichts.")));
     }
 
 

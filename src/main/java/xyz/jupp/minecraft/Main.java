@@ -68,7 +68,7 @@ public final class Main extends JavaPlugin {
     private final static String inJailPrefix = "§c§lJ §8| ";
     private final static String isWantedPrefix = "§c§lW §8| ";
 
-    private final static int teamLevelMultiple = 5000;
+    private final static int teamLevelMultiple = 2500;
 
     // for static Access
     private static Main instance;

@@ -256,19 +256,17 @@ public class DeathListener implements Listener {
         TeamCacheObject playerTeam = playerCacheObject.getTeamCacheObject();
         if (killerTeam == null || playerTeam == null) return;
 
-        // partners never fight: a death between them (TNT, a wolf, ...) moves nothing
-        if (Relations.partners(killerTeamID, playerTeamID)) return;
-        boolean ownTeam = killerTeamID.equals(playerTeamID);
+        // a member killed by the own team costs it nothing (owner, 2026-12-07); partners never fight: a death between
+        // them (TNT, a wolf, ...) moves nothing either
+        if (killerTeamID.equals(playerTeamID) || Relations.partners(killerTeamID, playerTeamID)) return;
         // the dead member's team pays; without enough points it sells a level back; the killer's team gets what was paid
-        Teams.Penalty penalty = Teams.deathPenalty(playerTeam, ownTeam ? null : killerTeamID);
+        Teams.Penalty penalty = Teams.deathPenalty(playerTeam, killerTeamID);
         if (penalty == null) return;
         // a kill keeps a war between the two teams going
-        String war = !ownTeam && Relations.warKill(killerTeamID, playerTeamID) ? " §7(Krieg)" : "";
+        String war = Relations.warKill(killerTeamID, playerTeamID) ? " §7(Krieg)" : "";
         sync(() -> {
-            if (!ownTeam) {
-                forEachOnlineTeamMember(killerTeamID, online ->
-                        online.sendMessage(Main.getChatPrefix() + "§a+" + penalty.taken() + " Team-Punkte §ffür den Kill an " + player.getDisplayName() + war));
-            }
+            forEachOnlineTeamMember(killerTeamID, online ->
+                    online.sendMessage(Main.getChatPrefix() + "§a+" + penalty.taken() + " Team-Punkte §ffür den Kill an " + player.getDisplayName() + war));
             forEachOnlineTeamMember(playerTeamID, online -> {
                 online.sendMessage(Main.getChatPrefix() + "§c-" + penalty.taken() + " Team-Punkte §fwegen dem Tod durch " + killer.getDisplayName() + war);
                 if (penalty.levelsLost() > 0) {

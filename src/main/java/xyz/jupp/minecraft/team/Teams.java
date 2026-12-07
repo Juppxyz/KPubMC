@@ -49,7 +49,7 @@ public final class Teams {
     public static final int PHANTOM_LEVEL = 8;
     // a locked area (INTERACTION_LEVEL) also keeps strangers away from its animals and villagers
     public static final int ANIMAL_LEVEL = 9;
-    // a member killed by a player costs the team this many points (the killer's team gets them)
+    // a member killed by a player of another team costs the team this many points (the killer's team gets them)
     public static final int DEATH_COST = 500;
 
     /**
@@ -130,9 +130,9 @@ public final class Teams {
         return team.getMembersList().stream().anyMatch(member -> member.uuid().equals(player)) ? Role.MEMBER : Role.NONE;
     }
 
-    /** Team points for the next level. */
+    /** Team points for the next level: 2.500 for level 2, then 2.500 more per level (22.500 for level 10). */
     public static int upgradeCost(int level) {
-        return level <= 1 ? 5_000 : level * Main.getTeamLevelMultiple();
+        return Math.max(1, level) * Main.getTeamLevelMultiple();
     }
 
     public static int chunkLimit(int level) {
@@ -234,19 +234,18 @@ public final class Teams {
     public record Penalty(int taken, int levelsLost, int refunded, int newLevel) {}
 
     /**
-     * A member was killed by a player: the team pays DEATH_COST points. If they are not enough, it drops a level and
-     * gets that level's price back to pay with (never below level 1; there it pays what it has). The killer's team
-     * (null inside the own team) gets what was paid, in the same transaction. Null if the team does not exist.
-     * Example: level 4 with 200 points -> level 3 with 200 - 500 + 15.000 = 14.700 points.
+     * A member was killed by a player of another team: the team pays DEATH_COST points. If they are not enough, it
+     * drops a level and gets that level's price back to pay with (never below level 1; there it pays what it has). The
+     * killer's team gets what was paid, in the same transaction. Null if the team does not exist.
+     * Example: level 4 with 200 points -> level 3 with 200 - 500 + 7.500 = 7.200 points.
      */
-    public static @Nullable Penalty deathPenalty(@NotNull TeamCacheObject team, @Nullable String killerTeamID) {
+    public static @Nullable Penalty deathPenalty(@NotNull TeamCacheObject team, @NotNull String killerTeamID) {
         String teamID = team.getTeamID();
         // same monitor as upgrade(): the cached level follows the database
         synchronized (team) {
             Penalty penalty = Database.inTransaction(connection -> {
                 // both rows in a fixed order: two teams killing each other at the same moment never deadlock
-                List<String> locked = killerTeamID == null ? List.of(teamID)
-                        : teamID.compareTo(killerTeamID) < 0 ? List.of(teamID, killerTeamID) : List.of(killerTeamID, teamID);
+                List<String> locked = teamID.compareTo(killerTeamID) < 0 ? List.of(teamID, killerTeamID) : List.of(killerTeamID, teamID);
                 for (String id : locked) Database.queryOne(connection, "SELECT 1 FROM teams WHERE team_id = ? FOR UPDATE", row -> 1, id);
                 int[] row = Database.queryOne(connection, "SELECT points, level FROM teams WHERE team_id = ?",
                         result -> new int[]{result.getInt(1), result.getInt(2)}, teamID);
@@ -268,7 +267,7 @@ public final class Teams {
                 Database.update(connection, "UPDATE teams SET points = ?, level = ?, zone_mob_damage = zone_mob_damage OR ?, "
                                 + "zone_pvp = zone_pvp OR ?, zone_interact = zone_interact OR ? WHERE team_id = ?",
                         points, level, level < MOB_GRIEFING_LEVEL, level < PVP_LEVEL, level < INTERACTION_LEVEL, teamID);
-                if (killerTeamID != null && taken > 0) {
+                if (taken > 0) {
                     Database.update(connection, "UPDATE teams SET points = points + ? WHERE team_id = ?", taken, killerTeamID);
                 }
                 return new Penalty(taken, lost, refunded, level);
