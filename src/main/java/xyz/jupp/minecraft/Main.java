@@ -80,6 +80,9 @@ public final class Main extends JavaPlugin {
         this.getCommand("config").setExecutor(new ConfigCommand());
         this.getCommand("help").setExecutor(new HelpCommand());
         this.getCommand("slimechunk").setExecutor(new SlimeChunkCommand());
+        PingCommand ping = new PingCommand();
+        this.getCommand("ping").setExecutor(ping);
+        this.getCommand("ping").setTabCompleter(ping);
         this.getCommand("invites").setExecutor(new InvitesCommand());
         this.getCommand("team").setExecutor(new TeamCommand());
         this.getCommand("ranking").setExecutor(new RankingCommand());

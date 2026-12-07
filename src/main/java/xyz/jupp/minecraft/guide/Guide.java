@@ -199,6 +199,7 @@ public final class Guide implements Listener {
                     §e/ec §fdeine Enderchest
                     §e/kopf <Spieler> §fden Kopf eines Spielers kaufen
                     §e/slimechunk §fist hier ein Slimechunk?
+                    §e/ping [Spieler] §fdein Ping oder der eines Spielers
                     §e/spenden §ffreiwillig spenden""");
             if (admin) text.append("""
 

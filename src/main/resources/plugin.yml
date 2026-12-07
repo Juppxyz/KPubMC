@@ -18,6 +18,8 @@ commands:
   slimechunk:
     aliases: [sc]
     usage: /<command>
+  ping:
+    usage: /<command> [Spieler]
   invites:
     aliases: [einladungen]
     usage: /<command>
