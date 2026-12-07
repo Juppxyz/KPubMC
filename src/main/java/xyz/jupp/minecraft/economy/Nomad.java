@@ -81,7 +81,8 @@ public final class Nomad {
 
     private enum Theme {
         FARM("Bauernhof"), KITCHEN("Küche"), MOBS("Monsterjagd"), MINING("Bergbau"), NETHER("Nether"),
-        OCEAN("Ozean"), CRAFT("Handwerk"), NATURE("Natur"), END("End");
+        OCEAN("Ozean"), CRAFT("Handwerk"), NATURE("Natur"), END("End"), BUILD("Baustoffe"), BREWING("Brauerei"),
+        SMITHY("Schmiede"), REDSTONE("Redstone"), CAVES("Höhlen");
 
         private final String label;
 
@@ -98,11 +99,14 @@ public final class Nomad {
             new Task(Theme.FARM, Material.BEETROOT, 48, 60), new Task(Theme.FARM, Material.PUMPKIN, 16, 70), new Task(Theme.FARM, Material.MELON_SLICE, 64, 60),
             new Task(Theme.FARM, Material.SUGAR_CANE, 64, 60), new Task(Theme.FARM, Material.EGG, 32, 70), new Task(Theme.FARM, Material.HONEY_BOTTLE, 8, 100),
             new Task(Theme.FARM, Material.SWEET_BERRIES, 64, 60), new Task(Theme.FARM, Material.COCOA_BEANS, 32, 70), new Task(Theme.FARM, Material.HAY_BLOCK, 16, 70),
+            new Task(Theme.FARM, Material.BROWN_EGG, 16, 90), new Task(Theme.FARM, Material.BLUE_EGG, 16, 90),
             new Task(Theme.KITCHEN, Material.BREAD, 32, 80), new Task(Theme.KITCHEN, Material.COOKED_BEEF, 32, 90), new Task(Theme.KITCHEN, Material.COOKED_PORKCHOP, 32, 90),
             new Task(Theme.KITCHEN, Material.COOKED_CHICKEN, 32, 80), new Task(Theme.KITCHEN, Material.BAKED_POTATO, 48, 70), new Task(Theme.KITCHEN, Material.PUMPKIN_PIE, 16, 90),
             new Task(Theme.KITCHEN, Material.COOKIE, 64, 70), new Task(Theme.KITCHEN, Material.GOLDEN_CARROT, 16, 110), new Task(Theme.KITCHEN, Material.CAKE, 2, 90),
             new Task(Theme.KITCHEN, Material.RABBIT_STEW, 3, 110), new Task(Theme.KITCHEN, Material.MUSHROOM_STEW, 4, 70), new Task(Theme.KITCHEN, Material.COOKED_SALMON, 24, 80),
-            new Task(Theme.KITCHEN, Material.DRIED_KELP_BLOCK, 16, 70),
+            new Task(Theme.KITCHEN, Material.DRIED_KELP_BLOCK, 16, 70), new Task(Theme.KITCHEN, Material.COOKED_MUTTON, 32, 90),
+            new Task(Theme.KITCHEN, Material.COOKED_RABBIT, 16, 90), new Task(Theme.KITCHEN, Material.BEETROOT_SOUP, 4, 70),
+            new Task(Theme.KITCHEN, Material.COOKED_COD, 24, 65),
             new Task(Theme.MOBS, Material.ROTTEN_FLESH, 64, 50), new Task(Theme.MOBS, Material.BONE, 48, 70), new Task(Theme.MOBS, Material.STRING, 48, 70),
             new Task(Theme.MOBS, Material.GUNPOWDER, 32, 90), new Task(Theme.MOBS, Material.SPIDER_EYE, 16, 70), new Task(Theme.MOBS, Material.ENDER_PEARL, 8, 110),
             new Task(Theme.MOBS, Material.SLIME_BALL, 16, 100), new Task(Theme.MOBS, Material.ARROW, 64, 60), new Task(Theme.MOBS, Material.LEATHER, 24, 80),
@@ -124,14 +128,38 @@ public final class Nomad {
             new Task(Theme.CRAFT, Material.PAINTING, 8, 70), new Task(Theme.CRAFT, Material.BOOK, 24, 90), new Task(Theme.CRAFT, Material.GLASS, 64, 60),
             new Task(Theme.CRAFT, Material.BRICK, 64, 70), new Task(Theme.CRAFT, Material.LEAD, 4, 90), new Task(Theme.CRAFT, Material.FLOWER_POT, 16, 60),
             new Task(Theme.CRAFT, Material.CAMPFIRE, 8, 70), new Task(Theme.CRAFT, Material.SCAFFOLDING, 64, 70), new Task(Theme.CRAFT, Material.RAIL, 64, 80),
-            new Task(Theme.CRAFT, Material.CANDLE, 16, 80),
+            new Task(Theme.CRAFT, Material.CANDLE, 16, 80), new Task(Theme.CRAFT, Material.COMPOSTER, 8, 60), new Task(Theme.CRAFT, Material.SMOKER, 4, 80),
             new Task(Theme.NATURE, Material.OAK_LOG, 64, 50), new Task(Theme.NATURE, Material.BIRCH_LOG, 64, 50), new Task(Theme.NATURE, Material.SPRUCE_LOG, 64, 50),
             new Task(Theme.NATURE, Material.CHERRY_LOG, 32, 80), new Task(Theme.NATURE, Material.MANGROVE_LOG, 32, 70), new Task(Theme.NATURE, Material.BAMBOO, 64, 50),
             new Task(Theme.NATURE, Material.MOSS_BLOCK, 32, 60), new Task(Theme.NATURE, Material.APPLE, 16, 80), new Task(Theme.NATURE, Material.HONEYCOMB, 12, 90),
             new Task(Theme.NATURE, Material.SNOWBALL, 64, 50), new Task(Theme.NATURE, Material.WHITE_WOOL, 32, 60), new Task(Theme.NATURE, Material.CACTUS, 32, 60),
             new Task(Theme.NATURE, Material.VINE, 32, 60), new Task(Theme.NATURE, Material.LILY_PAD, 16, 70),
+            new Task(Theme.NATURE, Material.ACACIA_LOG, 64, 50), new Task(Theme.NATURE, Material.DARK_OAK_LOG, 64, 50), new Task(Theme.NATURE, Material.JUNGLE_LOG, 64, 55),
+            new Task(Theme.NATURE, Material.PALE_OAK_LOG, 32, 80), new Task(Theme.NATURE, Material.ICE, 64, 60), new Task(Theme.NATURE, Material.PACKED_ICE, 16, 70),
+            new Task(Theme.NATURE, Material.BLUE_ICE, 4, 110),
             new Task(Theme.END, Material.CHORUS_FRUIT, 32, 90), new Task(Theme.END, Material.END_STONE, 64, 70), new Task(Theme.END, Material.PURPUR_BLOCK, 32, 90),
-            new Task(Theme.END, Material.POPPED_CHORUS_FRUIT, 32, 100), new Task(Theme.END, Material.END_ROD, 8, 110));
+            new Task(Theme.END, Material.POPPED_CHORUS_FRUIT, 32, 100), new Task(Theme.END, Material.END_ROD, 8, 110),
+            // since 2026-12-07 (owner: more variety); goods the market sells pay about 1 point per 2 Schilling of their price,
+            // like the older ones. Nothing a town shop sells as a plain offer (dyes, flowers, note blocks, ...): Shops.guard
+            // would take it out of the shop
+            new Task(Theme.BUILD, Material.STONE_BRICKS, 64, 50), new Task(Theme.BUILD, Material.SMOOTH_STONE, 64, 55), new Task(Theme.BUILD, Material.SANDSTONE, 64, 60),
+            new Task(Theme.BUILD, Material.TERRACOTTA, 32, 60), new Task(Theme.BUILD, Material.MUD_BRICKS, 32, 70), new Task(Theme.BUILD, Material.PACKED_MUD, 64, 80),
+            new Task(Theme.BUILD, Material.POLISHED_ANDESITE, 64, 45), new Task(Theme.BUILD, Material.POLISHED_DIORITE, 64, 45), new Task(Theme.BUILD, Material.POLISHED_GRANITE, 64, 45),
+            new Task(Theme.BUILD, Material.SAND, 64, 35), new Task(Theme.BUILD, Material.RED_SAND, 64, 45), new Task(Theme.BUILD, Material.BRICKS, 32, 80),
+            new Task(Theme.BUILD, Material.POLISHED_DEEPSLATE, 64, 45), new Task(Theme.BUILD, Material.DEEPSLATE_BRICKS, 64, 50), new Task(Theme.BUILD, Material.MOSSY_COBBLESTONE, 32, 70),
+            new Task(Theme.BREWING, Material.SUGAR, 64, 50), new Task(Theme.BREWING, Material.GLASS_BOTTLE, 32, 60), new Task(Theme.BREWING, Material.FERMENTED_SPIDER_EYE, 8, 100),
+            new Task(Theme.BREWING, Material.BLAZE_POWDER, 16, 110), new Task(Theme.BREWING, Material.BROWN_MUSHROOM, 32, 60), new Task(Theme.BREWING, Material.RED_MUSHROOM, 32, 60),
+            new Task(Theme.BREWING, Material.CAULDRON, 2, 70),
+            new Task(Theme.SMITHY, Material.IRON_BARS, 64, 70), new Task(Theme.SMITHY, Material.IRON_CHAIN, 24, 80), new Task(Theme.SMITHY, Material.MINECART, 6, 80),
+            new Task(Theme.SMITHY, Material.LIGHTNING_ROD, 16, 70), new Task(Theme.SMITHY, Material.COPPER_BLOCK, 8, 80), new Task(Theme.SMITHY, Material.IRON_DOOR, 12, 70),
+            new Task(Theme.SMITHY, Material.IRON_TRAPDOOR, 8, 90), new Task(Theme.SMITHY, Material.BLAST_FURNACE, 2, 60), new Task(Theme.SMITHY, Material.SMITHING_TABLE, 4, 50),
+            new Task(Theme.REDSTONE, Material.REPEATER, 16, 90), new Task(Theme.REDSTONE, Material.PISTON, 16, 90), new Task(Theme.REDSTONE, Material.STICKY_PISTON, 8, 100),
+            new Task(Theme.REDSTONE, Material.DISPENSER, 8, 90), new Task(Theme.REDSTONE, Material.DROPPER, 16, 70), new Task(Theme.REDSTONE, Material.REDSTONE_TORCH, 32, 60),
+            new Task(Theme.REDSTONE, Material.LEVER, 32, 50), new Task(Theme.REDSTONE, Material.HOPPER, 4, 100), new Task(Theme.REDSTONE, Material.POWERED_RAIL, 16, 100),
+            new Task(Theme.REDSTONE, Material.DETECTOR_RAIL, 16, 80), new Task(Theme.REDSTONE, Material.TRIPWIRE_HOOK, 16, 60),
+            new Task(Theme.CAVES, Material.GLOW_BERRIES, 32, 60), new Task(Theme.CAVES, Material.POINTED_DRIPSTONE, 32, 60), new Task(Theme.CAVES, Material.DRIPSTONE_BLOCK, 32, 60),
+            new Task(Theme.CAVES, Material.AZALEA, 8, 80), new Task(Theme.CAVES, Material.COBWEB, 16, 90), new Task(Theme.CAVES, Material.SCULK, 32, 100),
+            new Task(Theme.CAVES, Material.ROOTED_DIRT, 16, 60));
 
     private static final Map<Material, Theme> TASK_THEMES = new HashMap<>();
 
@@ -180,9 +208,29 @@ public final class Nomad {
             new Special(Material.PRISMARINE_CRYSTALS, 16, 250),
             new Special(Material.BELL, 1, 300),
             new Special(Material.CONDUIT, 1, 700),
+            // since 2026-12-07: trial chambers, temples, ruins (no music disc or horse armour a town shop sells)
+            new Special(Material.MUSIC_DISC_CREATOR, 1, 500),
+            new Special(Material.MUSIC_DISC_CREATOR_MUSIC_BOX, 1, 350),
+            new Special(Material.MUSIC_DISC_PRECIPICE, 1, 400),
+            new Special(Material.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, 1, 450),
+            new Special(Material.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, 1, 400),
+            new Special(Material.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, 1, 300),
+            new Special(Material.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, 1, 350),
+            new Special(Material.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE, 1, 300),
+            new Special(Material.VEX_ARMOR_TRIM_SMITHING_TEMPLATE, 1, 600),
+            new Special(Material.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, 1, 500),
+            new Special(Material.EYE_ARMOR_TRIM_SMITHING_TEMPLATE, 1, 500),
+            new Special(Material.GUSTER_BANNER_PATTERN, 1, 350),
+            new Special(Material.FLOW_BANNER_PATTERN, 1, 450),
+            new Special(Material.PRIZE_POTTERY_SHERD, 2, 300),
+            new Special(Material.ANGLER_POTTERY_SHERD, 2, 300),
+            new Special(Material.GUSTER_POTTERY_SHERD, 2, 350),
+            new Special(Material.HEART_POTTERY_SHERD, 1, 400),
+            new Special(Material.TURTLE_EGG, 4, 300),
             // only while the End is open
             new Special(Material.SHULKER_SHELL, 4, 400),
-            new Special(Material.DRAGON_BREATH, 8, 300));
+            new Special(Material.DRAGON_BREATH, 8, 300),
+            new Special(Material.DRAGON_HEAD, 1, 700));
 
     /** A good from the special contracts: it needs an adventure, so nobody should hand it out for a few Schilling. */
     public static boolean needsAdventure(@NotNull Material material) {
