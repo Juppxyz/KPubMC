@@ -390,7 +390,8 @@ public final class Shops {
                         .add("milch", "Milcheimer", plain(Material.MILK_BUCKET, 1), 40)
                         .add("hustensaft", named(Material.HONEY_BOTTLE, 1, "§eHustensaft", "Hilft gegen Gift. Und gegen Husten."), 25)
                         .with(TaxClass.LUXURY, 3, 1)
-                        .add("goldapfel", "Goldener Apfel", plain(Material.GOLDEN_APPLE, 1), 900));
+                        // as at the Händler: 8 gold and an apple plus 30 % for the work (2026-12-08)
+                        .add("goldapfel", "Goldener Apfel", plain(Material.GOLDEN_APPLE, 1), 320));
 
         register("schmiede", "Schmiede", Material.ANVIL, List.of("§7Ehrliches Eisen. Kein Glitzerkram.", "§7Waffen, Rüstung, Tierpanzer."), 2, 3,
                 new Pool(TaxClass.STANDARD, 4, 1)

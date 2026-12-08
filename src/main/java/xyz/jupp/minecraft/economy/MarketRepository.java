@@ -191,6 +191,45 @@ public final class MarketRepository {
         });
     }
 
+    /**
+     * Once per database (the key in market_meta): new base prices for these goods. The sell ratio stays as the database
+     * has it (the AI review or an admin may have lowered it), unless the good is in keepBuyBack: then it is scaled so the
+     * shop's buy-back per bundle stays what it was. A min or max price that no longer fits the new base price (min above
+     * it, max under twice of it) goes back to its default. Each change logged like any other; returns the goods changed,
+     * 0 if already done.
+     */
+    public static int setBasePricesOnce(@NotNull String key, @NotNull Map<Material, Integer> prices,
+                                        @NotNull java.util.Set<Material> keepBuyBack, @NotNull String reason) {
+        return Database.inTransaction(connection -> {
+            if (Database.update(connection, "INSERT INTO market_meta (key, value) VALUES (?, '1') ON CONFLICT (key) DO NOTHING", key) == 0) return 0;
+            Date today = Date.valueOf(LocalDate.now(Market.ZONE));
+            int changed = 0;
+            for (Map.Entry<Material, Integer> entry : prices.entrySet()) {
+                String material = entry.getKey().name();
+                int base = entry.getValue();
+                Object[] old = Database.queryOne(connection, "SELECT base_price, sell_ratio, min_price, max_price FROM market_items WHERE material = ? FOR UPDATE",
+                        row -> new Object[]{row.getInt(1), row.getDouble(2), row.getObject(3, Integer.class), row.getObject(4, Integer.class)}, material);
+                if (old == null) continue;
+                int oldBase = (int) old[0];
+                double oldRatio = (double) old[1];
+                double ratio = keepBuyBack.contains(entry.getKey())
+                        ? Math.min(0.9, Math.round(oldRatio * oldBase / base * 10_000) / 10_000.0) : oldRatio;
+                Integer min = old[2] != null && (int) old[2] > base ? null : (Integer) old[2];
+                Integer max = old[3] != null && (int) old[3] < base * 2 ? null : (Integer) old[3];
+                Database.update(connection, "UPDATE market_items SET base_price = ?, sell_ratio = ?, min_price = ?, max_price = ? WHERE material = ?",
+                        base, ratio, min, max, material);
+                Object[][] changes = {{"base_price", oldBase, base}, {"sell_ratio", oldRatio, ratio}, {"min_price", old[2], min}, {"max_price", old[3], max}};
+                for (Object[] change : changes) {
+                    if (Objects.equals(change[1], change[2])) continue;
+                    Database.update(connection, "INSERT INTO market_adjustments (day, material, field, old_value, new_value, reason, source) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                            today, material, change[0], MarketReview.exact(change[1]), MarketReview.exact(change[2]), reason, "Katalog");
+                }
+                changed++;
+            }
+            return changed;
+        });
+    }
+
     public static int count() {
         Integer count = Database.queryOne("SELECT COUNT(*) FROM market_items", row -> row.getInt(1));
         return count == null ? 0 : count;

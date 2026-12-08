@@ -652,16 +652,16 @@
   "material": "GOLDEN_CARROT",
   "category": "FOOD",
   "amount": 32,
-  "price": 250,
+  "price": 1200,
   "sellable": true,
   "sellDecay": 3,
-  "sellRatio": 0.4
+  "sellRatio": 0.083
  },
  {
   "material": "GOLDEN_APPLE",
   "category": "FOOD",
   "amount": 1,
-  "price": 900,
+  "price": 320,
   "taxClass": "LUXURY"
  },
  {
@@ -710,7 +710,7 @@
   "material": "LEAD",
   "category": "MISC",
   "amount": 4,
-  "price": 160
+  "price": 35
  },
  {
   "material": "BOOK",
@@ -728,7 +728,7 @@
   "material": "FIREWORK_ROCKET",
   "category": "MISC",
   "amount": 32,
-  "price": 250
+  "price": 160
  },
  {
   "material": "RAIL",
@@ -740,7 +740,7 @@
   "material": "CLOCK",
   "category": "MISC",
   "amount": 1,
-  "price": 300
+  "price": 160
  },
  {
   "material": "BOOKSHELF",
@@ -815,7 +815,7 @@
   "material": "RABBIT_HIDE",
   "category": "FARMING",
   "amount": 16,
-  "price": 120,
+  "price": 30,
   "sellable": true,
   "sellDecay": 2,
   "core": false,
@@ -889,7 +889,7 @@
   "material": "COOKIE",
   "category": "FOOD",
   "amount": 32,
-  "price": 90,
+  "price": 35,
   "core": false,
   "weight": 3
  },
@@ -921,7 +921,7 @@
   "material": "SADDLE",
   "category": "MISC",
   "amount": 1,
-  "price": 600,
+  "price": 55,
   "core": false,
   "weight": 3
  },
@@ -929,7 +929,7 @@
   "material": "NAME_TAG",
   "category": "MISC",
   "amount": 1,
-  "price": 800,
+  "price": 5,
   "core": false,
   "weight": 3
  },

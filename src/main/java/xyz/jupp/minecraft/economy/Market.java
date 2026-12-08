@@ -86,6 +86,17 @@ public final class Market {
             Map.entry(Material.LAPIS_LAZULI, new int[]{160, 300}),
             Map.entry(Material.NETHERITE_INGOT, new int[]{3000, 165}));
 
+    /**
+     * Crafted goods priced by their recipe (2026-12-08): the ingredients at the shop's base prices plus 30 % for the work.
+     * The golden apple cost almost four times its 8 gold and apple, the golden carrot a quarter of its gold; saddle and
+     * name tag kept their prices from the time they were loot only. market-catalog.json has the same values, an older
+     * database gets them once. The golden carrot keeps its buy-back (a gold farm must not earn twice through carrots).
+     */
+    static final Map<Material, Integer> RECIPE_PRICES_2026_12 = Map.of(
+            Material.GOLDEN_APPLE, 320, Material.CLOCK, 160, Material.SADDLE, 55, Material.NAME_TAG, 5,
+            Material.LEAD, 35, Material.FIREWORK_ROCKET, 160, Material.COOKIE, 35, Material.GOLDEN_CARROT, 1200,
+            Material.RABBIT_HIDE, 30);
+
     public static void load() {
         int eased = MarketRepository.easeElasticityOnce(0.75);
         if (eased > 0) Main.getInstance().getSLF4JLogger().info("price reaction of {} goods eased (elasticity x0.75)", eased);
@@ -95,6 +106,9 @@ public final class Market {
         if (lowered > 0) Main.getInstance().getSLF4JLogger().info("shop buy-back of {} farmable goods lowered", lowered);
         int repriced = MarketRepository.setPricesOnce("hondo_prices_2026_11", HONDO_PRICES_2026_11);
         if (repriced > 0) Main.getInstance().getSLF4JLogger().info("Hondo's jewels repriced: {}", repriced);
+        int byRecipe = MarketRepository.setBasePricesOnce("recipe_prices_2026_12", RECIPE_PRICES_2026_12,
+                java.util.Set.of(Material.GOLDEN_CARROT), "Preis nach Rezept (2026-12)");
+        if (byRecipe > 0) Main.getInstance().getSLF4JLogger().info("crafted goods repriced by their recipe: {}", byRecipe);
         seedCatalog();
         // 2026-12-01: goods from automatic farms saturate faster (the start catalog's sellDecay), once for older databases;
         // not "sell_decay_2026_12": commit 6070b4b shipped the column without catalog values and marked that key with nothing set
