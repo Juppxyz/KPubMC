@@ -6,13 +6,20 @@ import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.config.ConfigManager;
 import xyz.jupp.minecraft.database.Database;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Economy switches the admins set in game ({@code /wirtschaft}), stored in market_meta as 'setting.&lt;key&gt;' and
  * cached (read on any thread). A setting without a stored value uses its default, from the config where it has one.
- * The netherite and loan switches belong to the season: a season reset puts them back (SeasonReset.SEASON_META).
+ * The netherite and loan switches and a tax factor set by hand belong to the season: a season reset puts them back
+ * (SeasonReset.SEASON_META).
  */
 public final class AdminSettings {
 
@@ -43,6 +50,27 @@ public final class AdminSettings {
     public static final String MIN_TRADE_PER_PLAYER = "min_trade_per_player";
     public static final int MIN_TRADE_PER_PLAYER_DEFAULT = 1_000;
     public static final int MIN_TRADE_PER_PLAYER_MAX = 20_000;
+    // the tax factor set by hand and the day whose measurement ends it (none: until the admins change it); both belong
+    // to the season. Read through Economy.hold(), which keeps them in memory
+    public static final String TAX_MANUAL = "tax_manual";
+    public static final String TAX_MANUAL_UNTIL = "tax_manual_until";
+    public static final double TAX_MANUAL_MIN = 0.3;
+    public static final double TAX_MANUAL_MAX = 2.0;
+    // the tax automatic (Economy.nextFactor): the daily money growth it aims at, its largest daily step and the bounds
+    // of the factor; the config's values are the defaults
+    public static final String TAX_TARGET_GROWTH = "tax_target_growth";
+    public static final double TAX_TARGET_GROWTH_MAX = 0.2;
+    public static final String TAX_MAX_STEP = "tax_max_step";
+    public static final double TAX_MAX_STEP_DEFAULT = 0.05;
+    public static final String TAX_FACTOR_MIN = "tax_factor_min";
+    public static final String TAX_FACTOR_MAX = "tax_factor_max";
+    // the base rates the factor scales: per tax class and for dying (cash: CASH_WITHDRAW_TAX, CASH_DEPOSIT_TAX)
+    public static final String DEATH_TAX = "death_tax";
+    private static final Map<TaxClass, String> TAX_CLASS_KEYS = new EnumMap<>(TaxClass.class);
+
+    static {
+        for (TaxClass taxClass : TaxClass.values()) TAX_CLASS_KEYS.put(taxClass, "tax_class_" + taxClass.name().toLowerCase(Locale.ROOT));
+    }
 
     // emergency switches ("true": stopped), for a bug or an exploit until it is fixed; players only see "closed"
     public static final String STOP_SHOP_SELL = "stop_shop_sell";
@@ -143,6 +171,61 @@ public final class AdminSettings {
         return (int) number(MIN_TRADE_PER_PLAYER, MIN_TRADE_PER_PLAYER_DEFAULT, 0, MIN_TRADE_PER_PLAYER_MAX);
     }
 
+    /** The tax factor the admins set by hand, null while the automatic rules. */
+    static @Nullable Double taxManual() {
+        String value = values.get(TAX_MANUAL);
+        if (value == null) return null;
+        try {
+            return Math.max(TAX_MANUAL_MIN, Math.min(TAX_MANUAL_MAX, Double.parseDouble(value)));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** The day whose measurement ends the factor set by hand, null: it stays until the admins change it. */
+    static @Nullable LocalDate taxManualUntil() {
+        String value = values.get(TAX_MANUAL_UNTIL);
+        if (value == null) return null;
+        try {
+            return LocalDate.parse(value);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    /** The money growth per day the tax automatic aims at (above it the taxes rise, below it they sink). */
+    public static double taxTargetGrowth() {
+        return number(TAX_TARGET_GROWTH, ConfigManager.getManager().getEconomyTargetGrowth(), 0, TAX_TARGET_GROWTH_MAX);
+    }
+
+    /** How far the tax factor moves at most in one daily measurement. */
+    public static double taxMaxStep() {
+        return number(TAX_MAX_STEP, TAX_MAX_STEP_DEFAULT, 0.01, 0.2);
+    }
+
+    public static double taxFactorMin() {
+        return number(TAX_FACTOR_MIN, ConfigManager.getManager().getEconomyFactorMin(), 0.3, 1);
+    }
+
+    /** The highest tax factor, also the one in force while the state is broke. */
+    public static double taxFactorMax() {
+        return Math.max(taxFactorMin(), number(TAX_FACTOR_MAX, ConfigManager.getManager().getEconomyFactorMax(), 1, 2));
+    }
+
+    public static String taxClassKey(@NotNull TaxClass taxClass) {
+        return TAX_CLASS_KEYS.get(taxClass);
+    }
+
+    /** The base rate of a tax class (before the tax factor). */
+    public static double taxClassRate(@NotNull TaxClass taxClass) {
+        return number(TAX_CLASS_KEYS.get(taxClass), ConfigManager.getManager().getTaxClassRate(taxClass), 0, 0.9);
+    }
+
+    /** The base rate of the death tax (before the tax factor). */
+    public static double deathTax() {
+        return number(DEATH_TAX, ConfigManager.getManager().getDeathTax(), 0, 0.9);
+    }
+
     /** An emergency switch is on (the thing behind it is stopped). */
     public static boolean stopped(@NotNull String key) {
         return "true".equals(values.get(key));
@@ -157,6 +240,67 @@ public final class AdminSettings {
     public static boolean aiReview() {
         String value = values.get(AI_REVIEW);
         return value == null ? ConfigManager.getManager().isAiReview() : !"false".equals(value);
+    }
+
+    // what an emergency switch stops, for the list below
+    private static final Map<String, String> STOP_TEXTS = Map.of(
+            STOP_SHOP_SELL, "Der Händler kauft nichts an.", STOP_SHOP_BUY, "Der Händler verkauft nichts (auch kein Zufallsitem, keine Dienste).",
+            STOP_CHEST_SHOPS, "Die Kistenshops der Spieler sind geschlossen.", STOP_HONDO, "Hondo ist geschlossen.",
+            STOP_BAUAMT, "Das Bauamt nimmt keine Aufträge an und zahlt nichts aus.", STOP_CASH, "Basil gibt und nimmt kein Bargeld.",
+            STOP_CASINO, "Das Casino ist geschlossen.", STOP_TOWN_SHOPS, "Die Läden der Stadtbewohner sind geschlossen.");
+
+    /**
+     * What the admins set by hand, as German sentences for the AI market review: every setting with a stored value and
+     * every emergency switch that is on. The review reads the numbers in this light instead of taking a deliberate
+     * setting for a fault or advising against it ({@link MarketReview}).
+     */
+    static List<String> decisions() {
+        List<String> list = new ArrayList<>();
+        Double manual = taxManual();
+        if (manual != null) {
+            LocalDate until = taxManualUntil();
+            list.add("Steuerfaktor von Hand auf " + decimal(manual) + " festgesetzt, "
+                    + (until == null ? "bis die Admins es ändern" : "bis zur Tagesmessung am " + until)
+                    + ". So lange ruht die Steuer-Automatik, danach regelt sie von diesem Wert aus weiter.");
+        }
+        if (isSet(TAX_TARGET_GROWTH)) list.add("Steuer-Automatik: gewünschtes Geldwachstum pro Tag " + percent(taxTargetGrowth()) + ".");
+        if (isSet(TAX_MAX_STEP)) list.add("Steuer-Automatik: größter Schritt des Steuerfaktors pro Tag " + decimal(taxMaxStep()) + ".");
+        if (isSet(TAX_FACTOR_MIN) || isSet(TAX_FACTOR_MAX)) {
+            list.add("Steuer-Automatik: Steuerfaktor zwischen " + decimal(taxFactorMin()) + " und " + decimal(taxFactorMax()) + ".");
+        }
+        if (isSet(MIN_TRADE_PER_PLAYER)) {
+            list.add(minTradePerPlayer() == 0 ? "Steuer-Automatik: Die Steuern dürfen auch ohne Handel steigen."
+                    : "Steuer-Automatik: Die Steuern steigen erst ab " + minTradePerPlayer()
+                            + " Schilling Händler-Auszahlung pro aktivem Spieler in 24 Stunden.");
+        }
+        for (TaxClass taxClass : TaxClass.values()) {
+            if (isSet(TAX_CLASS_KEYS.get(taxClass))) list.add("Grundsteuersatz " + taxClass.label() + ": " + percent(taxClassRate(taxClass)) + ".");
+        }
+        if (isSet(DEATH_TAX)) list.add("Grundsatz der Todes-Steuer: " + percent(deathTax()) + ".");
+        if (isSet(CASH_WITHDRAW_TAX)) list.add("Grundsatz der Steuer auf Bargeld abheben (und Kistenshop-Verkäufe): " + percent(cashWithdrawTax()) + ".");
+        if (isSet(CASH_DEPOSIT_TAX)) list.add("Grundsatz der Steuer auf Bargeld einzahlen: " + percent(cashDepositTax()) + ".");
+        if (netheriteMode() != NetheriteMode.AUTO) {
+            list.add("Netherit bei Hondo: " + (netheriteMode() == NetheriteMode.OPEN ? "freigegeben" : "gesperrt") + ".");
+        }
+        if (isSet(NETHERITE_PER_DAY)) list.add("Netherit bei Hondo: höchstens " + netheritePerDay() + " Barren pro Spieler in 24 Stunden.");
+        if (!diamondEarly()) list.add("Kein Aufschlag auf Diamanten zum Saisonstart.");
+        if (isSet(SELL_STEP)) list.add("Ein verkauftes Paket drückt die Nachfrage um " + decimal(sellStep()) + " (ein gekauftes hebt sie um 1).");
+        if (isSet(SATURATED_HOURS)) list.add("Eine gesättigte Ware kauft der Händler " + decimal(saturatedHours()) + " Stunden lang nicht an.");
+        if (!loansOpen()) list.add("Basil vergibt keine neuen Kredite.");
+        if (isSet(CASINO_DAILY_LIMIT)) list.add("Casino: höchstens " + casinoDailyLimit() + " Schilling Auszahlung pro Spieler in 24 Stunden.");
+        // in the menu's order
+        for (String stop : List.of(STOP_SHOP_SELL, STOP_SHOP_BUY, STOP_CHEST_SHOPS, STOP_HONDO, STOP_BAUAMT, STOP_CASH, STOP_CASINO, STOP_TOWN_SHOPS)) {
+            if (stopped(stop)) list.add("Notfall-Schalter der Admins aktiv: " + STOP_TEXTS.get(stop));
+        }
+        return list;
+    }
+
+    private static String decimal(double value) {
+        return String.format(Locale.GERMANY, "%.2f", value);
+    }
+
+    private static String percent(double rate) {
+        return String.format(Locale.GERMANY, "%.1f %%", rate * 100);
     }
 
     private static double number(String key, double fallback, double min, double max) {

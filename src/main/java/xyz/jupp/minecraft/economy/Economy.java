@@ -13,7 +13,7 @@ import java.util.Locale;
 /**
  * The economy automatic: once a day the money of the players is measured and turned into a factor that scales every tax
  * rate. Growth above the target (e.g. farm money flooding in) raises the factor, a shrinking economy or a full treasury
- * lowers it. The factor moves at most {@link #MAX_DAILY_STEP} per day and stays within the configured bounds.
+ * lowers it. The factor moves at most {@link AdminSettings#taxMaxStep()} per day and stays within its bounds.
  * <p>
  * The growth compares the same holders on both days (the players active in the last 7 days who were measured the day
  * before too, and the team treasuries): a newcomer's start money, a player who stops playing or an alt logging in do
@@ -26,12 +26,16 @@ import java.util.Locale;
  * line raises them only once the state is founded (a young state's treasury is low by nature) and only while it shrinks
  * (its own money, lent money counted as its own, is lower than at the previous measurement); one that grows just holds
  * them.
+ * <p>
+ * The admins can take over ({@code /wirtschaft}, page Steuern): a factor set by hand ({@link Hold}) is in force at once,
+ * also while the state is broke, and no measurement moves it until its day has come; then the automatic goes on from
+ * that value. The target growth, the largest daily step and the bounds of the factor are theirs to set as well
+ * ({@link AdminSettings}); new bounds apply at once.
  */
 public final class Economy {
 
     private Economy() {}
 
-    static final double MAX_DAILY_STEP = 0.05;
     // a treasury above its target lowers the taxes by this much per day
     private static final double TREASURY_STEP = 0.02;
     private static final int ACTIVE_DAYS = 7;
@@ -44,16 +48,38 @@ public final class Economy {
         public long perPlayer() {
             return moneySupply / Math.max(1, activePlayers);
         }
+
+        Snapshot withFactor(double value) {
+            return new Snapshot(day, moneySupply, activePlayers, treasury, tradeVolume, value, note, lentOut);
+        }
     }
+
+    /**
+     * The tax factor the admins set by hand. until: the day whose measurement lets the automatic rule again (from this
+     * value on), null: it stays until the admins change it.
+     */
+    public record Hold(double factor, @Nullable LocalDate until) {
+        boolean covers(LocalDate day) {
+            return until == null || day.isBefore(until);
+        }
+    }
+
+    /** What the next measurement would decide if it ran now. growth: of the same holders since the last one, null if unknown. */
+    public record Preview(@Nullable Double growth, long tradePerPlayer, double from, Step step) {}
 
     private static volatile double factor = 1.0;
     private static volatile double previousFactor = 1.0;
     private static volatile String note = "Noch keine Messung";
     private static volatile @Nullable LocalDate lastDay = null;
+    private static volatile @Nullable Hold hold = null;
+    // while a factor set by hand is in force: what the automatic said at the last measurement (not kept over a restart)
+    private static volatile @Nullable String automaticWould = null;
 
 
     /** Blocking, called in onEnable: restores the factor of the latest measurement. */
     public static void load() {
+        Double manual = AdminSettings.taxManual();
+        hold = manual == null ? null : new Hold(manual, AdminSettings.taxManualUntil());
         Snapshot latest = latestBefore(LocalDate.MAX);
         if (latest == null) return;
         Snapshot before = latestBefore(latest.day());
@@ -65,19 +91,57 @@ public final class Economy {
     }
 
     public static double factor() {
+        // set by hand: that value, whatever the measurement or the treasury says
+        Hold held = hold;
+        if (held != null) return held.factor();
         // the state is broke: taxes at the highest factor until it has recovered
-        return Bankruptcy.isBroke() ? Math.max(factor, ConfigManager.getManager().getEconomyFactorMax()) : factor;
+        return Bankruptcy.isBroke() ? Math.max(factor, AdminSettings.taxFactorMax()) : factor;
+    }
+
+    /** The factor set by hand, null while the automatic rules. */
+    public static @Nullable Hold hold() {
+        return hold;
+    }
+
+    /**
+     * Blocking, admins: sets the tax factor by hand (in force at once) or, with null, lets the automatic rule again. It
+     * goes on from the last measured factor: the admins' value if a measurement ran meanwhile, the one from before
+     * otherwise (a click taken back at once changes nothing).
+     */
+    public static synchronized void hold(@Nullable Hold wanted, @NotNull String by) {
+        AdminSettings.set(AdminSettings.TAX_MANUAL, wanted == null ? null : String.valueOf(wanted.factor()), by);
+        AdminSettings.set(AdminSettings.TAX_MANUAL_UNTIL, wanted == null || wanted.until() == null ? null : wanted.until().toString(), by);
+        hold = wanted;
+        if (wanted == null) automaticWould = null;
+    }
+
+    /** While a factor set by hand is in force: what the automatic said at the last measurement, null if unknown. */
+    static @Nullable String automaticWould() {
+        return hold == null ? null : automaticWould;
+    }
+
+    /**
+     * Blocking, admins, after they changed the bounds of the factor: a measured factor outside them moves to the bound
+     * at once instead of at the next measurement (stored, so a restart keeps it).
+     */
+    public static synchronized void applyBounds() {
+        double bounded = clamp(factor, AdminSettings.taxFactorMin(), AdminSettings.taxFactorMax());
+        if (Math.abs(bounded - factor) < 1e-9) return;
+        Database.update("UPDATE economy_snapshots SET factor = ? WHERE day = (SELECT MAX(day) FROM economy_snapshots)", bounded);
+        factor = bounded;
     }
 
     /** ▲, ▼ or ● compared with the previous day. */
     public static String trendSymbol() {
+        // set by hand: it does not move
+        if (hold != null) return "●";
         if (factor > previousFactor + 1e-9) return "▲";
         if (factor < previousFactor - 1e-9) return "▼";
         return "●";
     }
 
     public static String note() {
-        return note;
+        return hold != null ? HELD_NOTE : note;
     }
 
     /** The tax level in plain words for players: gesenkt, normal or erhöht (with colour code), and ▲/▼ while it moves. */
@@ -139,12 +203,17 @@ public final class Economy {
         // stored on the first measurement too, so the second one already has something to compare
         Double growth = cohortGrowth(day, previous == null ? null : previous.day());
         boolean treasuryShrank = previous != null && treasury + lentOut < previous.treasury() + previous.lentOut();
-        ConfigManager config = ConfigManager.getManager();
-        Step step = nextFactor(previous, growth, tradePerPlayer, AdminSettings.minTradePerPlayer(), Bankruptcy.isFounded(),
-                treasuryShrank, treasury / activePlayers, config.getEconomyTargetGrowth(),
-                config.getTreasuryTargetPerPlayer(), config.getEconomyFactorMin(), config.getEconomyFactorMax());
+        // a factor set by hand: the automatic goes on from it, whether it still holds or ends with this measurement
+        Hold held = hold;
+        boolean holds = held != null && held.covers(day);
+        Snapshot base = previous == null || held == null ? previous : previous.withFactor(held.factor());
+        Step step = nextFactor(base, growth, tradePerPlayer, AdminSettings.minTradePerPlayer(), Bankruptcy.isFounded(),
+                treasuryShrank, treasury / activePlayers, AdminSettings.taxTargetGrowth(), AdminSettings.taxMaxStep(),
+                ConfigManager.getManager().getTreasuryTargetPerPlayer(), AdminSettings.taxFactorMin(), AdminSettings.taxFactorMax());
         // while broke the highest factor applies; stored as such, the taxes sink from there after the recovery
-        if (Bankruptcy.isBroke()) step = new Step(config.getEconomyFactorMax(), BROKE_NOTE);
+        if (Bankruptcy.isBroke()) step = new Step(AdminSettings.taxFactorMax(), BROKE_NOTE);
+        String automatic = step.note();
+        if (holds) step = new Step(held.factor(), HELD_NOTE);
 
         Snapshot snapshot = new Snapshot(day, moneySupply, activePlayers, treasury, volume == null ? 0 : volume, step.factor(), step.note(), lentOut);
         Database.update("""
@@ -155,12 +224,16 @@ public final class Economy {
                     lent_out = EXCLUDED.lent_out""",
                 Date.valueOf(day), moneySupply, activePlayers, treasury, snapshot.tradeVolume(), step.factor(), step.note(), lentOut);
 
-        previousFactor = previous == null ? step.factor() : previous.factor();
+        previousFactor = base == null ? step.factor() : base.factor();
         factor = step.factor();
         note = step.note();
         lastDay = day;
-        Main.getInstance().getSLF4JLogger().info("economy {}: money {} ({} per active player), treasury {}, trade {} per active player, factor {} ({})",
-                day, moneySupply, snapshot.perPlayer(), treasury, tradePerPlayer, String.format(Locale.ROOT, "%.2f", step.factor()), step.note());
+        automaticWould = holds ? automatic : null;
+        // its day has come: the automatic rules again (this measurement was its first step)
+        if (held != null && !holds) hold(null, "Automatik");
+        Main.getInstance().getSLF4JLogger().info("economy {}: money {} ({} per active player), treasury {}, trade {} per active player, factor {} ({}){}",
+                day, moneySupply, snapshot.perPlayer(), treasury, tradePerPlayer, String.format(Locale.ROOT, "%.2f", step.factor()), step.note(),
+                holds ? "; set by hand, the automatic would say: " + automatic : "");
         return snapshot;
     }
 
@@ -186,14 +259,41 @@ public final class Economy {
 
     private static final String BROKE_NOTE = "Staat pleite: Steuern am Höchstwert, bis er sich erholt hat";
     private static final String RECOVERED_NOTE = "Staat erholt: Steuern starten beim Höchstwert und sinken schrittweise";
+    // what the players read as the reason while the admins set the factor by hand (no word of who or until when)
+    private static final String HELD_NOTE = "Vom Staat festgesetzt: Steuern stabil";
+
+    /**
+     * Blocking (worker): what the next measurement would decide if it ran now, with today's settings; null before the
+     * first measurement. Reads only. The growth is that since the last measurement, so early in the day it is smaller
+     * than what the measurement at midnight will see.
+     */
+    public static @Nullable Preview preview() {
+        Snapshot previous = latestBefore(LocalDate.MAX);
+        if (previous == null) return null;
+        Hold held = hold;
+        Snapshot base = held == null ? previous : previous.withFactor(held.factor());
+        int activePlayers = activePlayers();
+        long tradePerPlayer = Math.max(0, shopNet()) / activePlayers;
+        long treasury = Treasury.balance() - Bank.owedDeposits() - Bonds.owed();
+        boolean treasuryShrank = treasury + Loans.lentOut() < previous.treasury() + previous.lentOut();
+        long[] sums = Database.queryOne("SELECT COALESCE(SUM(h.amount), 0), COALESCE(SUM(y.amount), 0), COUNT(*) FROM (" + HOLDERS
+                + ") h JOIN economy_wealth y ON y.holder = h.holder AND y.day = ?",
+                row -> new long[]{row.getLong(1), row.getLong(2), row.getLong(3)}, ACTIVE_DAYS, Date.valueOf(previous.day()));
+        Double growth = sums == null || sums[2] == 0 || sums[1] < MIN_COMPARED_MONEY ? null : (double) sums[0] / sums[1] - 1.0;
+        Step step = nextFactor(base, growth, tradePerPlayer, AdminSettings.minTradePerPlayer(), Bankruptcy.isFounded(),
+                treasuryShrank, treasury / activePlayers, AdminSettings.taxTargetGrowth(), AdminSettings.taxMaxStep(),
+                ConfigManager.getManager().getTreasuryTargetPerPlayer(), AdminSettings.taxFactorMin(), AdminSettings.taxFactorMax());
+        if (Bankruptcy.isBroke()) step = new Step(AdminSettings.taxFactorMax(), BROKE_NOTE);
+        return new Preview(growth, tradePerPlayer, base.factor(), step);
+    }
 
     /**
      * Blocking, when the state has recovered: the taxes start again from the highest factor and sink from there with
-     * the daily measurement (at most MAX_DAILY_STEP a day, not while the treasury is almost empty), instead of falling
+     * the daily measurement (at most the largest daily step, not while the treasury is almost empty), instead of falling
      * back at once to where they were before the bankruptcy. The latest measurement stores it, the next one builds on it.
      */
     static synchronized void recovered() {
-        double max = ConfigManager.getManager().getEconomyFactorMax();
+        double max = AdminSettings.taxFactorMax();
         // also when the latest measurement already stored max (it ran while broke): the note and the trend change anyway,
         // players must not see "erhöht ▲" right after the recovery
         Database.update("UPDATE economy_snapshots SET factor = GREATEST(factor, ?), note = ? WHERE day = (SELECT MAX(day) FROM economy_snapshots)",
@@ -213,17 +313,8 @@ public final class Economy {
         Date today = Date.valueOf(day);
         Database.inTransaction(connection -> {
             Database.update(connection, "DELETE FROM economy_wealth WHERE day = ? OR day < ?", today, Date.valueOf(day.minusDays(WEALTH_KEEP_DAYS)));
-            Database.update(connection, """
-                    INSERT INTO economy_wealth (day, holder, amount)
-                    SELECT CAST(? AS DATE), 'p:' || p.uuid, p.money + COALESCE(d.amount, 0) + COALESCE(b.amount, 0) + COALESCE(g.amount, 0) - COALESCE(l.principal, 0)
-                    FROM players p
-                    LEFT JOIN (SELECT player_uuid, SUM(amount) AS amount FROM bank_deposits WHERE NOT paid_out GROUP BY player_uuid) d ON d.player_uuid = p.uuid
-                    LEFT JOIN (SELECT player_uuid, SUM(amount) AS amount FROM state_bonds WHERE NOT repaid GROUP BY player_uuid) b ON b.player_uuid = p.uuid
-                    LEFT JOIN (SELECT player_uuid, SUM(principal) AS principal FROM bank_loans WHERE state = 'OPEN' GROUP BY player_uuid) l ON l.player_uuid = p.uuid
-                    LEFT JOIN (SELECT sponsor_uuid, SUM(amount) AS amount FROM bounty_pledges WHERE paid_at IS NULL AND refunded_at IS NULL GROUP BY sponsor_uuid) g ON g.sponsor_uuid = p.uuid
-                    WHERE p.last_seen >= now() - make_interval(days => ?)
-                    UNION ALL
-                    SELECT CAST(? AS DATE), 't:all', COALESCE(SUM(treasury), 0) FROM teams""", today, ACTIVE_DAYS, today);
+            Database.update(connection, "INSERT INTO economy_wealth (day, holder, amount) SELECT CAST(? AS DATE), h.holder, h.amount FROM ("
+                    + HOLDERS + ") h", today, ACTIVE_DAYS);
             return null;
         });
         if (previousDay == null) return null;
@@ -239,23 +330,37 @@ public final class Economy {
     // below this sum (the holders measured on both days) a growth rate is noise
     private static final long MIN_COMPARED_MONEY = 1_000;
 
+    // what every holder has right now (holder, amount); one parameter: the days a player counts as active
+    private static final String HOLDERS = """
+            SELECT 'p:' || p.uuid AS holder,
+                   p.money + COALESCE(d.amount, 0) + COALESCE(b.amount, 0) + COALESCE(g.amount, 0) - COALESCE(l.principal, 0) AS amount
+            FROM players p
+            LEFT JOIN (SELECT player_uuid, SUM(amount) AS amount FROM bank_deposits WHERE NOT paid_out GROUP BY player_uuid) d ON d.player_uuid = p.uuid
+            LEFT JOIN (SELECT player_uuid, SUM(amount) AS amount FROM state_bonds WHERE NOT repaid GROUP BY player_uuid) b ON b.player_uuid = p.uuid
+            LEFT JOIN (SELECT player_uuid, SUM(principal) AS principal FROM bank_loans WHERE state = 'OPEN' GROUP BY player_uuid) l ON l.player_uuid = p.uuid
+            LEFT JOIN (SELECT sponsor_uuid, SUM(amount) AS amount FROM bounty_pledges WHERE paid_at IS NULL AND refunded_at IS NULL GROUP BY sponsor_uuid) g ON g.sponsor_uuid = p.uuid
+            WHERE p.last_seen >= now() - make_interval(days => ?)
+            UNION ALL
+            SELECT 't:all', COALESCE(SUM(treasury), 0) FROM teams""";
+
     /**
      * The controller itself, without database access. growth: of the same holders since the previous measurement, null
      * if unknown; tradePerPlayer: the shop's net payout of the last 24 hours per active player, raising needs at least
      * minTradePerPlayer (0: no such condition); founded: the state is founded; treasuryShrank: the treasury's own money
      * (lent money counted) is lower than at the previous measurement. Only a founded state's treasury under the recovery
-     * line that shrank raises the taxes. The note is shown to the players in /staatskasse.
+     * line that shrank raises the taxes. maxStep: how far the factor moves at most (a full treasury may add its own
+     * small step down). The note is shown to the players in /staatskasse.
      */
     static Step nextFactor(@Nullable Snapshot previous, @Nullable Double growth, long tradePerPlayer, int minTradePerPlayer,
-                           boolean founded, boolean treasuryShrank, long treasuryPerPlayer, double targetGrowth, int treasuryTarget,
-                           double min, double max) {
+                           boolean founded, boolean treasuryShrank, long treasuryPerPlayer, double targetGrowth, double maxStep,
+                           int treasuryTarget, double min, double max) {
         if (previous == null) {
             return new Step(clamp(1.0, min, max), "Erste Messung, Steuern normal");
         }
         if (growth == null) {
             return new Step(clamp(previous.factor(), min, max), "Noch kein Vergleich mit gestern möglich: Steuern stabil");
         }
-        double step = clamp(growth - targetGrowth, -MAX_DAILY_STEP, MAX_DAILY_STEP);
+        double step = clamp(growth - targetGrowth, -maxStep, maxStep);
         String money = String.format(Locale.GERMANY, "Geld der Spieler %+.1f %% seit gestern (gewünscht %+.1f %%)", growth * 100, targetGrowth * 100);
         String reason;
         if (step > 0 && tradePerPlayer < minTradePerPlayer) {
@@ -277,7 +382,7 @@ public final class Economy {
             // the state is founded: at the start of a season the treasury is under the line by nature
             String line = "Staatskasse unter " + amount(Math.round(treasuryTarget * Bankruptcy.RECOVERED_SHARE)) + " pro Spieler";
             if (treasuryShrank) {
-                step = Math.min(MAX_DAILY_STEP, Math.max(step, 0) + TREASURY_STEP);
+                step = Math.min(maxStep, Math.max(step, 0) + TREASURY_STEP);
                 reason += ", " + line + " und schrumpft";
             } else if (step < 0) {
                 step = 0;

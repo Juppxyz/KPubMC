@@ -42,6 +42,10 @@ import java.util.regex.Pattern;
  * ores, the jeweler's goods, luxury goods, netherite, items not from the start catalog). Everything else the AI can only
  * suggest in the admin note. Each change is logged in market_adjustments and can be undone with /shopadmin undo.
  * A failed review is tried again twice the same day (not when the API refuses for good, e.g. no credit left).
+ * <p>
+ * What the admins set by hand in /wirtschaft (a tax factor held for a time, the settings of the tax automatic, base
+ * rates, emergency stops) is told as 'adminDecisions', and the instructions say it is on purpose: the review reads the
+ * numbers in that light instead of reporting a deliberate setting as a fault.
  */
 public final class MarketReview {
 
@@ -103,7 +107,19 @@ public final class MarketReview {
             max_price nur anheben (mindestens das Doppelte des Basispreises). Was darüber hinausgeht, gehört in die adminNote.
             Ein Item, das nie gekauft wurde, ist kein Befund, wenn es kaum im Angebot war (offerDays7 < 2) oder endLocked ist.
             Schau dir 'recentAdjustments' an: ändere kein Item Tag für Tag weiter in dieselbe Richtung und mach Änderungen
-            nicht direkt wieder rückgängig. 'reason' kurz auf Deutsch (höchstens 150 Zeichen).""";
+            nicht direkt wieder rückgängig. 'reason' kurz auf Deutsch (höchstens 150 Zeichen).
+
+            Eingriffe der Admins: 'adminDecisions' listet, was die Admins bewusst von Hand eingestellt haben, etwa einen
+            festgesetzten Steuerfaktor (dann steht in 'economy' taxControl "manual", die Steuer-Automatik ruht bis
+            'taxManualUntil', und 'automaticWouldSay' nennt, was sie ohne die Festsetzung entschieden hätte), geänderte
+            Regler der Steuer-Automatik, Grundsteuersätze oder gestoppte Bereiche. Das ist Absicht und kein Befund:
+            Wundere dich nicht darüber, nenne es weder Fehler noch Widerspruch und empfiehl nicht, es zurückzunehmen.
+            Lies die Zahlen in diesem Licht (ein festgesetzter Steuerfaktor folgt dem Geldwachstum nicht, ein gestoppter
+            Ankauf erklärt fehlende Verkäufe) und bau deine Vorschläge darauf auf. In der adminNote darfst du in einem
+            Halbsatz festhalten, was gerade von Hand gilt. Im report kommen die Admins und ihre Einstellungen nie vor;
+            über die Steuern sagst du dort nur, was in 'facts' steht. Ist 'adminDecisions' leer, läuft alles
+            automatisch; nennt 'note' dann noch "Vom Staat festgesetzt", haben die Admins eine Festsetzung nach der
+            letzten Messung wieder aufgehoben, und die Automatik regelt ab der nächsten Messung weiter.""";
 
     private static volatile @Nullable LocalDate reviewedDay;
     private static volatile boolean reviewedLoaded;
@@ -207,10 +223,23 @@ public final class MarketReview {
         economy.addProperty("moneyPerActivePlayer", snapshot.perPlayer());
         economy.addProperty("treasury", snapshot.treasury());
         economy.addProperty("tradeVolume24h", snapshot.tradeVolume());
-        economy.addProperty("taxFactor", snapshot.factor());
-        economy.addProperty("taxFactorBounds", ConfigManager.getManager().getEconomyFactorMin() + " - " + ConfigManager.getManager().getEconomyFactorMax());
-        economy.addProperty("note", snapshot.note());
+        // the factor in force (the admins may have set it by hand after the measurement), like the level in 'facts'
+        Economy.Hold held = Economy.hold();
+        economy.addProperty("taxFactor", Economy.factor());
+        economy.addProperty("taxFactorBounds", AdminSettings.taxFactorMin() + " - " + AdminSettings.taxFactorMax());
+        economy.addProperty("taxControl", held == null ? "automatic" : "manual");
+        if (held != null) {
+            economy.addProperty("taxManualUntil", held.until() == null ? "until the admins change it" : held.until().toString());
+            String would = Economy.automaticWould();
+            if (would != null) economy.addProperty("automaticWouldSay", would);
+        }
+        economy.addProperty("targetGrowthPerDay", AdminSettings.taxTargetGrowth());
+        economy.addProperty("maxTaxFactorStepPerDay", AdminSettings.taxMaxStep());
+        economy.addProperty("note", held == null ? snapshot.note() : Economy.note());
         input.add("economy", economy);
+        JsonArray decisions = new JsonArray();
+        AdminSettings.decisions().forEach(decisions::add);
+        input.add("adminDecisions", decisions);
 
         JsonObject taxes = new JsonObject();
         for (TaxClass taxClass : TaxClass.values()) taxes.addProperty(taxClass.name(), Taxes.rate(taxClass));

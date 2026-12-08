@@ -25,12 +25,14 @@ import xyz.jupp.minecraft.database.Database;
 import xyz.jupp.minecraft.database.SeasonReset;
 import xyz.jupp.minecraft.inventory.Items;
 import xyz.jupp.minecraft.utils.PermissionsUtil;
+import xyz.jupp.minecraft.utils.TabListUtil;
 import xyz.jupp.minecraft.utils.Tasks;
 import xyz.jupp.minecraft.utils.Text;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -48,8 +50,9 @@ import static xyz.jupp.minecraft.economy.ShopView.percent;
 
 /**
  * /wirtschaft, admins only: the economy at a glance, the switches of {@link AdminSettings}, emergency stops, the
- * Händler's frames for the offers of the day ({@link OfferFrames}), the extra sell decay of farm goods and three
- * monitoring pages (players online, what
+ * page of the taxes (the factor by hand for a time, the settings of the automatic, the base rates, what the next
+ * measurement would decide; {@link Economy}), the Händler's frames for the offers of the day ({@link OfferFrames}),
+ * the extra sell decay of farm goods and three monitoring pages (players online, what
  * stands out in the last 24 hours, where the money flowed). Left click lowers
  * or switches back, right click raises or switches on, shift + left click puts a setting back to its default.
  * Players never see these decisions as such (no dates, no "an admin closed it", only "closed" or "not in stock").
@@ -57,7 +60,7 @@ import static xyz.jupp.minecraft.economy.ShopView.percent;
  */
 public final class AdminView implements InventoryHolder {
 
-    private enum Page { MAIN, PLAYERS, ALERTS, FLOWS, FRAMES, FARM }
+    private enum Page { MAIN, PLAYERS, ALERTS, FLOWS, FRAMES, FARM, TAXES }
 
     private static final int SIZE = 54;
     private static final int SLOT_INFO = 4;
@@ -78,7 +81,29 @@ public final class AdminView implements InventoryHolder {
     private static final int CASINO_LIMIT_STEP = 1_000;
     private static final int CASINO_LIMIT_MAX = 100_000;
     private static final int CASINO_CAPITAL_STEP = 10_000;
-    private static final int SLOT_MIN_TRADE = 22;
+    private static final int SLOT_TAXES = 22;
+    // the page of the taxes: where they stand, the factor by hand, the automatic, the base rates
+    private static final int TAXES_STATE_LABEL = 9;
+    private static final int TAXES_STATE = 10;
+    private static final int TAXES_RATES = 11;
+    private static final int TAXES_HAND_LABEL = 18;
+    private static final int TAXES_MANUAL = 19;
+    private static final int TAXES_UNTIL = 20;
+    private static final int TAXES_AUTO_LABEL = 27;
+    private static final int TAXES_TARGET = 28;
+    private static final int TAXES_MAX_STEP = 29;
+    private static final int TAXES_MIN = 30;
+    private static final int TAXES_MAX = 31;
+    private static final int TAXES_MIN_TRADE = 32;
+    private static final int TAXES_BASE_LABEL = 36;
+    private static final Map<Integer, TaxClass> TAXES_CLASSES = Map.of(37, TaxClass.BASIC, 38, TaxClass.STANDARD, 39, TaxClass.LUXURY);
+    private static final int TAXES_DEATH = 40;
+    private static final double MANUAL_STEP = 0.05;
+    private static final double TARGET_STEP = 0.005;
+    // a factor set by hand holds this many days unless the admin says otherwise; beyond the most: until changed
+    private static final int HOLD_DAYS = 3;
+    private static final int HOLD_DAYS_MAX = 14;
+    private static final int LORE_WIDTH = 44;
     private static final int MIN_TRADE_STEP = 250;
     // main page: emergency stops
     private static final int SLOT_STOP_LABEL = 27;
@@ -115,6 +140,7 @@ public final class AdminView implements InventoryHolder {
     private static final int HEADS_LAST = 44;
     private static final double TAX_STEP = 0.01;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("dd.MM. HH:mm").withZone(Market.ZONE);
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.");
 
     private final Inventory inventory;
     private Page page = Page.MAIN;
@@ -122,6 +148,8 @@ public final class AdminView implements InventoryHolder {
     private List<PlayerRow> players = List.of();
     private @Nullable Alerts alerts;
     private @Nullable Flows flows;
+    // page of the taxes: what the next measurement would decide (null before the first one)
+    private @Nullable Economy.Preview preview;
     // player head slot -> player (players page)
     private final Map<Integer, UUID> headSlots = new HashMap<>();
     // slot -> marked frame (page of the frames)
@@ -149,6 +177,8 @@ public final class AdminView implements InventoryHolder {
     private record Alerts(List<Ranked> income, List<Ranked> richest, List<ChestPair> chestPairs, List<Dumped> dumped) {}
 
     private record Flows(long minted, long destroyed, Map<Treasury.Source, Long> treasury, long accounts, List<long[]> supply) {}
+
+    private record TaxPage(Info info, @Nullable Economy.Preview preview) {}
 
     private AdminView(Info info) {
         this.info = info;
@@ -293,6 +323,7 @@ public final class AdminView implements InventoryHolder {
             case FLOWS -> renderFlows();
             case FRAMES -> renderFrames();
             case FARM -> renderFarm();
+            case TAXES -> renderTaxes();
         }
     }
 
@@ -345,19 +376,15 @@ public final class AdminView implements InventoryHolder {
                         "§7mehr = neues Geld in die Kasse,",
                         "§7weniger = aus der Kasse genommen (höchstens, was drin ist)."),
                 "-" + Items.format(CASINO_CAPITAL_STEP) + " / +" + Items.format(CASINO_CAPITAL_STEP)));
-        int minTrade = AdminSettings.minTradePerPlayer();
-        long tradeNow = Math.max(0, info.shopNet()) / Math.max(1, info.activePlayers());
-        inventory.setItem(SLOT_MIN_TRADE, setting(Material.COMPARATOR, "§fSteuern steigen erst ab Handel: "
-                        + (minTrade > 0 ? "§a" + Items.format(minTrade) + " §7pro Spieler" : "§cimmer"), List.of(
-                "§7Wächst das Geld der Spieler schneller als gewünscht,",
-                "§7steigen die Steuern nur, wenn der Händler in 24 Stunden",
-                "§7so viel pro aktivem Spieler ausgezahlt hat",
-                "§7(Ankauf minus Einkäufe). Sonst bleiben sie stabil.",
-                "§7Sinken können sie immer. 0: keine Bedingung.",
-                "§7Gerade: §f" + Items.format(tradeNow) + " §7pro Spieler §8(§7" + info.activePlayers()
-                        + " aktiv, Händler netto " + Items.format(info.shopNet()) + "§8)",
-                "§7Zählt bei der nächsten Tagesmessung (0 Uhr)."),
-                "-" + Items.format(MIN_TRADE_STEP) + " / +" + Items.format(MIN_TRADE_STEP)));
+        Economy.Hold held = Economy.hold();
+        inventory.setItem(SLOT_TAXES, named(Material.COMPARATOR, "§6Steuern: §f×" + factor(Economy.factor()) + " §7("
+                + Text.strip(Economy.levelWord()) + ")", List.of(
+                held == null ? "§7Es regelt die Automatik (Messung täglich 0 Uhr)."
+                        : "§eVon Hand festgesetzt §7(" + untilText(held, LocalDate.now(Market.ZONE)) + ").",
+                "§7Faktor auf Zeit von Hand setzen, die Automatik",
+                "§7einstellen (Ziel, Schritt, Grenzen, Handel),",
+                "§7Grundsätze, Vorschau der nächsten Messung.", "",
+                "§e» Klick: ansehen und einstellen")));
 
         inventory.setItem(SLOT_STOP_LABEL, named(Material.RED_STAINED_GLASS_PANE, "§cNotfall-Schalter §7▶", List.of(
                 "§7Für einen Fehler oder Exploit, bis er behoben ist.",
@@ -397,6 +424,166 @@ public final class AdminView implements InventoryHolder {
         boolean stopped = AdminSettings.stopped(STOP_SLOTS.get(slot));
         inventory.setItem(slot, named(stopped ? Material.BARRIER : icon, (stopped ? "§c§lGESTOPPT: §f" : "§a") + what, List.of(
                 "§7" + detail, "", stopped ? "§e» Klick: wieder freigeben" : "§e» Shift + Klick: stoppen")));
+    }
+
+    // the taxes: where they stand and why, the factor by hand, the settings of the automatic, the base rates
+    private void renderTaxes() {
+        inventory.setItem(SLOT_BACK, named(Material.ARROW, "§7Zurück", List.of()));
+        Economy.Hold held = Economy.hold();
+        LocalDate today = LocalDate.now(Market.ZONE);
+        double now = Economy.factor();
+
+        inventory.setItem(TAXES_STATE_LABEL, named(Material.LIGHT_BLUE_STAINED_GLASS_PANE, "§bStand §7▶", List.of()));
+        List<String> state = new ArrayList<>();
+        state.add(held == null ? "§7Es regelt: §adie Automatik §7(Messung täglich 0 Uhr)"
+                : "§7Es regelt: §evon Hand festgesetzt §7(" + untilText(held, today) + ")");
+        if (Bankruptcy.isBroke()) {
+            state.add(held == null ? "§cStaat pleite: Steuern am Höchstwert." : "§cStaat pleite: ohne die Festsetzung am Höchstwert.");
+        }
+        state.add("");
+        state.add("§7Letzte Messung:");
+        state.addAll(wrap(Economy.note(), "§f"));
+        state.add("");
+        if (preview == null) {
+            state.add("§7Noch keine Messung: nichts zu vergleichen.");
+        } else {
+            int minTrade = AdminSettings.minTradePerPlayer();
+            state.add("§7Seitdem, Stand jetzt:");
+            state.add("§7Geld der Spieler: §f" + (preview.growth() == null ? "kein Vergleich möglich" : signedPercent(preview.growth()))
+                    + " §7(gewünscht " + signedPercent(AdminSettings.taxTargetGrowth()) + ")");
+            state.add("§7Handel: §f" + Items.format(preview.tradePerPlayer()) + " §7pro Spieler"
+                    + (minTrade > 0 ? " (zählt ab " + Items.format(minTrade) + ")" : ""));
+            state.add("");
+            state.add("§7Wäre jetzt Messung:");
+            state.addAll(wrap(preview.step().note(), "§f"));
+            state.add("§7Faktor: §f×" + factor(preview.from()) + " §7→ §f×" + factor(preview.step().factor())
+                    + (held != null && held.covers(today.plusDays(1)) ? " §7(ruht: festgesetzt)" : ""));
+            state.add("§7Bis 0 Uhr kommt noch Geld dazu: Früh am Tag");
+            state.add("§7wirkt das Wachstum kleiner, als es dann zählt.");
+        }
+        inventory.setItem(TAXES_STATE, named(Material.COMPARATOR, "§6Steuerfaktor: §f×" + factor(now) + " §7("
+                + Text.strip(Economy.levelWord()) + ")", state));
+
+        List<String> rates = new ArrayList<>(List.of("§7Grundsatz × Steuerfaktor (×" + factor(now) + "):", ""));
+        for (TaxClass taxClass : TaxClass.values()) rates.add(rateLine(taxClass.label(), AdminSettings.taxClassRate(taxClass), Taxes.rate(taxClass)));
+        rates.add(rateLine("Sterben", AdminSettings.deathTax(), Taxes.deathRate()));
+        rates.add(rateLine("Bargeld abheben", AdminSettings.cashWithdrawTax(), Taxes.cashWithdrawRate()));
+        rates.add(rateLine("Bargeld einzahlen", AdminSettings.cashDepositTax(), Taxes.cashDepositRate()));
+        rates.add("§7Nether-Portal: bis §a" + percent(Taxes.topNetherRate()) + " §7(Stufen in der Config)");
+        rates.add("");
+        rates.add("§7Bargeld stellst du auf der Hauptseite ein.");
+        inventory.setItem(TAXES_RATES, named(Material.BOOK, "§eSteuersätze gerade", rates));
+
+        inventory.setItem(TAXES_HAND_LABEL, named(Material.YELLOW_STAINED_GLASS_PANE, "§eVon Hand §7▶", List.of("§7Zum Gegensteuern auf Zeit.")));
+        List<String> manual = new ArrayList<>(List.of(
+                "§7Von Hand gesetzt gilt der Faktor sofort für alle",
+                "§7Steuern, auch wenn der Staat pleite ist. Keine",
+                "§7Messung ändert ihn, bis die Frist um ist; danach",
+                "§7regelt die Automatik von diesem Wert aus weiter.",
+                "§7Spieler lesen als Grund nur \"Vom Staat festgesetzt\".", ""));
+        if (held == null) {
+            manual.add("§e» Klick: §f×" + factor(Math.round(now * 100) / 100.0) + " festhalten §7(" + HOLD_DAYS + " Tage), dann verstellen");
+        } else {
+            manual.add("§e» Links / Rechts: §f-0,05 / +0,05");
+            manual.add("§e» Shift + Links: §fzurück zur Automatik");
+        }
+        inventory.setItem(TAXES_MANUAL, named(held == null ? Material.LEVER : Material.REDSTONE_TORCH, "§fSteuerfaktor von Hand: "
+                + (held == null ? "§7aus" : "§a×" + factor(held.factor())), manual));
+        inventory.setItem(TAXES_UNTIL, named(Material.CLOCK, "§fFestgesetzt: " + (held == null ? "§7-" : "§a" + untilText(held, today)), held == null
+                ? List.of("§7Erst einen Faktor von Hand setzen (links daneben).")
+                : List.of("§7Die Tagesmessung an diesem Tag (0 Uhr) regelt",
+                        "§7wieder selbst, vom gesetzten Faktor aus.",
+                        "§7Über " + HOLD_DAYS_MAX + " Tage hinaus: bis auf Weiteres.", "",
+                        "§e» Links / Rechts: §f-1 / +1 Tag",
+                        "§e» Shift + Links: §f" + HOLD_DAYS + " Tage ab heute")));
+
+        inventory.setItem(TAXES_AUTO_LABEL, named(Material.LIME_STAINED_GLASS_PANE, "§aAutomatik §7▶", List.of(
+                "§7Zählt bei der nächsten Tagesmessung (0 Uhr),", "§7die Vorschau oben rechnet sofort damit.")));
+        inventory.setItem(TAXES_TARGET, setting(Material.WHEAT, "§fGewünschtes Geldwachstum: §a" + percent1(AdminSettings.taxTargetGrowth())
+                + " §7pro Tag", List.of(
+                "§7Wächst das Geld der Spieler schneller, steigen",
+                "§7die Steuern; wächst es langsamer, sinken sie.",
+                "§7Höher gestellt steigen sie seltener und sinken",
+                "§7eher wieder. In einer jungen Saison wächst das",
+                "§7Geld in Prozent von selbst schnell.",
+                "§7Config: " + percent1(ConfigManager.getManager().getEconomyTargetGrowth())), "-0,5 % / +0,5 %"));
+        inventory.setItem(TAXES_MAX_STEP, setting(Material.LADDER, "§fGrößter Schritt pro Tag: §a" + factor(AdminSettings.taxMaxStep()), List.of(
+                "§7So weit bewegt eine Messung den Steuerfaktor", "§7höchstens, hinauf wie hinunter."), "-0,01 / +0,01"));
+        inventory.setItem(TAXES_MIN, setting(Material.IRON_TRAPDOOR, "§fNiedrigster Steuerfaktor: §a×" + factor(AdminSettings.taxFactorMin()), List.of(
+                "§7Tiefer senkt die Automatik nie.", "§7Gilt sofort."), "-0,05 / +0,05"));
+        inventory.setItem(TAXES_MAX, setting(Material.IRON_BARS, "§fHöchster Steuerfaktor: §a×" + factor(AdminSettings.taxFactorMax()), List.of(
+                "§7Höher hebt die Automatik nie. Auch der Wert,",
+                "§7der gilt, solange der Staat pleite ist.",
+                "§7Gilt sofort: Ein Faktor darüber fällt gleich",
+                "§7auf diesen Wert."), "-0,05 / +0,05"));
+        int minTrade = AdminSettings.minTradePerPlayer();
+        long tradeNow = Math.max(0, info.shopNet()) / Math.max(1, info.activePlayers());
+        inventory.setItem(TAXES_MIN_TRADE, setting(Material.EMERALD, "§fSteuern steigen erst ab Handel: "
+                        + (minTrade > 0 ? "§a" + Items.format(minTrade) + " §7pro Spieler" : "§cimmer"), List.of(
+                "§7Wächst das Geld der Spieler schneller als gewünscht,",
+                "§7steigen die Steuern nur, wenn der Händler in 24 Stunden",
+                "§7so viel pro aktivem Spieler ausgezahlt hat",
+                "§7(Ankauf minus Einkäufe). Sonst bleiben sie stabil.",
+                "§7Sinken können sie immer. 0: keine Bedingung.",
+                "§7Gerade: §f" + Items.format(tradeNow) + " §7pro Spieler §8(§7" + info.activePlayers()
+                        + " aktiv, Händler netto " + Items.format(info.shopNet()) + "§8)"),
+                "-" + Items.format(MIN_TRADE_STEP) + " / +" + Items.format(MIN_TRADE_STEP)));
+
+        inventory.setItem(TAXES_BASE_LABEL, named(Material.ORANGE_STAINED_GLASS_PANE, "§6Grundsätze §7▶", List.of(
+                "§7Der Satz vor dem Steuerfaktor. Gilt sofort.")));
+        for (Map.Entry<Integer, TaxClass> entry : TAXES_CLASSES.entrySet()) {
+            TaxClass taxClass = entry.getValue();
+            Material icon = switch (taxClass) {
+                case BASIC -> Material.BREAD;
+                case STANDARD -> Material.IRON_INGOT;
+                case LUXURY -> Material.DIAMOND;
+            };
+            String what = switch (taxClass) {
+                case BASIC -> "§7Essen und Farm-Sachen.";
+                case STANDARD -> "§7Normale Waren und Dienste.";
+                case LUXURY -> "§7Seltenes und Juwelen.";
+            };
+            inventory.setItem(entry.getKey(), setting(icon, "§fSteuer " + taxClass.label() + ": §a" + percent(AdminSettings.taxClassRate(taxClass)),
+                    taxLore(Taxes.rate(taxClass), what), "-1 % / +1 %"));
+        }
+        inventory.setItem(TAXES_DEATH, setting(Material.SKELETON_SKULL, "§fSteuer beim Sterben: §a" + percent(AdminSettings.deathTax()),
+                taxLore(Taxes.deathRate(), "§7Auf das Guthaben über dem Freibetrag."), "-1 % / +1 %"));
+    }
+
+    // until when a factor set by hand holds, seen from today
+    private static String untilText(Economy.Hold held, LocalDate today) {
+        if (held.until() == null) return "bis auf Weiteres";
+        long days = ChronoUnit.DAYS.between(today, held.until());
+        if (days <= 0) return "endet mit der nächsten Messung";
+        return days == 1 ? "bis morgen 0 Uhr" : "bis " + DAY.format(held.until()) + " 0 Uhr, noch " + days + " Tage";
+    }
+
+    private static String rateLine(String what, double base, double effective) {
+        return "§7" + what + ": §f" + percent(base) + " §7→ §a" + percent(effective);
+    }
+
+    private static String percent1(double rate) {
+        return String.format(Locale.GERMANY, "%.1f %%", rate * 100);
+    }
+
+    private static String signedPercent(double rate) {
+        return String.format(Locale.GERMANY, "%+.1f %%", rate * 100);
+    }
+
+    // a long text as lore lines, broken at spaces
+    private static List<String> wrap(String text, String colour) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            if (!line.isEmpty() && line.length() + 1 + word.length() > LORE_WIDTH) {
+                lines.add(colour + line);
+                line.setLength(0);
+            }
+            if (!line.isEmpty()) line.append(' ');
+            line.append(word);
+        }
+        if (!line.isEmpty()) lines.add(colour + line);
+        return lines;
     }
 
     // the frames at the Händler's stall: mark them, see them, new offers
@@ -598,7 +785,8 @@ public final class AdminView implements InventoryHolder {
         lore.add("§7Staatskasse frei: §f" + Items.format(Math.max(0, info.free())) + " Schilling");
         lore.add("§7Pleite unter §f" + Items.format(info.brokeBelow()) + "§7, erholt ab §f" + Items.format(info.recoveredAt()));
         lore.add("§7Staat: " + (Bankruptcy.isBroke() ? "§cpleite" : "§azahlungsfähig"));
-        lore.add("§7Steuerfaktor: §f" + String.format(Locale.GERMANY, "%.2f", Economy.factor()) + " §7(" + Text.strip(Economy.levelWord()) + ")");
+        lore.add("§7Steuerfaktor: §f" + String.format(Locale.GERMANY, "%.2f", Economy.factor()) + " §7(" + Text.strip(Economy.levelWord()) + ")"
+                + (Economy.hold() != null ? " §e(von Hand)" : ""));
         lore.add("§7Auf allen Konten: §f" + Items.format(info.accounts()));
         lore.add("§7Kredite offen: §f" + info.loanCount() + " §7über §f" + Items.format(info.loansOpen())
                 + (info.debt() > 0 ? " §8| §cSchulden " + Items.format(info.debt()) : ""));
@@ -685,6 +873,10 @@ public final class AdminView implements InventoryHolder {
             farmClicked(player, slot, click);
             return;
         }
+        if (page == Page.TAXES && slot != SLOT_BACK) {
+            taxesClicked(player, slot, click);
+            return;
+        }
         if (page != Page.MAIN) {
             if (slot == SLOT_BACK) {
                 load(player, AdminView::info, fresh -> {
@@ -715,6 +907,15 @@ public final class AdminView implements InventoryHolder {
             farmPage = 0;
             render();
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
+            return;
+        }
+        if (slot == SLOT_TAXES) {
+            load(player, () -> new TaxPage(info(), Economy.preview()), fresh -> {
+                info = fresh.info();
+                preview = fresh.preview();
+                page = Page.TAXES;
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
+            });
             return;
         }
         if (slot == SLOT_PLAYERS) {
@@ -818,16 +1019,105 @@ public final class AdminView implements InventoryHolder {
                         : (current / CASINO_LIMIT_STEP + (up ? 1 : -1)) * CASINO_LIMIT_STEP;
                 value = String.valueOf(Math.max(CASINO_LIMIT_STEP, Math.min(CASINO_LIMIT_MAX, next)));
             }
-            case SLOT_MIN_TRADE -> {
-                key = AdminSettings.MIN_TRADE_PER_PLAYER;
-                int next = (AdminSettings.minTradePerPlayer() / MIN_TRADE_STEP + (up ? 1 : -1)) * MIN_TRADE_STEP;
-                value = String.valueOf(Math.max(0, Math.min(AdminSettings.MIN_TRADE_PER_PLAYER_MAX, next)));
-            }
             default -> {
                 return;
             }
         }
         store(player, key, reset ? null : value);
+    }
+
+    private void taxesClicked(Player player, int slot, ClickType click) {
+        boolean reset = click == ClickType.SHIFT_LEFT;
+        boolean up = click == ClickType.RIGHT;
+        if (!reset && click != ClickType.LEFT && !up) return;
+        String admin = player.getName();
+        Economy.Hold held = Economy.hold();
+        LocalDate today = LocalDate.now(Market.ZONE);
+        if (slot == TAXES_MANUAL) {
+            Economy.Hold wanted;
+            if (held == null) {
+                if (reset) return;
+                // the first click only takes over what is in force, the next ones move it
+                wanted = new Economy.Hold(Math.round(Economy.factor() * 100) / 100.0, today.plusDays(HOLD_DAYS));
+            } else if (reset) {
+                wanted = null;
+            } else {
+                double next = Math.round((held.factor() + (up ? MANUAL_STEP : -MANUAL_STEP)) * 20) / 20.0;
+                wanted = new Economy.Hold(Math.max(AdminSettings.TAX_MANUAL_MIN, Math.min(AdminSettings.TAX_MANUAL_MAX, next)), held.until());
+            }
+            changeTaxes(player, () -> Economy.hold(wanted, admin));
+            return;
+        }
+        if (slot == TAXES_UNTIL) {
+            if (held == null) return;
+            long days = reset ? HOLD_DAYS
+                    : (held.until() == null ? HOLD_DAYS_MAX + 1 : Math.max(1, ChronoUnit.DAYS.between(today, held.until()))) + (up ? 1 : -1);
+            Economy.Hold wanted = new Economy.Hold(held.factor(), days > HOLD_DAYS_MAX ? null : today.plusDays(Math.max(1, days)));
+            changeTaxes(player, () -> Economy.hold(wanted, admin));
+            return;
+        }
+        String key;
+        String value;
+        TaxClass taxClass = TAXES_CLASSES.get(slot);
+        if (taxClass != null) {
+            key = AdminSettings.taxClassKey(taxClass);
+            value = rate(AdminSettings.taxClassRate(taxClass), up, 0.9);
+        } else {
+            switch (slot) {
+                case TAXES_TARGET -> {
+                    key = AdminSettings.TAX_TARGET_GROWTH;
+                    double next = Math.round((AdminSettings.taxTargetGrowth() + (up ? TARGET_STEP : -TARGET_STEP)) * 200) / 200.0;
+                    value = String.valueOf(Math.max(0, Math.min(AdminSettings.TAX_TARGET_GROWTH_MAX, next)));
+                }
+                case TAXES_MAX_STEP -> {
+                    key = AdminSettings.TAX_MAX_STEP;
+                    double next = Math.round((AdminSettings.taxMaxStep() + (up ? 0.01 : -0.01)) * 100) / 100.0;
+                    value = String.valueOf(Math.max(0.01, Math.min(0.2, next)));
+                }
+                case TAXES_MIN -> {
+                    key = AdminSettings.TAX_FACTOR_MIN;
+                    double next = Math.round((AdminSettings.taxFactorMin() + (up ? MANUAL_STEP : -MANUAL_STEP)) * 20) / 20.0;
+                    value = String.valueOf(Math.max(0.3, Math.min(1, next)));
+                }
+                case TAXES_MAX -> {
+                    key = AdminSettings.TAX_FACTOR_MAX;
+                    double next = Math.round((AdminSettings.taxFactorMax() + (up ? MANUAL_STEP : -MANUAL_STEP)) * 20) / 20.0;
+                    value = String.valueOf(Math.max(1, Math.min(2, next)));
+                }
+                case TAXES_MIN_TRADE -> {
+                    key = AdminSettings.MIN_TRADE_PER_PLAYER;
+                    int next = (AdminSettings.minTradePerPlayer() / MIN_TRADE_STEP + (up ? 1 : -1)) * MIN_TRADE_STEP;
+                    value = String.valueOf(Math.max(0, Math.min(AdminSettings.MIN_TRADE_PER_PLAYER_MAX, next)));
+                }
+                case TAXES_DEATH -> {
+                    key = AdminSettings.DEATH_TAX;
+                    value = rate(AdminSettings.deathTax(), up, 0.9);
+                }
+                default -> {
+                    return;
+                }
+            }
+        }
+        changeTaxes(player, () -> {
+            AdminSettings.set(key, reset ? null : value, admin);
+            // new bounds take a factor outside them along at once
+            Economy.applyBounds();
+        });
+    }
+
+    // a change on the page of the taxes (worker), then the page with a fresh preview and every display of a tax
+    private void changeTaxes(Player player, Runnable change) {
+        load(player, () -> {
+            change.run();
+            return new TaxPage(info(), Economy.preview());
+        }, fresh -> {
+            info = fresh.info();
+            preview = fresh.preview();
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.2f);
+            HondoView.refreshAll();
+            ShopView.refreshAll();
+            TabListUtil.updateTabForAll();
+        });
     }
 
     private void framesClicked(Player player, int slot, boolean shift) {
@@ -959,8 +1249,13 @@ public final class AdminView implements InventoryHolder {
 
     // whole percent steps between 0 and 50 %
     private static String tax(double current, boolean up) {
+        return rate(current, up, 0.5);
+    }
+
+    // whole percent steps between 0 and max
+    private static String rate(double current, boolean up, double max) {
         double next = Math.round((current + (up ? TAX_STEP : -TAX_STEP)) * 100) / 100.0;
-        return String.valueOf(Math.max(0, Math.min(0.5, next)));
+        return String.valueOf(Math.max(0, Math.min(max, next)));
     }
 
 }

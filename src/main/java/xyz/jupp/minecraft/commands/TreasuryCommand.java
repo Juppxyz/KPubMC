@@ -57,7 +57,8 @@ public class TreasuryCommand implements CommandExecutor {
             lines.add("§8=-- §6§lStaatskasse §8--=");
             if (Bankruptcy.isBroke()) {
                 Bankruptcy.Level level = Bankruptcy.level();
-                lines.add("§4§lDer Staat ist pleite! §cSteuern erhöht.");
+                // not "erhöht" while the admins hold the taxes lower by hand
+                lines.add("§4§lDer Staat ist pleite!" + ("erhöht".equals(Economy.levelPlain()) ? " §cSteuern erhöht." : ""));
                 lines.add(level.free() >= level.recoveredAt()
                         ? "§aDie Kasse hat die Erholungsgrenze erreicht §7(" + level.free() + " von " + level.recoveredAt()
                                 + " Schilling frei)§a, der Staat erholt sich gleich."

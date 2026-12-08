@@ -11,7 +11,8 @@ import java.util.UUID;
 /**
  * All taxes of the server. Every method that takes money is blocking and runs as one transaction together with the
  * treasury booking, so a tax can never be taken without arriving in the treasury.
- * Every rate is the configured base rate times the economy factor ({@link Economy#factor()}).
+ * Every rate is its base rate (the config's, or what the admins set in /wirtschaft, {@link AdminSettings}) times the
+ * economy factor ({@link Economy#factor()}).
  */
 public final class Taxes {
 
@@ -39,7 +40,7 @@ public final class Taxes {
     /* rates */
 
     public static double rate(@NotNull TaxClass taxClass) {
-        return Math.min(MAX_RATE, ConfigManager.getManager().getTaxClassRate(taxClass) * Economy.factor());
+        return Math.min(MAX_RATE, AdminSettings.taxClassRate(taxClass) * Economy.factor());
     }
 
     public static int taxOn(int net, @NotNull TaxClass taxClass) {
@@ -72,7 +73,7 @@ public final class Taxes {
     }
 
     public static double deathRate() {
-        return Math.min(MAX_RATE, ConfigManager.getManager().getDeathTax() * Economy.factor());
+        return Math.min(MAX_RATE, AdminSettings.deathTax() * Economy.factor());
     }
 
     /** The nether brackets with the economy factor applied; the factor can lower them, but never above the configured top rate. */

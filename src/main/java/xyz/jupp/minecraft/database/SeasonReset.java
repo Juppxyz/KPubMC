@@ -130,8 +130,8 @@ public final class SeasonReset {
     static final List<String> SEASON_META = List.of(
             "state_broke", "state_founded", "demand_decayed_at", "hondo_evaluated_day", "ai_reviewed_day", "ai_review_error",
             PENDING_KEY, ERROR_KEY,
-            // the admins' netherite and loan decisions belong to the season (AdminSettings)
-            "setting.netherite_mode", "setting.loans_open");
+            // the admins' netherite and loan decisions and a tax factor set by hand belong to the season (AdminSettings)
+            "setting.netherite_mode", "setting.loans_open", "setting.tax_manual", "setting.tax_manual_until");
 
     /** Who marked the reset and when, null if none is marked. */
     public static @Nullable String pending() {
