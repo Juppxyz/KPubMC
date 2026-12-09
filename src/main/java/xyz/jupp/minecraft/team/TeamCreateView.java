@@ -23,9 +23,10 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Founding a team (/team neu <Name>): pick a colour, then found it for CREATION_COST Schilling.
- * Going alone (/team allein): pick a title, then found a team of one for SOLO_COST Schilling.
- * Only used on the main thread.
+ * Founding a team (/team neu <Name>): pick a colour, then found it for Teams.creationCost() Schilling.
+ * Going alone (/team allein): pick a title, then found a team of one for Teams.soloCost() Schilling.
+ * The button names the price, and only that price is ever charged: if the admins change it while the menu is
+ * open, the click shows the new one instead of founding. Only used on the main thread.
  */
 public final class TeamCreateView implements InventoryHolder {
 
@@ -60,6 +61,8 @@ public final class TeamCreateView implements InventoryHolder {
     private final Inventory inventory;
     private @Nullable String colour;
     private @Nullable Teams.Title title;
+    // the price on the button
+    private int shownCost;
     private boolean busy;
     private long ignoreClicksUntil;
 
@@ -92,6 +95,7 @@ public final class TeamCreateView implements InventoryHolder {
 
     private void render() {
         ignoreClicksUntil = System.currentTimeMillis() + CLICK_COOLDOWN_MILLIS;
+        shownCost = name == null ? Teams.soloCost() : Teams.creationCost();
         ItemStack frame = Items.pane(Material.BLACK_STAINED_GLASS_PANE);
         for (int slot = 0; slot < inventory.getSize(); slot++) inventory.setItem(slot, frame);
         if (name == null) {
@@ -115,7 +119,7 @@ public final class TeamCreateView implements InventoryHolder {
         inventory.setItem(SLOT_CONFIRM, colour == null
                 ? Items.named(Material.GRAY_DYE, "§7Erst eine Farbe wählen", List.of())
                 : Items.named(Material.NETHER_STAR, "§a§lTeam gründen", List.of(
-                        "§7Kostet §f" + Items.format(Teams.CREATION_COST) + " Schilling",
+                        priceLine(shownCost),
                         "",
                         "§e» Klicken zum Gründen")));
     }
@@ -139,7 +143,7 @@ public final class TeamCreateView implements InventoryHolder {
         inventory.setItem(SLOT_CONFIRM, title == null
                 ? Items.named(Material.GRAY_DYE, "§7Erst einen Titel wählen", List.of())
                 : Items.named(Material.NETHER_STAR, "§a§lAls " + title.label() + " losziehen", List.of(
-                        "§7Kostet §f" + Items.format(Teams.SOLO_COST) + " Schilling",
+                        priceLine(shownCost),
                         "",
                         "§e» Klicken zum Gründen")));
     }
@@ -178,7 +182,13 @@ public final class TeamCreateView implements InventoryHolder {
         Teams.Title chosenTitle = name == null ? title : null;
         String chosenName = chosenTitle == null ? name : chosenTitle.label();
         String chosen = chosenTitle == null ? colour : chosenTitle.colour();
-        int cost = chosenTitle == null ? Teams.CREATION_COST : Teams.SOLO_COST;
+        int cost = chosenTitle == null ? Teams.creationCost() : Teams.soloCost();
+        if (cost != shownCost) {
+            // changed by the admins since the button was drawn: nobody pays a price they did not see
+            render();
+            fail(player, "Der Preis hat sich geändert: jetzt " + Main.getCurrencyName(cost) + "§f. Klick nochmal, wenn du dabei bleibst.");
+            return;
+        }
         busy = true;
         Tasks.async(() -> {
             String problem;
@@ -214,6 +224,10 @@ public final class TeamCreateView implements InventoryHolder {
                 JailHandler.refreshPlayerName(player, CacheHandler.getInstance().getPlayerInCache(player));
             });
         });
+    }
+
+    private static String priceLine(int cost) {
+        return cost > 0 ? "§7Kostet §f" + Items.format(cost) + " Schilling" : "§7Kostet §fnichts";
     }
 
     private static void fail(Player player, String message) {

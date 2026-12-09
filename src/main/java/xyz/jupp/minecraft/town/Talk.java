@@ -734,7 +734,9 @@ public final class Talk {
         List<Resident> town = inTown();
         LocalDate day = Shop.day();
         boolean closed = TownRepository.closed();
-        StringBuilder key = new StringBuilder().append(day.toEpochDay()).append(closed ? " closed" : "");
+        // the facts carry prices the admins can change
+        String world = TownTexts.world();
+        StringBuilder key = new StringBuilder().append(day.toEpochDay()).append(closed ? " closed" : "").append(' ').append(world.hashCode());
         for (Resident resident : town) key.append(' ').append(resident.id());
         Shared known = shared;
         if (known != null && known.key().contentEquals(key)) return known.text();
@@ -763,7 +765,7 @@ public final class Talk {
         }
         builder.append("Außerdem gibt es den Händler, Basil (Bankier), Hondo (Juwelier), Nomad (fahrender Händler), das Bauamt, "
                 + "den Sheriff und Morpheus (Schwarzmarkt). Über sie weißt du nur, was unten steht.\n");
-        builder.append("\nWAS ES HIER GIBT\n").append(TownTexts.world()).append('\n');
+        builder.append("\nWAS ES HIER GIBT\n").append(world).append('\n');
         String text = builder.toString();
         shared = new Shared(key.toString(), text);
         return text;

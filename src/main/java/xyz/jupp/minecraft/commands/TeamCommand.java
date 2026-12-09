@@ -54,8 +54,8 @@ public class TeamCommand implements CommandExecutor {
                     if (!player.isOnline()) return;
                     if (check.taken()) {
                         fail(player, "Den Namen §e" + name + " §fgibt es schon.");
-                    } else if (check.money() < Teams.CREATION_COST) {
-                        fail(player, "Das Gründen kostet " + Main.getCurrencyName(Teams.CREATION_COST) + "§f.");
+                    } else if (check.money() < Teams.creationCost()) {
+                        fail(player, "Das Gründen kostet " + Main.getCurrencyName(Teams.creationCost()) + "§f.");
                     } else {
                         TeamCreateView.open(player, name);
                     }
@@ -72,8 +72,8 @@ public class TeamCommand implements CommandExecutor {
             } else {
                 Tasks.supplyAsync(() -> PlayerRepository.getMoney(player.getUniqueId()), money -> {
                     if (!player.isOnline()) return;
-                    if (money < Teams.SOLO_COST) {
-                        fail(player, "Allein loszuziehen kostet " + Main.getCurrencyName(Teams.SOLO_COST) + "§f.");
+                    if (money < Teams.soloCost()) {
+                        fail(player, "Allein loszuziehen kostet " + Main.getCurrencyName(Teams.soloCost()) + "§f.");
                     } else {
                         TeamCreateView.openSolo(player);
                     }
@@ -84,9 +84,9 @@ public class TeamCommand implements CommandExecutor {
 
         if (!inTeam) {
             player.sendMessage(Main.getChatPrefix() + "Du bist noch in keinem " + Main.getTeamName() + "§f.");
-            player.sendMessage(Main.getChatPrefix() + "Gründe eins mit §a/team neu <Name> §7(" + Items.format(Teams.CREATION_COST) + " Schilling)§f,");
+            player.sendMessage(Main.getChatPrefix() + "Gründe eins mit §a/team neu <Name> §7(" + Items.format(Teams.creationCost()) + " Schilling)§f,");
             player.sendMessage(Main.getChatPrefix() + "zieh allein los mit §a/team allein §7(Söldner, Händler oder Vagabund, "
-                    + Items.format(Teams.SOLO_COST) + " Schilling)§f,");
+                    + Items.format(Teams.soloCost()) + " Schilling)§f,");
             player.sendMessage(Main.getChatPrefix() + "oder lass dich von einem Team einladen §7(offene Einladungen: §a/einladungen§7)§f.");
             player.sendMessage(Main.getChatPrefix() + "§7Gründen geht ab Level " + Teams.CREATION_LEVEL + ".");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);

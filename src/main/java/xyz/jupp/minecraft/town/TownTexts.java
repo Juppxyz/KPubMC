@@ -7,6 +7,8 @@ import com.google.gson.JsonParser;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.Main;
+import xyz.jupp.minecraft.inventory.Items;
+import xyz.jupp.minecraft.team.Teams;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -60,7 +62,13 @@ public final class TownTexts {
 
     public record Persona(@NotNull String about, @NotNull String persona, @NotNull String style, @NotNull List<String> topics) {}
 
-    public record Hint(@NotNull String id, @NotNull String topic, @NotNull String text) {}
+    /** A hint the villagers drop; its text with the prices of the moment filled in (see {@link #world()}). */
+    public record Hint(@NotNull String id, @NotNull String topic, @NotNull String text) {
+        @Override
+        public @NotNull String text() {
+            return prices(text);
+        }
+    }
 
     // a keeper's own deflect and hit lines are written for the open stall (the oven, the barrel, "order something"):
     // after closing time the keeper says one of the plain ones below unless they have "off_deflect"/"off_hit" lines
@@ -179,9 +187,17 @@ public final class TownTexts {
         return hints;
     }
 
-    /** What there is on the server, as background for the AI. */
+    /**
+     * What there is on the server, as background for the AI. {teamCost} and {soloCost} in world.json stand for what
+     * founding a team and going alone cost right now (the admins change both in /wirtschaft).
+     */
     public static @NotNull String world() {
-        return world;
+        return prices(world);
+    }
+
+    private static String prices(String text) {
+        if (text.indexOf('{') < 0) return text;
+        return text.replace("{teamCost}", Items.format(Teams.creationCost())).replace("{soloCost}", Items.format(Teams.soloCost()));
     }
 
 

@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import xyz.jupp.minecraft.economy.AdminSettings;
 import xyz.jupp.minecraft.economy.TeamBank;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.cache.CacheHandler;
@@ -26,9 +27,6 @@ public final class Teams {
 
     private Teams() {}
 
-    public static final int CREATION_COST = 5_000;
-    // a player alone under a title (/team allein)
-    public static final int SOLO_COST = 2_000;
     // XP level the founder needs (also alone), it is not used up
     public static final int CREATION_LEVEL = 30;
     public static final int NAME_MIN = 3;
@@ -51,6 +49,16 @@ public final class Teams {
     public static final int ANIMAL_LEVEL = 9;
     // a member killed by a player of another team costs the team this many points (the killer's team gets them)
     public static final int DEATH_COST = 500;
+
+    /** What founding a team costs (/team neu); the admins set it in /wirtschaft, the fee goes to the treasury. */
+    public static int creationCost() {
+        return AdminSettings.teamCost();
+    }
+
+    /** What going alone under a title costs (/team allein), set and booked the same way. */
+    public static int soloCost() {
+        return AdminSettings.soloCost();
+    }
 
     /**
      * What a player alone calls themselves instead of a team name: a team of one with the title as its name and the

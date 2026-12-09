@@ -49,7 +49,8 @@ import static xyz.jupp.minecraft.economy.ShopView.pane;
 import static xyz.jupp.minecraft.economy.ShopView.percent;
 
 /**
- * /wirtschaft, admins only: the economy at a glance, the switches of {@link AdminSettings}, emergency stops, the
+ * /wirtschaft, admins only: the economy at a glance, the switches of {@link AdminSettings} (among them what founding
+ * a team costs), emergency stops, the
  * page of the taxes (the factor by hand for a time, the settings of the automatic, the base rates, what the next
  * measurement would decide; {@link Economy}), the Händler's frames for the offers of the day ({@link OfferFrames}),
  * the extra sell decay of farm goods and three monitoring pages (players online, what
@@ -82,6 +83,10 @@ public final class AdminView implements InventoryHolder {
     private static final int CASINO_LIMIT_MAX = 100_000;
     private static final int CASINO_CAPITAL_STEP = 10_000;
     private static final int SLOT_TAXES = 22;
+    // what founding a team and going alone cost
+    private static final int SLOT_TEAM_COST = 23;
+    private static final int SLOT_SOLO_COST = 24;
+    private static final int TEAM_COST_STEP = 250;
     // the page of the taxes: where they stand, the factor by hand, the automatic, the base rates
     private static final int TAXES_STATE_LABEL = 9;
     private static final int TAXES_STATE = 10;
@@ -385,6 +390,14 @@ public final class AdminView implements InventoryHolder {
                 "§7einstellen (Ziel, Schritt, Grenzen, Handel),",
                 "§7Grundsätze, Vorschau der nächsten Messung.", "",
                 "§e» Klick: ansehen und einstellen")));
+        String costSteps = "-" + Items.format(TEAM_COST_STEP) + " / +" + Items.format(TEAM_COST_STEP);
+        inventory.setItem(SLOT_TEAM_COST, setting(Material.WHITE_BANNER, "§fTeam gründen: " + cost(AdminSettings.teamCost()), List.of(
+                "§7Was §f/team neu §7kostet. Die Gebühr geht",
+                "§7in die Staatskasse. Gilt sofort."), costSteps));
+        inventory.setItem(SLOT_SOLO_COST, setting(Material.NAME_TAG, "§fAllein losziehen: " + cost(AdminSettings.soloCost()), List.of(
+                "§7Was §f/team allein §7kostet (Söldner, Händler,",
+                "§7Vagabund). Die Gebühr geht in die",
+                "§7Staatskasse. Gilt sofort."), costSteps));
 
         inventory.setItem(SLOT_STOP_LABEL, named(Material.RED_STAINED_GLASS_PANE, "§cNotfall-Schalter §7▶", List.of(
                 "§7Für einen Fehler oder Exploit, bis er behoben ist.",
@@ -1038,6 +1051,14 @@ public final class AdminView implements InventoryHolder {
                         : (current / CASINO_LIMIT_STEP + (up ? 1 : -1)) * CASINO_LIMIT_STEP;
                 value = String.valueOf(Math.max(CASINO_LIMIT_STEP, Math.min(CASINO_LIMIT_MAX, next)));
             }
+            case SLOT_TEAM_COST -> {
+                key = AdminSettings.TEAM_COST;
+                value = costStep(AdminSettings.teamCost(), up);
+            }
+            case SLOT_SOLO_COST -> {
+                key = AdminSettings.SOLO_COST;
+                value = costStep(AdminSettings.soloCost(), up);
+            }
             default -> {
                 return;
             }
@@ -1268,6 +1289,17 @@ public final class AdminView implements InventoryHolder {
             result.ifPresent(apply);
             if (player.getOpenInventory().getTopInventory() == inventory) render();
         });
+    }
+
+    // a founding price as the menu shows it
+    private static String cost(int schilling) {
+        return schilling > 0 ? "§a" + Items.format(schilling) + " Schilling" : "§akostenlos";
+    }
+
+    // whole steps between 0 (free) and the highest price
+    private static String costStep(int current, boolean up) {
+        int next = (current / TEAM_COST_STEP + (up ? 1 : -1)) * TEAM_COST_STEP;
+        return String.valueOf(Math.max(0, Math.min(AdminSettings.TEAM_COST_MAX, next)));
     }
 
     // whole percent steps between 0 and 50 %

@@ -70,6 +70,13 @@ public final class AdminSettings {
     public static final double TAX_MAX_STEP_DEFAULT = 0.05;
     public static final String TAX_FACTOR_MIN = "tax_factor_min";
     public static final String TAX_FACTOR_MAX = "tax_factor_max";
+    // what founding a team costs (/team neu) and what going alone under a title costs (/team allein); the fee goes to
+    // the treasury. Both stay over a season reset
+    public static final String TEAM_COST = "team_cost";
+    public static final int TEAM_COST_DEFAULT = 2_500;
+    public static final String SOLO_COST = "solo_cost";
+    public static final int SOLO_COST_DEFAULT = 1_250;
+    public static final int TEAM_COST_MAX = 50_000;
     // the base rates the factor scales: per tax class and for dying (cash: CASH_WITHDRAW_TAX, CASH_DEPOSIT_TAX)
     public static final String DEATH_TAX = "death_tax";
     private static final Map<TaxClass, String> TAX_CLASS_KEYS = new EnumMap<>(TaxClass.class);
@@ -175,6 +182,16 @@ public final class AdminSettings {
     /** Net shop payout per active player and 24 hours from which money growth may raise the taxes; 0: always. */
     public static int minTradePerPlayer() {
         return (int) number(MIN_TRADE_PER_PLAYER, MIN_TRADE_PER_PLAYER_DEFAULT, 0, MIN_TRADE_PER_PLAYER_MAX);
+    }
+
+    /** What founding a team costs (Teams.creationCost); 0: free. */
+    public static int teamCost() {
+        return (int) number(TEAM_COST, TEAM_COST_DEFAULT, 0, TEAM_COST_MAX);
+    }
+
+    /** What going alone under a title costs (Teams.soloCost); 0: free. */
+    public static int soloCost() {
+        return (int) number(SOLO_COST, SOLO_COST_DEFAULT, 0, TEAM_COST_MAX);
     }
 
     /** The tax factor the admins set by hand, null while the automatic rules. */
@@ -309,6 +326,10 @@ public final class AdminSettings {
         if (isSet(SATURATED_HOURS)) list.add("Eine gesättigte Ware kauft der Händler " + decimal(saturatedHours()) + " Stunden lang nicht an.");
         if (!loansOpen()) list.add("Basil vergibt keine neuen Kredite.");
         if (isSet(CASINO_DAILY_LIMIT)) list.add("Casino: höchstens " + casinoDailyLimit() + " Schilling Auszahlung pro Spieler in 24 Stunden.");
+        if (isSet(TEAM_COST)) list.add("Ein Team zu gründen kostet " + teamCost() + " Schilling (Gebühr an die Staatskasse).");
+        if (isSet(SOLO_COST)) {
+            list.add("Allein loszuziehen (ein Team für einen einzelnen Spieler) kostet " + soloCost() + " Schilling (Gebühr an die Staatskasse).");
+        }
         // in the menu's order
         for (String stop : List.of(STOP_SHOP_SELL, STOP_SHOP_BUY, STOP_CHEST_SHOPS, STOP_HONDO, STOP_BAUAMT, STOP_CASH, STOP_CASINO, STOP_TOWN_SHOPS)) {
             if (stopped(stop)) list.add("Notfall-Schalter der Admins aktiv: " + STOP_TEXTS.get(stop));
