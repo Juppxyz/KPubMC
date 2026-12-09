@@ -49,7 +49,6 @@ public class ConfigManager {
     // economy automatic and AI review
     private static volatile double economyFactorMin = 0.7;
     private static volatile double economyFactorMax = 1.3;
-    private static volatile double economyTargetGrowth = 0.02;
     private static volatile int treasuryTargetPerPlayer = 20_000;
     // the treasury's money at the start of a season (booked once when the ledger is empty), 0: none
     private static volatile int treasuryStartCapital = 25_000;
@@ -117,7 +116,6 @@ public class ConfigManager {
             demandHalfLifeHours = Math.max(0.1, optDouble(config, "demandHalfLifeHours", 6.0));
             economyFactorMin = Math.max(0.1, optDouble(config, "economyFactorMin", 0.7));
             economyFactorMax = Math.max(economyFactorMin, optDouble(config, "economyFactorMax", 1.3));
-            economyTargetGrowth = optDouble(config, "economyTargetGrowth", 0.02);
             treasuryTargetPerPlayer = Math.max(0, optInt(config, "treasuryTargetPerPlayer", 20_000));
             treasuryStartCapital = Math.max(0, optInt(config, "treasuryStartCapital", 25_000));
             casinoStartCapital = Math.max(0, optInt(config, "casinoStartCapital", 100_000));
@@ -191,7 +189,6 @@ public class ConfigManager {
     public List<TaxBracket> getNetherTransferTaxBrackets() { return netherTransferTaxBrackets; }
     public double getEconomyFactorMin() { return economyFactorMin; }
     public double getEconomyFactorMax() { return economyFactorMax; }
-    public double getEconomyTargetGrowth() { return economyTargetGrowth; }
     public int getTreasuryTargetPerPlayer() { return treasuryTargetPerPlayer; }
     public int getTreasuryStartCapital() { return treasuryStartCapital; }
     public int getCasinoStartCapital() { return casinoStartCapital; }

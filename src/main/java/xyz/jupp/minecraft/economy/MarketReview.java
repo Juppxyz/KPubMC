@@ -233,7 +233,11 @@ public final class MarketReview {
             String would = Economy.automaticWould();
             if (would != null) economy.addProperty("automaticWouldSay", would);
         }
-        economy.addProperty("targetGrowthPerDay", AdminSettings.taxTargetGrowth());
+        // how the automatic decides: a day's new money per player against the usual of the last days (in the note)
+        economy.addProperty("taxesRiseAboveTimesUsualDailyGain", AdminSettings.taxRaiseRatio());
+        economy.addProperty("taxesSinkBelowTimesUsualDailyGain", Math.round(100 / AdminSettings.taxRaiseRatio()) / 100.0);
+        economy.addProperty("noRaiseFromNewMoneyInFirstSeasonDays", AdminSettings.taxGraceDays());
+        economy.addProperty("taxesReturnToNormalWithoutReason", true);
         economy.addProperty("maxTaxFactorStepPerDay", AdminSettings.taxMaxStep());
         economy.addProperty("note", held == null ? snapshot.note() : Economy.note());
         input.add("economy", economy);

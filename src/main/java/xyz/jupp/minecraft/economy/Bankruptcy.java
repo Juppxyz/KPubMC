@@ -153,7 +153,7 @@ public final class Bankruptcy {
         } catch (RuntimeException e) {
             Main.getInstance().getSLF4JLogger().warn("Taxes after the recovery not stored: {}", e.toString());
         }
-        return Text.section(Main.getChatPrefix() + "§a§lDer Staat hat sich erholt! §7Die Steuern sinken schrittweise, sobald die Kasse wieder eigenes Geld hat.");
+        return Text.section(Main.getChatPrefix() + "§a§lDer Staat hat sich erholt! §7Die Steuern sinken Schritt für Schritt zurück auf normal.");
     }
 
     /** The free treasury and its lines at the last check, null before the first one. */

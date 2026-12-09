@@ -90,16 +90,16 @@ public final class AdminView implements InventoryHolder {
     private static final int TAXES_MANUAL = 19;
     private static final int TAXES_UNTIL = 20;
     private static final int TAXES_AUTO_LABEL = 27;
-    private static final int TAXES_TARGET = 28;
+    private static final int TAXES_RAISE = 28;
     private static final int TAXES_MAX_STEP = 29;
     private static final int TAXES_MIN = 30;
     private static final int TAXES_MAX = 31;
     private static final int TAXES_MIN_TRADE = 32;
+    private static final int TAXES_GRACE = 33;
     private static final int TAXES_BASE_LABEL = 36;
     private static final Map<Integer, TaxClass> TAXES_CLASSES = Map.of(37, TaxClass.BASIC, 38, TaxClass.STANDARD, 39, TaxClass.LUXURY);
     private static final int TAXES_DEATH = 40;
     private static final double MANUAL_STEP = 0.05;
-    private static final double TARGET_STEP = 0.005;
     // a factor set by hand holds this many days unless the admin says otherwise; beyond the most: until changed
     private static final int HOLD_DAYS = 3;
     private static final int HOLD_DAYS_MAX = 14;
@@ -449,8 +449,16 @@ public final class AdminView implements InventoryHolder {
         } else {
             int minTrade = AdminSettings.minTradePerPlayer();
             state.add("§7Seitdem, Stand jetzt:");
-            state.add("§7Geld der Spieler: §f" + (preview.growth() == null ? "kein Vergleich möglich" : signedPercent(preview.growth()))
-                    + " §7(gewünscht " + signedPercent(AdminSettings.taxTargetGrowth()) + ")");
+            Long gain = preview.gain();
+            Economy.Usual usual = preview.usual();
+            double ratio = AdminSettings.taxRaiseRatio();
+            state.add("§7Geld der Spieler: §f" + (gain == null ? "kein Vergleich möglich" : signed(gain) + " §7pro Kopf"));
+            state.add("§7Üblich am Tag: §f" + (usual == null ? "noch zu wenige Tage"
+                    : usual.low() == usual.high() ? signed(usual.high()) : signed(usual.low()) + " §7bis §f" + signed(usual.high())));
+            if (usual != null) {
+                state.add("§7Steigen über §f" + signed(Math.round(usual.raiseAbove(ratio))) + "§7, sinken unter §f"
+                        + signed(Math.round(usual.lowerBelow(ratio))));
+            }
             state.add("§7Handel: §f" + Items.format(preview.tradePerPlayer()) + " §7pro Spieler"
                     + (minTrade > 0 ? " (zählt ab " + Items.format(minTrade) + ")" : ""));
             state.add("");
@@ -459,7 +467,7 @@ public final class AdminView implements InventoryHolder {
             state.add("§7Faktor: §f×" + factor(preview.from()) + " §7→ §f×" + factor(preview.step().factor())
                     + (held != null && held.covers(today.plusDays(1)) ? " §7(ruht: festgesetzt)" : ""));
             state.add("§7Bis 0 Uhr kommt noch Geld dazu: Früh am Tag");
-            state.add("§7wirkt das Wachstum kleiner, als es dann zählt.");
+            state.add("§7wirkt der Zuwachs kleiner, als er dann zählt.");
         }
         inventory.setItem(TAXES_STATE, named(Material.COMPARATOR, "§6Steuerfaktor: §f×" + factor(now) + " §7("
                 + Text.strip(Economy.levelWord()) + ")", state));
@@ -499,14 +507,18 @@ public final class AdminView implements InventoryHolder {
 
         inventory.setItem(TAXES_AUTO_LABEL, named(Material.LIME_STAINED_GLASS_PANE, "§aAutomatik §7▶", List.of(
                 "§7Zählt bei der nächsten Tagesmessung (0 Uhr),", "§7die Vorschau oben rechnet sofort damit.")));
-        inventory.setItem(TAXES_TARGET, setting(Material.WHEAT, "§fGewünschtes Geldwachstum: §a" + percent1(AdminSettings.taxTargetGrowth())
-                + " §7pro Tag", List.of(
-                "§7Wächst das Geld der Spieler schneller, steigen",
-                "§7die Steuern; wächst es langsamer, sinken sie.",
-                "§7Höher gestellt steigen sie seltener und sinken",
-                "§7eher wieder. In einer jungen Saison wächst das",
-                "§7Geld in Prozent von selbst schnell.",
-                "§7Config: " + percent1(ConfigManager.getManager().getEconomyTargetGrowth())), "-0,5 % / +0,5 %"));
+        double raise = AdminSettings.taxRaiseRatio();
+        inventory.setItem(TAXES_RAISE, setting(Material.WHEAT, "§fSteuern steigen ab: §adem " + String.format(Locale.GERMANY, "%.1f", raise)
+                + "-Fachen §7des Üblichen", List.of(
+                "§7Üblich ist, was die Spieler in den letzten 7",
+                "§7Tagen pro Kopf an einem Tag dazuverdient haben,",
+                "§7ohne den stärksten und den schwächsten Tag.",
+                "§7Kommt mehr als dieses Vielfache des oberen",
+                "§7Werts dazu, steigen die Steuern; unter dem",
+                "§7" + factor(1 / raise) + "-Fachen des unteren sinken sie.",
+                "§7Dazwischen gehen sie Schritt für Schritt",
+                "§7zurück auf normal. Höher gestellt schlagen",
+                "§7sie seltener aus."), "-0,1 / +0,1"));
         inventory.setItem(TAXES_MAX_STEP, setting(Material.LADDER, "§fGrößter Schritt pro Tag: §a" + factor(AdminSettings.taxMaxStep()), List.of(
                 "§7So weit bewegt eine Messung den Steuerfaktor", "§7höchstens, hinauf wie hinunter."), "-0,01 / +0,01"));
         inventory.setItem(TAXES_MIN, setting(Material.IRON_TRAPDOOR, "§fNiedrigster Steuerfaktor: §a×" + factor(AdminSettings.taxFactorMin()), List.of(
@@ -520,14 +532,25 @@ public final class AdminView implements InventoryHolder {
         long tradeNow = Math.max(0, info.shopNet()) / Math.max(1, info.activePlayers());
         inventory.setItem(TAXES_MIN_TRADE, setting(Material.EMERALD, "§fSteuern steigen erst ab Handel: "
                         + (minTrade > 0 ? "§a" + Items.format(minTrade) + " §7pro Spieler" : "§cimmer"), List.of(
-                "§7Wächst das Geld der Spieler schneller als gewünscht,",
-                "§7steigen die Steuern nur, wenn der Händler in 24 Stunden",
-                "§7so viel pro aktivem Spieler ausgezahlt hat",
-                "§7(Ankauf minus Einkäufe). Sonst bleiben sie stabil.",
+                "§7Kommt mehr Geld dazu als üblich, steigen die Steuern",
+                "§7nur, wenn der Händler in 24 Stunden so viel pro aktivem",
+                "§7Spieler ausgezahlt hat (Ankauf minus Einkäufe). Auch",
+                "§7von gesenkt zurück auf normal geht es nur mit Handel.",
                 "§7Sinken können sie immer. 0: keine Bedingung.",
                 "§7Gerade: §f" + Items.format(tradeNow) + " §7pro Spieler §8(§7" + info.activePlayers()
                         + " aktiv, Händler netto " + Items.format(info.shopNet()) + "§8)"),
                 "-" + Items.format(MIN_TRADE_STEP) + " / +" + Items.format(MIN_TRADE_STEP)));
+
+        int grace = AdminSettings.taxGraceDays();
+        long seasonDay = SeasonReset.seasonDay();
+        inventory.setItem(TAXES_GRACE, setting(Material.OAK_SAPLING, "§fSchonfrist zum Saisonstart: "
+                        + (grace > 0 ? "§a" + grace + " Tage" : "§caus"), List.of(
+                "§7In den ersten Tagen einer Saison verdienen alle",
+                "§7von Tag zu Tag mehr. So lange hebt neues Geld die",
+                "§7Steuern nicht. Senken geht trotzdem, und eine",
+                "§7schrumpfende Staatskasse hebt sie auch dann.",
+                "§7Gerade: Saison-Tag §f" + seasonDay + " §7(" + (seasonDay <= grace ? "Schonfrist läuft" : "Schonfrist vorbei") + ")"),
+                "-1 / +1 Tag"));
 
         inventory.setItem(TAXES_BASE_LABEL, named(Material.ORANGE_STAINED_GLASS_PANE, "§6Grundsätze §7▶", List.of(
                 "§7Der Satz vor dem Steuerfaktor. Gilt sofort.")));
@@ -562,12 +585,8 @@ public final class AdminView implements InventoryHolder {
         return "§7" + what + ": §f" + percent(base) + " §7→ §a" + percent(effective);
     }
 
-    private static String percent1(double rate) {
-        return String.format(Locale.GERMANY, "%.1f %%", rate * 100);
-    }
-
-    private static String signedPercent(double rate) {
-        return String.format(Locale.GERMANY, "%+.1f %%", rate * 100);
+    private static String signed(long schilling) {
+        return (schilling > 0 ? "+" : "") + Items.format(schilling);
     }
 
     // a long text as lore lines, broken at spaces
@@ -1064,10 +1083,14 @@ public final class AdminView implements InventoryHolder {
             value = rate(AdminSettings.taxClassRate(taxClass), up, 0.9);
         } else {
             switch (slot) {
-                case TAXES_TARGET -> {
-                    key = AdminSettings.TAX_TARGET_GROWTH;
-                    double next = Math.round((AdminSettings.taxTargetGrowth() + (up ? TARGET_STEP : -TARGET_STEP)) * 200) / 200.0;
-                    value = String.valueOf(Math.max(0, Math.min(AdminSettings.TAX_TARGET_GROWTH_MAX, next)));
+                case TAXES_RAISE -> {
+                    key = AdminSettings.TAX_RAISE_RATIO;
+                    double next = Math.round((AdminSettings.taxRaiseRatio() + (up ? 0.1 : -0.1)) * 10) / 10.0;
+                    value = String.valueOf(Math.max(AdminSettings.TAX_RAISE_RATIO_MIN, Math.min(AdminSettings.TAX_RAISE_RATIO_MAX, next)));
+                }
+                case TAXES_GRACE -> {
+                    key = AdminSettings.TAX_GRACE_DAYS;
+                    value = String.valueOf(Math.max(0, Math.min(AdminSettings.TAX_GRACE_DAYS_MAX, AdminSettings.taxGraceDays() + (up ? 1 : -1))));
                 }
                 case TAXES_MAX_STEP -> {
                     key = AdminSettings.TAX_MAX_STEP;

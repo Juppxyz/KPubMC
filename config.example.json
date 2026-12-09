@@ -27,7 +27,6 @@
   "demandHalfLifeHours": 6,
   "economyFactorMin": 0.7,
   "economyFactorMax": 1.3,
-  "economyTargetGrowth": 0.02,
   "treasuryTargetPerPlayer": 20000,
   "treasuryStartCapital": 25000,
   "casinoStartCapital": 100000,

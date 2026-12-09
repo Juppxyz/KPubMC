@@ -5,32 +5,46 @@ import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.config.ConfigManager;
 import xyz.jupp.minecraft.database.Database;
+import xyz.jupp.minecraft.database.SeasonReset;
 
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * The economy automatic: once a day the money of the players is measured and turned into a factor that scales every tax
- * rate. Growth above the target (e.g. farm money flooding in) raises the factor, a shrinking economy or a full treasury
- * lowers it. The factor moves at most {@link AdminSettings#taxMaxStep()} per day and stays within its bounds.
+ * rate. Normal taxes (factor 1) are the normal case: the factor leaves them only for a reason and goes back a step a
+ * day once the reason is gone. It moves at most {@link AdminSettings#taxMaxStep()} per day and stays within its bounds.
  * <p>
- * The growth compares the same holders on both days (the players active in the last 7 days who were measured the day
+ * The reason is a day's new money against the usual: what the same holders gained since the previous measurement, per
+ * player and day, compared with the range of the seven measurements before, their best and worst left out
+ * ({@link Usual}: a strong weekend is usual then, and one day of a flood changes nothing for the days after it). More
+ * than {@link AdminSettings#taxRaiseRatio()} times the top of that range (e.g. farm money flooding in) raises the
+ * taxes, less than its bottom divided by it lowers them. (Until 2026-12-09 the growth in percent was compared with a fixed target of 2 % a
+ * day. In a young season every day lies above such a target: who earns the same every day grows by 12 % on day 9 and
+ * by 2 % only around day 50, so the taxes stood at the maximum from the first week on.)
+ * <p>
+ * The gain compares the same holders on both days (the players active in the last 7 days who were measured the day
  * before too, and the team treasuries): a newcomer's start money, a player who stops playing or an alt logging in do
- * not count as growth or shrinking. Borrowed money of open loans is not counted (it disappears again on repayment),
- * running fixed deposits and bonds are (they still belong to the players).
+ * not count. Borrowed money of open loans is not counted (it disappears again on repayment), running fixed deposits and
+ * bonds are (they still belong to the players).
  * <p>
- * Growth alone never raises the taxes: the Händler must also have paid out enough in the last 24 hours (buy-back minus
- * purchases, per active player, {@link AdminSettings#minTradePerPlayer()}). At the start of a season a few sales double
- * the small start money, which is no reason for higher taxes. Lowering needs no trade. A treasury under the recovery
- * line raises them only once the state is founded (a young state's treasury is low by nature) and only while it shrinks
- * (its own money, lent money counted as its own, is lower than at the previous measurement); one that grows just holds
- * them.
+ * No raise without trade: the Händler must have paid out enough in the last 24 hours (buy-back minus purchases, per
+ * active player, {@link AdminSettings#minTradePerPlayer()}), also for the way back up from lowered taxes to normal.
+ * Lowering needs no trade. In the first {@link AdminSettings#taxGraceDays()} days of a season new money never raises
+ * the taxes: everybody earns more from day to day then. A treasury above its target lowers the taxes further; one under
+ * the recovery line raises them only once the state is founded (a young state's treasury is low by nature) and only
+ * while it shrinks (its own money, lent money counted as its own, is lower than at the previous measurement).
  * <p>
  * The admins can take over ({@code /wirtschaft}, page Steuern): a factor set by hand ({@link Hold}) is in force at once,
  * also while the state is broke, and no measurement moves it until its day has come; then the automatic goes on from
- * that value. The target growth, the largest daily step and the bounds of the factor are theirs to set as well
- * ({@link AdminSettings}); new bounds apply at once.
+ * that value. The measure of "more than usual", the days of grace, the largest daily step and the bounds of the factor
+ * are theirs to set as well ({@link AdminSettings}); new bounds apply at once.
  */
 public final class Economy {
 
@@ -39,8 +53,13 @@ public final class Economy {
     // a treasury above its target lowers the taxes by this much per day
     private static final double TREASURY_STEP = 0.02;
     private static final int ACTIVE_DAYS = 7;
-    // per-holder measurements are kept this long (only yesterday's are needed)
+    // per-holder measurements are kept this long (the usual gain needs those of the last days)
     private static final int WEALTH_KEEP_DAYS = 30;
+    // the usual gain of a day: taken from this many measurements before, at least MIN_USUAL_DAYS of them
+    private static final int USUAL_DAYS = 7;
+    private static final int MIN_USUAL_DAYS = 3;
+    // a usual gain per player and day whose top lies under this is too little to measure a day by
+    private static final long MIN_USUAL_GAIN = 50;
 
     /** treasury: free (deposits and bonds counted off); lentOut: the principal of the loans the treasury funded, still open. */
     public record Snapshot(LocalDate day, long moneySupply, int activePlayers, long treasury, long tradeVolume,
@@ -64,8 +83,31 @@ public final class Economy {
         }
     }
 
-    /** What the next measurement would decide if it ran now. growth: of the same holders since the last one, null if unknown. */
-    public record Preview(@Nullable Double growth, long tradePerPlayer, double from, Step step) {}
+    /**
+     * The usual gain of a day per player: the range of the last measurements without the best and the worst of them.
+     * A week always holds a weekend, so its strong days are usual; a single day of a flood (or a dead one) is left out.
+     */
+    public record Usual(long low, long high) {
+        /** A gain above this is more than usual. */
+        public double raiseAbove(double ratio) {
+            return high * ratio;
+        }
+
+        /** A gain under this is less than usual (a bottom that is no gain at all: clearly below it). */
+        public double lowerBelow(double ratio) {
+            return low > 0 ? low / ratio : low * ratio;
+        }
+
+        String text() {
+            return low == high ? signed(high) : signed(low) + " bis " + signed(high);
+        }
+    }
+
+    /**
+     * What the next measurement would decide if it ran now. gain: what the same holders gained since the last one, per
+     * player; usual: the usual gain of a day; both null if unknown.
+     */
+    public record Preview(@Nullable Long gain, @Nullable Usual usual, long tradePerPlayer, double from, Step step) {}
 
     private static volatile double factor = 1.0;
     private static volatile double previousFactor = 1.0;
@@ -201,14 +243,15 @@ public final class Economy {
 
         Snapshot previous = latestBefore(day);
         // stored on the first measurement too, so the second one already has something to compare
-        Double growth = cohortGrowth(day, previous == null ? null : previous.day());
+        Long gain = cohortGain(day, previous == null ? null : previous.day());
+        Usual usual = usualGain(day);
         boolean treasuryShrank = previous != null && treasury + lentOut < previous.treasury() + previous.lentOut();
         // a factor set by hand: the automatic goes on from it, whether it still holds or ends with this measurement
         Hold held = hold;
         boolean holds = held != null && held.covers(day);
         Snapshot base = previous == null || held == null ? previous : previous.withFactor(held.factor());
-        Step step = nextFactor(base, growth, tradePerPlayer, AdminSettings.minTradePerPlayer(), Bankruptcy.isFounded(),
-                treasuryShrank, treasury / activePlayers, AdminSettings.taxTargetGrowth(), AdminSettings.taxMaxStep(),
+        Step step = nextFactor(base, gain, usual, tradePerPlayer, AdminSettings.minTradePerPlayer(), Bankruptcy.isFounded(),
+                treasuryShrank, treasury / activePlayers, AdminSettings.taxRaiseRatio(), young(day), AdminSettings.taxMaxStep(),
                 ConfigManager.getManager().getTreasuryTargetPerPlayer(), AdminSettings.taxFactorMin(), AdminSettings.taxFactorMax());
         // while broke the highest factor applies; stored as such, the taxes sink from there after the recovery
         if (Bankruptcy.isBroke()) step = new Step(AdminSettings.taxFactorMax(), BROKE_NOTE);
@@ -263,8 +306,16 @@ public final class Economy {
     private static final String HELD_NOTE = "Vom Staat festgesetzt: Steuern stabil";
 
     /**
+     * The measurement of that day falls into the season's days of grace: the day it judges (the one before) is one of
+     * the first {@link AdminSettings#taxGraceDays()} of the season, new money raises no taxes yet.
+     */
+    static boolean young(@NotNull LocalDate measured) {
+        return ChronoUnit.DAYS.between(SeasonReset.startDay(), measured) <= AdminSettings.taxGraceDays();
+    }
+
+    /**
      * Blocking (worker): what the next measurement would decide if it ran now, with today's settings; null before the
-     * first measurement. Reads only. The growth is that since the last measurement, so early in the day it is smaller
+     * first measurement. Reads only. The gain is that since the last measurement, so early in the day it is smaller
      * than what the measurement at midnight will see.
      */
     public static @Nullable Preview preview() {
@@ -276,21 +327,25 @@ public final class Economy {
         long tradePerPlayer = Math.max(0, shopNet()) / activePlayers;
         long treasury = Treasury.balance() - Bank.owedDeposits() - Bonds.owed();
         boolean treasuryShrank = treasury + Loans.lentOut() < previous.treasury() + previous.lentOut();
-        long[] sums = Database.queryOne("SELECT COALESCE(SUM(h.amount), 0), COALESCE(SUM(y.amount), 0), COUNT(*) FROM (" + HOLDERS
-                + ") h JOIN economy_wealth y ON y.holder = h.holder AND y.day = ?",
-                row -> new long[]{row.getLong(1), row.getLong(2), row.getLong(3)}, ACTIVE_DAYS, Date.valueOf(previous.day()));
-        Double growth = sums == null || sums[2] == 0 || sums[1] < MIN_COMPARED_MONEY ? null : (double) sums[0] / sums[1] - 1.0;
-        Step step = nextFactor(base, growth, tradePerPlayer, AdminSettings.minTradePerPlayer(), Bankruptcy.isFounded(),
-                treasuryShrank, treasury / activePlayers, AdminSettings.taxTargetGrowth(), AdminSettings.taxMaxStep(),
-                ConfigManager.getManager().getTreasuryTargetPerPlayer(), AdminSettings.taxFactorMin(), AdminSettings.taxFactorMax());
+        long[] sums = Database.queryOne("SELECT COALESCE(SUM(h.amount - y.amount), 0), COUNT(*) FILTER (WHERE h.holder LIKE 'p:%') FROM ("
+                + HOLDERS + ") h JOIN economy_wealth y ON y.holder = h.holder AND y.day = ?",
+                row -> new long[]{row.getLong(1), row.getLong(2)}, ACTIVE_DAYS, Date.valueOf(previous.day()));
+        // the day is not over: what came in so far counts as the gain of one day
+        Long gain = perHead(sums, 1);
+        Usual usual = usualGain(previous.day().plusDays(1));
+        Step step = nextFactor(base, gain, usual, tradePerPlayer, AdminSettings.minTradePerPlayer(), Bankruptcy.isFounded(),
+                treasuryShrank, treasury / activePlayers, AdminSettings.taxRaiseRatio(), young(LocalDate.now(Market.ZONE).plusDays(1)),
+                AdminSettings.taxMaxStep(), ConfigManager.getManager().getTreasuryTargetPerPlayer(), AdminSettings.taxFactorMin(),
+                AdminSettings.taxFactorMax());
         if (Bankruptcy.isBroke()) step = new Step(AdminSettings.taxFactorMax(), BROKE_NOTE);
-        return new Preview(growth, tradePerPlayer, base.factor(), step);
+        return new Preview(gain, usual, tradePerPlayer, base.factor(), step);
     }
 
     /**
      * Blocking, when the state has recovered: the taxes start again from the highest factor and sink from there with
-     * the daily measurement (at most the largest daily step, not while the treasury is almost empty), instead of falling
-     * back at once to where they were before the bankruptcy. The latest measurement stores it, the next one builds on it.
+     * the daily measurement (a step a day back to normal, not while the treasury under its line still shrinks), instead
+     * of falling back at once to where they were before the bankruptcy. The latest measurement stores it, the next one
+     * builds on it.
      */
     static synchronized void recovered() {
         double max = AdminSettings.taxFactorMax();
@@ -306,10 +361,10 @@ public final class Economy {
     /**
      * Blocking: stores what every holder has today (active players: account, running deposits and bonds minus the
      * principal of open loans; all team treasuries as one holder, so founding or dissolving a team moves nothing) and
-     * returns the growth of the holders measured on both days, null if there is nothing to compare.
-     * The dates are cast in the SQL: inside UNION ALL an untyped parameter would become text.
+     * returns what the holders measured on both days gained, per player among them and per day; null if there is
+     * nothing to compare. The dates are cast in the SQL: inside UNION ALL an untyped parameter would become text.
      */
-    private static @Nullable Double cohortGrowth(LocalDate day, @Nullable LocalDate previousDay) {
+    private static @Nullable Long cohortGain(LocalDate day, @Nullable LocalDate previousDay) {
         Date today = Date.valueOf(day);
         Database.inTransaction(connection -> {
             Database.update(connection, "DELETE FROM economy_wealth WHERE day = ? OR day < ?", today, Date.valueOf(day.minusDays(WEALTH_KEEP_DAYS)));
@@ -319,16 +374,47 @@ public final class Economy {
         });
         if (previousDay == null) return null;
         long[] sums = Database.queryOne("""
-                SELECT COALESCE(SUM(t.amount), 0), COALESCE(SUM(y.amount), 0), COUNT(*)
+                SELECT COALESCE(SUM(t.amount - y.amount), 0), COUNT(*) FILTER (WHERE t.holder LIKE 'p:%')
                 FROM economy_wealth t JOIN economy_wealth y ON y.holder = t.holder AND y.day = ?
-                WHERE t.day = ?""", row -> new long[]{row.getLong(1), row.getLong(2), row.getLong(3)}, Date.valueOf(previousDay), today);
-        // nobody to compare, or too little money to give a meaningful rate
-        if (sums == null || sums[2] == 0 || sums[1] < MIN_COMPARED_MONEY) return null;
-        return (double) sums[0] / sums[1] - 1.0;
+                WHERE t.day = ?""", row -> new long[]{row.getLong(1), row.getLong(2)}, Date.valueOf(previousDay), today);
+        return perHead(sums, ChronoUnit.DAYS.between(previousDay, day));
     }
 
-    // below this sum (the holders measured on both days) a growth rate is noise
-    private static final long MIN_COMPARED_MONEY = 1_000;
+    // {gain of the holders compared, players among them} over that many days: per player and day; null with nobody to compare
+    private static @Nullable Long perHead(long @Nullable [] sums, long days) {
+        if (sums == null || sums[1] == 0) return null;
+        return Math.round((double) sums[0] / sums[1] / Math.max(1, days));
+    }
+
+    /**
+     * Blocking: the usual gain per player and day, seen from that day: the range of the last USUAL_DAYS measurements
+     * before it (each against the measurement before it) without the best and the worst, null with fewer than
+     * MIN_USUAL_DAYS of them. No mean: one day of a flood would make the ordinary days after it look poor.
+     */
+    private static @Nullable Usual usualGain(LocalDate before) {
+        List<Long> gains = new ArrayList<>(Database.query("""
+                WITH days AS (
+                    SELECT day, LAG(day) OVER (ORDER BY day) AS day_before
+                    FROM (SELECT DISTINCT day FROM economy_wealth WHERE day < ?) measured
+                )
+                SELECT COALESCE(SUM(t.amount - y.amount), 0), COUNT(*) FILTER (WHERE t.holder LIKE 'p:%'), days.day - days.day_before
+                FROM days
+                JOIN economy_wealth t ON t.day = days.day
+                JOIN economy_wealth y ON y.day = days.day_before AND y.holder = t.holder
+                GROUP BY days.day, days.day_before
+                ORDER BY days.day DESC
+                LIMIT ?""", row -> perHead(new long[]{row.getLong(1), row.getLong(2)}, row.getInt(3)), Date.valueOf(before), USUAL_DAYS));
+        gains.removeIf(Objects::isNull);
+        return usual(gains);
+    }
+
+    // the range of these gains without the best and the worst; null with fewer than MIN_USUAL_DAYS
+    static @Nullable Usual usual(List<Long> gains) {
+        if (gains.size() < MIN_USUAL_DAYS) return null;
+        List<Long> sorted = new ArrayList<>(gains);
+        Collections.sort(sorted);
+        return new Usual(sorted.get(1), sorted.get(sorted.size() - 2));
+    }
 
     // what every holder has right now (holder, amount); one parameter: the days a player counts as active
     private static final String HOLDERS = """
@@ -344,55 +430,71 @@ public final class Economy {
             SELECT 't:all', COALESCE(SUM(treasury), 0) FROM teams""";
 
     /**
-     * The controller itself, without database access. growth: of the same holders since the previous measurement, null
-     * if unknown; tradePerPlayer: the shop's net payout of the last 24 hours per active player, raising needs at least
-     * minTradePerPlayer (0: no such condition); founded: the state is founded; treasuryShrank: the treasury's own money
-     * (lent money counted) is lower than at the previous measurement. Only a founded state's treasury under the recovery
-     * line that shrank raises the taxes. maxStep: how far the factor moves at most (a full treasury may add its own
-     * small step down). The note is shown to the players in /staatskasse.
+     * The controller itself, without database access. gain: what the same holders gained since the previous
+     * measurement, per player and day; usual: the usual gain of a day; either null if unknown. More than raiseRatio times
+     * the top of the usual raises the factor by maxStep, less than its bottom divided by raiseRatio lowers it by maxStep,
+     * anything else moves it back towards 1 by at most maxStep. tradePerPlayer: the shop's net payout of the last 24 hours per active player,
+     * any way up needs at least minTradePerPlayer (0: no such condition); young: the season's days of grace, new money
+     * raises nothing. founded: the state is founded; treasuryShrank: the treasury's own money (lent money counted) is
+     * lower than at the previous measurement: only a founded state's treasury under the recovery line that shrank raises
+     * the taxes, a treasury above its target lowers them by its own small step (also below normal). The note is shown
+     * to the players in /staatskasse.
      */
-    static Step nextFactor(@Nullable Snapshot previous, @Nullable Double growth, long tradePerPlayer, int minTradePerPlayer,
-                           boolean founded, boolean treasuryShrank, long treasuryPerPlayer, double targetGrowth, double maxStep,
+    static Step nextFactor(@Nullable Snapshot previous, @Nullable Long gain, @Nullable Usual usual, long tradePerPlayer, int minTradePerPlayer,
+                           boolean founded, boolean treasuryShrank, long treasuryPerPlayer, double raiseRatio, boolean young, double maxStep,
                            int treasuryTarget, double min, double max) {
         if (previous == null) {
             return new Step(clamp(1.0, min, max), "Erste Messung, Steuern normal");
         }
-        if (growth == null) {
-            return new Step(clamp(previous.factor(), min, max), "Noch kein Vergleich mit gestern möglich: Steuern stabil");
-        }
-        double step = clamp(growth - targetGrowth, -maxStep, maxStep);
-        String money = String.format(Locale.GERMANY, "Geld der Spieler %+.1f %% seit gestern (gewünscht %+.1f %%)", growth * 100, targetGrowth * 100);
-        String reason;
-        if (step > 0 && tradePerPlayer < minTradePerPlayer) {
-            // the money grew, but without real trade behind it (e.g. a few sales on the start money): no reason to raise
-            step = 0;
-            reason = money + ", aber wenig Handel (" + amount(tradePerPlayer) + " pro Spieler, zählt ab " + amount(minTradePerPlayer) + ")";
-        } else if (step > 0) {
-            reason = (minTradePerPlayer > 0 ? "Viel Handel" : "Handel") + " (" + amount(tradePerPlayer) + " pro Spieler), " + money;
+        double from = previous.factor();
+        boolean comparable = gain != null && usual != null && usual.high() >= MIN_USUAL_GAIN;
+        boolean more = comparable && gain > usual.raiseAbove(raiseRatio);
+        boolean less = comparable && gain < usual.lowerBelow(raiseRatio);
+        boolean trade = tradePerPlayer >= minTradePerPlayer;
+        // new money raises the taxes: more than usual, with real trade behind it, and not in the season's first days
+        boolean raise = more && trade && !young;
+        String reason = comparable ? "Geld der Spieler " + signed(gain) + " pro Kopf und Tag (üblich " + usual.text() + ")"
+                : "Noch zu wenig zum Vergleichen";
+        String little = "wenig Handel (" + amount(tradePerPlayer) + " pro Spieler, zählt ab " + amount(minTradePerPlayer) + ")";
+
+        double step;
+        // the step is only the way back to normal
+        boolean home = false;
+        if (raise) {
+            step = maxStep;
+            reason = (minTradePerPlayer > 0 ? "Viel Handel" : "Handel") + " (" + amount(tradePerPlayer) + " pro Spieler), " + reason;
+        } else if (less) {
+            step = -maxStep;
         } else {
-            reason = money;
-        }
-        // a full treasury lowers the taxes only while the money is not growing faster than wanted
-        if (treasuryTarget > 0 && treasuryPerPlayer > treasuryTarget && growth <= targetGrowth) {
-            step -= TREASURY_STEP;
-            reason += ", Staatskasse gut gefüllt";
-        } else if (founded && treasuryTarget > 0 && treasuryPerPlayer < treasuryTarget * Bankruptcy.RECOVERED_SHARE) {
-            // a treasury under the recovery line (deposits and bonds counted off) never lowers the taxes; it raises them a
-            // little only while it shrinks: one that grows is in no danger, however many players there are. Not before
-            // the state is founded: at the start of a season the treasury is under the line by nature
-            String line = "Staatskasse unter " + amount(Math.round(treasuryTarget * Bankruptcy.RECOVERED_SHARE)) + " pro Spieler";
-            if (treasuryShrank) {
-                step = Math.min(maxStep, Math.max(step, 0) + TREASURY_STEP);
-                reason += ", " + line + " und schrumpft";
-            } else if (step < 0) {
+            // nothing speaks for another value: back towards normal, a step a day
+            step = clamp(clamp(1.0, min, max) - from, -maxStep, maxStep);
+            if (more) reason += young ? ", zum Saisonstart kein Grund für höhere Steuern" : ", aber " + little;
+            if (step > 0 && !trade) {
+                // no raise without trade, not even the way back up from lowered taxes
                 step = 0;
-                reason += ", " + line;
+                if (!more || young) reason += ", " + little;
             }
+            home = true;
         }
-        double next = clamp(previous.factor() + step, min, max);
-        String direction = next > previous.factor() + 1e-9 ? "Steuern steigen"
-                : next < previous.factor() - 1e-9 ? "Steuern sinken" : "Steuern stabil";
-        return new Step(next, reason + ": " + direction);
+        if (treasuryTarget > 0 && treasuryPerPlayer > treasuryTarget && !raise) {
+            // a full treasury lowers the taxes further, also below normal; not while new money raises them
+            step = Math.min(step, 0) - TREASURY_STEP;
+            reason += ", Staatskasse gut gefüllt";
+            home = false;
+        } else if (founded && treasuryShrank && treasuryTarget > 0 && treasuryPerPlayer < treasuryTarget * Bankruptcy.RECOVERED_SHARE) {
+            // a treasury under the recovery line (deposits and bonds counted off) raises the taxes a little, but only
+            // while it shrinks: one that grows is in no danger, however many players there are. Not before the state is
+            // founded: at the start of a season the treasury is under the line by nature
+            step = Math.min(maxStep, Math.max(step, 0) + TREASURY_STEP);
+            reason += ", Staatskasse unter " + amount(Math.round(treasuryTarget * Bankruptcy.RECOVERED_SHARE)) + " pro Spieler und schrumpft";
+            home = false;
+        }
+        // rounded, so the way back ends at 1 and not a hair beside it
+        double next = Math.round(clamp(from + step, min, max) * 10_000) / 10_000.0;
+        boolean up = next > from + 1e-9;
+        boolean down = next < from - 1e-9;
+        if (home && (up || down)) reason += ", zurück Richtung normal";
+        return new Step(next, reason + ": " + (up ? "Steuern steigen" : down ? "Steuern sinken" : "Steuern stabil"));
     }
 
     private static @Nullable Snapshot latestBefore(LocalDate day) {
@@ -430,6 +532,10 @@ public final class Economy {
 
     private static String amount(long schilling) {
         return String.format(Locale.GERMANY, "%,d", schilling);
+    }
+
+    private static String signed(long schilling) {
+        return (schilling > 0 ? "+" : "") + amount(schilling);
     }
 
     static double clamp(double value, double min, double max) {

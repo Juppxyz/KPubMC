@@ -56,10 +56,16 @@ public final class AdminSettings {
     public static final String TAX_MANUAL_UNTIL = "tax_manual_until";
     public static final double TAX_MANUAL_MIN = 0.3;
     public static final double TAX_MANUAL_MAX = 2.0;
-    // the tax automatic (Economy.nextFactor): the daily money growth it aims at, its largest daily step and the bounds
-    // of the factor; the config's values are the defaults
-    public static final String TAX_TARGET_GROWTH = "tax_target_growth";
-    public static final double TAX_TARGET_GROWTH_MAX = 0.2;
+    // the tax automatic (Economy.nextFactor): from how many times the usual daily gain of the players' money the taxes
+    // rise (they sink under the usual divided by it), the first days of a season in which new money raises nothing, its
+    // largest daily step and the bounds of the factor (the config's values are the defaults of the bounds)
+    public static final String TAX_RAISE_RATIO = "tax_raise_ratio";
+    public static final double TAX_RAISE_RATIO_DEFAULT = 1.5;
+    public static final double TAX_RAISE_RATIO_MIN = 1.1;
+    public static final double TAX_RAISE_RATIO_MAX = 5.0;
+    public static final String TAX_GRACE_DAYS = "tax_grace_days";
+    public static final int TAX_GRACE_DAYS_DEFAULT = 14;
+    public static final int TAX_GRACE_DAYS_MAX = 60;
     public static final String TAX_MAX_STEP = "tax_max_step";
     public static final double TAX_MAX_STEP_DEFAULT = 0.05;
     public static final String TAX_FACTOR_MIN = "tax_factor_min";
@@ -193,9 +199,17 @@ public final class AdminSettings {
         }
     }
 
-    /** The money growth per day the tax automatic aims at (above it the taxes rise, below it they sink). */
-    public static double taxTargetGrowth() {
-        return number(TAX_TARGET_GROWTH, ConfigManager.getManager().getEconomyTargetGrowth(), 0, TAX_TARGET_GROWTH_MAX);
+    /**
+     * The tax automatic's measure of "more than usual": the taxes rise when the players gained more than this many times
+     * the usual gain of a day, and sink when they gained less than the usual divided by it.
+     */
+    public static double taxRaiseRatio() {
+        return number(TAX_RAISE_RATIO, TAX_RAISE_RATIO_DEFAULT, TAX_RAISE_RATIO_MIN, TAX_RAISE_RATIO_MAX);
+    }
+
+    /** The first days of a season in which new money never raises the taxes (everybody earns more day by day then); 0: none. */
+    public static int taxGraceDays() {
+        return (int) number(TAX_GRACE_DAYS, TAX_GRACE_DAYS_DEFAULT, 0, TAX_GRACE_DAYS_MAX);
     }
 
     /** How far the tax factor moves at most in one daily measurement. */
@@ -263,7 +277,14 @@ public final class AdminSettings {
                     + (until == null ? "bis die Admins es ändern" : "bis zur Tagesmessung am " + until)
                     + ". So lange ruht die Steuer-Automatik, danach regelt sie von diesem Wert aus weiter.");
         }
-        if (isSet(TAX_TARGET_GROWTH)) list.add("Steuer-Automatik: gewünschtes Geldwachstum pro Tag " + percent(taxTargetGrowth()) + ".");
+        if (isSet(TAX_RAISE_RATIO)) {
+            list.add("Steuer-Automatik: Die Steuern steigen, wenn die Spieler an einem Tag mehr als das " + decimal(taxRaiseRatio())
+                    + "-Fache des Üblichen dazuverdienen, und sinken unter dem " + decimal(1 / taxRaiseRatio()) + "-Fachen.");
+        }
+        if (isSet(TAX_GRACE_DAYS)) {
+            list.add(taxGraceDays() == 0 ? "Steuer-Automatik: keine Schonfrist zum Saisonstart."
+                    : "Steuer-Automatik: In den ersten " + taxGraceDays() + " Tagen einer Saison hebt neues Geld die Steuern nicht.");
+        }
         if (isSet(TAX_MAX_STEP)) list.add("Steuer-Automatik: größter Schritt des Steuerfaktors pro Tag " + decimal(taxMaxStep()) + ".");
         if (isSet(TAX_FACTOR_MIN) || isSet(TAX_FACTOR_MAX)) {
             list.add("Steuer-Automatik: Steuerfaktor zwischen " + decimal(taxFactorMin()) + " und " + decimal(taxFactorMax()) + ".");
