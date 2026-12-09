@@ -133,6 +133,9 @@ public final class Main extends JavaPlugin {
         PerfCommand perf = new PerfCommand();
         this.getCommand("leistung").setExecutor(perf);
         this.getCommand("leistung").setTabCompleter(perf);
+        RebootCommand reboot = new RebootCommand();
+        this.getCommand("reboot").setExecutor(reboot);
+        this.getCommand("reboot").setTabCompleter(reboot);
         TownCommand town = new TownCommand();
         this.getCommand("dorf").setExecutor(town);
         this.getCommand("dorf").setTabCompleter(town);
@@ -283,6 +286,8 @@ public final class Main extends JavaPlugin {
     public void onDisable() {
         // a running performance measurement ends without a report (its recording is deleted)
         PerfSession.abort();
+        // the restart timer's bar goes with the plugin
+        Reboot.shutdown();
         getServer().getScheduler().cancelTasks(this);
         // the deputies leave with KPubMC (PvpBot is still enabled: it loads first, so it is disabled after us)
         Deputies.shutdown();

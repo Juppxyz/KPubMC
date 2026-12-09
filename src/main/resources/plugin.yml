@@ -84,3 +84,6 @@ commands:
   leistung:
     aliases: [perf]
     usage: /<command> [start|stop|status|berichte]
+  reboot: # admins and the console: the restart timer (utils/Reboot)
+    aliases: [neustart]
+    usage: /<command> [<Dauer>|auto|abbrechen|status]
