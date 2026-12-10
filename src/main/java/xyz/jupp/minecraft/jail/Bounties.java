@@ -14,13 +14,18 @@ import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.database.BankLog;
 import xyz.jupp.minecraft.database.Database;
+import xyz.jupp.minecraft.database.PlayerRepository;
 import xyz.jupp.minecraft.economy.Bank;
+import xyz.jupp.minecraft.economy.Loans;
 import xyz.jupp.minecraft.economy.Treasury;
 import xyz.jupp.minecraft.inventory.MainThread;
 import xyz.jupp.minecraft.utils.Text;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -37,6 +42,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Contracts: money (with a reason) on someone who is NOT wanted. They stay free, are not jailed and no deputy comes for
  * them; killed by a player outside their team, they drop their head like a wanted player, and the Sheriff pays the
  * players' money for it, nothing from the state and no team points. Nobody got it within CONTRACT_DAYS: the money goes back.
+ * <p>
+ * Whoever shows who has money on their head reads {@link #targets}: wanted players and contracts together.
  */
 public final class Bounties {
 
@@ -208,13 +215,46 @@ public final class Bounties {
     }
 
     /** A contract on someone's head (not wanted): who, how much, the newest reason. */
-    public record Contract(UUID target, long amount, @Nullable String reason) {}
+    private record Contract(UUID target, long amount, @Nullable String reason) {}
 
-    /** Blocking: the open contracts, the biggest first. */
-    public static List<Contract> openContracts(int limit) {
+    // blocking: the open contracts, the biggest first
+    private static List<Contract> openContracts(int limit) {
         return Database.query("SELECT wanted_uuid, SUM(amount), (array_agg(reason ORDER BY created_at DESC))[1] FROM bounty_pledges "
                 + "WHERE contract AND bounty_id IS NULL AND paid_at IS NULL AND refunded_at IS NULL "
                 + "GROUP BY wanted_uuid ORDER BY 2 DESC LIMIT ?", row -> new Contract(row.getObject(1, UUID.class), row.getLong(2), row.getString(3)), limit);
+    }
+
+    /**
+     * Someone with money on their head. Wanted by the state: its bounty, the warrant's end (0 = until caught) and what
+     * players put on top. contract: not wanted, only the players' money is on the head, with the newest reason.
+     */
+    public record Target(UUID uuid, long jailEnd, int stateBounty, long pledged, boolean contract, @Nullable String reason) {
+
+        public long total() {
+            return stateBounty + pledged;
+        }
+    }
+
+    /**
+     * Blocking: everyone a hunter gets money for, the one list behind /wanted, the Gesucht board and the Sheriff's menu:
+     * the wanted players (longest remaining time first), then the contracts on players who are not wanted (the biggest
+     * first, at most contractLimit of them).
+     */
+    public static List<Target> targets(int contractLimit) {
+        List<Target> targets = new ArrayList<>();
+        Set<UUID> wanted = new HashSet<>();
+        for (PlayerRepository.PlayerData data : PlayerRepository.getWantedPlayers()) {
+            wanted.add(data.uuid());
+            targets.add(new Target(data.uuid(), data.jailEnd(), Loans.bounty(data.uuid(), data.jailEnd()), pledged(data.uuid()), false, null));
+        }
+        int contracts = 0;
+        // a contract on someone who is wanted meanwhile is skipped (the money counts in their entry above): ask for as many more
+        for (Contract contract : openContracts(contractLimit + wanted.size())) {
+            if (wanted.contains(contract.target())) continue;
+            if (++contracts > contractLimit) break;
+            targets.add(new Target(contract.target(), 0, 0, contract.amount(), true, contract.reason()));
+        }
+        return targets;
     }
 
     // inside the claim's transaction: the players' money on the head to the hunter

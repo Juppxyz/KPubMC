@@ -15,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.database.Database;
-import xyz.jupp.minecraft.database.PlayerRepository;
 import xyz.jupp.minecraft.economy.Loans;
 import xyz.jupp.minecraft.inventory.Items;
 import xyz.jupp.minecraft.inventory.MainThread;
@@ -132,18 +131,12 @@ public final class SheriffView implements InventoryHolder {
     // worker: who is wanted and who has a contract on their head, the bounties, the viewer's own open pledges
     private static State load(UUID viewer) {
         List<Wanted> wanted = new ArrayList<>();
-        for (PlayerRepository.PlayerData data : PlayerRepository.getWantedPlayers()) {
+        // the wanted players first, then the contracts, as many as the menu has places
+        for (Bounties.Target target : Bounties.targets(WANTED_LAST - WANTED_FIRST + 1)) {
             if (wanted.size() > WANTED_LAST - WANTED_FIRST) break;
-            String name = Bukkit.getOfflinePlayer(data.uuid()).getName();
-            wanted.add(new Wanted(data.uuid(), name == null ? "?" : name, data.jailEnd(),
-                    Loans.bounty(data.uuid(), data.jailEnd()), Bounties.pledged(data.uuid()), false, null));
-        }
-        for (Bounties.Contract contract : Bounties.openContracts(WANTED_LAST - WANTED_FIRST + 1)) {
-            if (wanted.size() > WANTED_LAST - WANTED_FIRST) break;
-            // wanted meanwhile: listed above, the money counts there
-            if (wanted.stream().anyMatch(entry -> entry.uuid().equals(contract.target()))) continue;
-            String name = Bukkit.getOfflinePlayer(contract.target()).getName();
-            wanted.add(new Wanted(contract.target(), name == null ? "?" : name, 0, 0, contract.amount(), true, contract.reason()));
+            String name = Bukkit.getOfflinePlayer(target.uuid()).getName();
+            wanted.add(new Wanted(target.uuid(), name == null ? "?" : name, target.jailEnd(), target.stateBounty(), target.pledged(),
+                    target.contract(), target.reason()));
         }
         List<Mine> mine = Database.query("SELECT wanted_uuid, SUM(amount) FROM bounty_pledges WHERE sponsor_uuid = ? "
                         + "AND paid_at IS NULL AND refunded_at IS NULL GROUP BY wanted_uuid ORDER BY 2 DESC LIMIT 10", row -> {
