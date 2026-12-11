@@ -120,6 +120,8 @@ public final class SeasonReset {
      */
     static final List<String> KEEP = List.of(
             "market_items", "market_services", "market_adjustments", "market_meta", "command_log",
+            // the judge's punishments are a log like the commands (the limit "same player once in 7 days" reads it too)
+            "judge_actions",
             "bauamt_templates", "bauamt_builds", "jail_cells", "wanted_board", "death_board", "map_spawn", "map_areas",
             // the villagers still know their regulars in a new season; the model's bill does not start over with it either
             "town_memory", "town_ai_usage",

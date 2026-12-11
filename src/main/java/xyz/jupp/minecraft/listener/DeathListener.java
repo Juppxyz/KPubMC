@@ -26,6 +26,7 @@ import xyz.jupp.minecraft.commands.SpecCommand;
 import xyz.jupp.minecraft.database.PlayerRepository;
 import xyz.jupp.minecraft.items.KeepInventoryItem;
 import xyz.jupp.minecraft.jail.Bounties;
+import xyz.jupp.minecraft.jail.JudgeWarrants;
 import xyz.jupp.minecraft.jail.Deputies;
 import xyz.jupp.minecraft.utils.Bots;
 import xyz.jupp.minecraft.utils.JailHandler;
@@ -130,7 +131,9 @@ public class DeathListener implements Listener {
         // players' money on someone who is not wanted (a contract): the head drops too, nobody is jailed
         boolean contract = !wanted && outsider && Bounties.hasContract(player.getUniqueId());
         UUID bountyID = bounty || contract ? UUID.randomUUID() : null;
-        if (bountyID != null) event.getDrops().add(Bounties.head(bountyID, player, playerTeamID, killer.getName()));
+        // a warrant the judge started: the judge and their team get nothing for it (JudgeWarrants)
+        JudgeWarrants.Warrant judgeWarrant = wanted ? JudgeWarrants.matching(player.getUniqueId(), playerCacheObject.getWantedSince(), wantedEnd) : null;
+        if (bountyID != null) event.getDrops().add(Bounties.head(bountyID, player, playerTeamID, killer.getName(), judgeWarrant));
 
         Tasks.async(() -> {
             try {
@@ -147,7 +150,7 @@ public class DeathListener implements Listener {
             }
 
             if (wanted) {
-                jailWanted(player, killer, bountyID, playerTeamID, killerTeamID, wantedEnd, deputyCatch);
+                jailWanted(player, killer, bountyID, playerTeamID, killerTeamID, wantedEnd, deputyCatch, judgeWarrant);
                 return;
             }
             if (killer == null) return;
@@ -192,17 +195,30 @@ public class DeathListener implements Listener {
     // worker thread: the wanted player goes to jail; with a bounty (bountyID) the head dropped and a hunter caught them;
     // deputyCatch: the sheriff's deputies got them (no head, the money players put on it goes back with warrantServed)
     private static void jailWanted(Player player, Player killer, UUID bountyID, String playerTeamID, String killerTeamID, long wantedEnd,
-                                   boolean deputyCatch) {
+                                   boolean deputyCatch, JudgeWarrants.Warrant judgeWarrant) {
         // jailed first, whatever the database says below
         JailHandler.jailAfterDeath(player, bountyID != null || deputyCatch);
         // the bounty is fixed before the debts behind the warrant count as served (each caps only its own warrant);
         // a failure pays nothing rather than creating money
         int bounty = 0;
+        String judgeNote = null;
         try {
             if (bountyID != null) {
-                bounty = Loans.bounty(player.getUniqueId(), wantedEnd);
+                bounty = Loans.bounty(player.getUniqueId(), wantedEnd, judgeWarrant != null);
+                // a warrant of the judge: nothing from the state for the judge's own circle, and nothing (also no team
+                // points) before the wanted player was on the run for a while (Loans.bounty is 0 then)
+                boolean noPoints = false;
+                if (judgeWarrant != null && JudgeWarrants.ownCircle(judgeWarrant, killer.getUniqueId(), killerTeamID)) {
+                    bounty = 0;
+                    noPoints = true;
+                    judgeNote = "§7Für eine Fahndung des Richters zahlt der Staat weder dem Richter noch seinem Team.";
+                } else if (judgeWarrant != null && bounty == 0) {
+                    noPoints = true;
+                    judgeNote = "§7Der Staat zahlt für eine Fahndung des Richters erst, wenn der Gesuchte "
+                            + JudgeWarrants.WAIT_SECONDS / 60 + " Minuten auf der Flucht war.";
+                }
                 // the money players put on the head goes with it
-                Bounties.record(bountyID, player.getUniqueId(), player.getName(), playerTeamID, killer.getUniqueId(), bounty, false);
+                Bounties.record(bountyID, player.getUniqueId(), player.getName(), playerTeamID, killer.getUniqueId(), bounty, false, noPoints);
                 // the loan part of the bounty becomes debt of the defaulter (garnished like the rest)
                 Loans.chargeBounty(player.getUniqueId(), bounty);
             }
@@ -236,9 +252,11 @@ public class DeathListener implements Listener {
         }
         // catching a wanted enemy is a kill in a war as well
         if (killerTeamID != null && playerTeamID != null) Relations.warKill(killerTeamID, playerTeamID);
+        String note = judgeNote;
         sync(() -> {
             killer.sendMessage(Main.getChatPrefix() + "§aDu hast den gesuchten Spieler §6" + player.getName() + " §agefasst!");
             killer.sendMessage(Main.getChatPrefix() + "§fBring den Kopf zum §9Sheriff§f, dort gibt es das Kopfgeld.");
+            if (note != null) killer.sendMessage(Main.getChatPrefix() + note);
             killer.playSound(killer.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 1);
             player.playSound(player.getLocation(), Sound.BLOCK_DEADBUSH_IDLE, 1, 1);
             player.sendMessage(Main.getChatPrefix() + "§cWenn dich das Gesetz nicht holt, §a" + Main.getCurrencyName() + "e §ctun es.");

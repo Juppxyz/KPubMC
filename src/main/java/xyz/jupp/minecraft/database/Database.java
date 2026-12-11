@@ -720,7 +720,25 @@ public final class Database {
                 output_tokens BIGINT NOT NULL DEFAULT 0,
                 micro_usd     BIGINT NOT NULL DEFAULT 0,
                 PRIMARY KEY (month, provider)
-            )"""
+            )""",
+            // what the judge did with /bestrafung (JudgeWarrants): the log, and what the limits and the bounty rules read
+            """
+            CREATE TABLE IF NOT EXISTS judge_actions (
+                id          BIGSERIAL PRIMARY KEY,
+                judge_uuid  UUID    NOT NULL,
+                judge_name  TEXT    NOT NULL,
+                judge_team  TEXT,
+                action      TEXT    NOT NULL CHECK (action IN ('JAIL', 'WANTED')),
+                target_uuid UUID    NOT NULL,
+                target_name TEXT    NOT NULL,
+                hours       INTEGER,
+                reason      TEXT    NOT NULL,
+                created_ms  BIGINT  NOT NULL,
+                created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+            )""",
+            "CREATE INDEX IF NOT EXISTS judge_actions_target ON judge_actions (target_uuid, created_ms)",
+            // a head without team points: a warrant of the judge caught too early or by the judge's own circle
+            "ALTER TABLE bounties ADD COLUMN IF NOT EXISTS no_points BOOLEAN NOT NULL DEFAULT FALSE"
     );
 
     private static volatile HikariDataSource dataSource;

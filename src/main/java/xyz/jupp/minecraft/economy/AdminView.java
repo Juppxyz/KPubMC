@@ -120,6 +120,9 @@ public final class AdminView implements InventoryHolder {
     private static final int SLOT_TRADER_LABEL = 36;
     private static final int SLOT_FRAMES = 37;
     private static final int SLOT_FARM = 38;
+    // main page: the judge
+    private static final int SLOT_LAW_LABEL = 42;
+    private static final int SLOT_JUDGE = 43;
     // the page of the frames
     private static final int SLOT_MARK = 19;
     private static final int SLOT_ROTATE = 21;
@@ -421,6 +424,14 @@ public final class AdminView implements InventoryHolder {
                 "§7Waren aus automatischen Farmen: jedes", "§7verkaufte Paket drückt den Ankauf zusätzlich,",
                 "§7der Händler ist schneller gesättigt.", "§7Gerade mit Extra-Verfall: §f" + decaying + " Waren", "",
                 "§e» Klick: ansehen und einstellen")));
+
+        inventory.setItem(SLOT_LAW_LABEL, named(Material.BLUE_STAINED_GLASS_PANE, "§9Recht §7▶", List.of()));
+        String judgeName = xyz.jupp.minecraft.jail.Judge.name();
+        inventory.setItem(SLOT_JUDGE, named(Material.IRON_BARS, "§9Richter", List.of(
+                "§7Es gibt immer nur einen Richter. Im Amt ist", "§7er geschützt, teilt keinen Schaden aus und",
+                "§7kann einsperren und kostenlos Fahndungen", "§7starten (das Kopfgeld zahlt der Staat).",
+                "§7Jetzt: §f" + (judgeName == null ? "keiner" : judgeName), "",
+                "§e» Klick: Richter bestimmen")));
 
         inventory.setItem(SLOT_MONITOR_LABEL, named(Material.LIGHT_BLUE_STAINED_GLASS_PANE, "§bÜberblick §7▶", List.of()));
         inventory.setItem(SLOT_PLAYERS, named(Material.PLAYER_HEAD, "§bSpieler online", List.of(
@@ -926,6 +937,10 @@ public final class AdminView implements InventoryHolder {
                     lines.forEach(player::sendMessage);
                 });
             }
+            return;
+        }
+        if (slot == SLOT_JUDGE) {
+            Tasks.sync(() -> xyz.jupp.minecraft.jail.JudgeView.openPicker(player));
             return;
         }
         if (slot == SLOT_FRAMES) {

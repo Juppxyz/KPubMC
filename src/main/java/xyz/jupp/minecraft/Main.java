@@ -142,6 +142,9 @@ public final class Main extends JavaPlugin {
         this.getCommand("sag").setExecutor(new SayCommand());
         this.getCommand("extrablatt").setExecutor(new RumourCommand());
         this.getCommand("ausgeben").setExecutor(new TreatCommand());
+        JudgeCommand judge = new JudgeCommand();
+        this.getCommand("richter").setExecutor(judge);
+        this.getCommand("richter").setTabCompleter(judge);
     }
 
     private void registerListener() {
@@ -180,6 +183,7 @@ public final class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new PrisonListener(), this);
         Bukkit.getPluginManager().registerEvents(new Deputies(), this);
         Bukkit.getPluginManager().registerEvents(new ChatPrompt(), this);
+        Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.jail.JudgeListener(), this);
         Bukkit.getPluginManager().registerEvents(new TownListener(), this);
         Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.items.LightBlocks(), this);
 
@@ -229,6 +233,11 @@ public final class Main extends JavaPlugin {
         Cash.load();
         // the admins' economy switches (/wirtschaft), before anything that reads them
         AdminSettings.load();
+        // the judge (named by the admins) and the judge's warrants, before anybody can join
+        xyz.jupp.minecraft.jail.Judge.load();
+        int judgeWarrants = xyz.jupp.minecraft.jail.JudgeWarrants.load();
+        Logger.console("judge: " + (xyz.jupp.minecraft.jail.Judge.name() == null ? "none" : xyz.jupp.minecraft.jail.Judge.name())
+                + ", " + judgeWarrants + " judge warrants");
         Logger.console("init warps..");
         int warps = WarpCache.getInstance().load();
         int claimedChunks = ChunkCache.getInstance().load();
@@ -285,6 +294,8 @@ public final class Main extends JavaPlugin {
     // so the client is only closed once they are done (bounded, Paper itself waits 5 s for them after onDisable).
     @Override
     public void onDisable() {
+        // the judge in office gets the own inventory back before the server saves the players
+        xyz.jupp.minecraft.jail.Judge.shutdown();
         // a running performance measurement ends without a report (its recording is deleted)
         PerfSession.abort();
         // the restart timer's bar goes with the plugin

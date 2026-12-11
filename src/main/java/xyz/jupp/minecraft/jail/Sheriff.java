@@ -40,12 +40,16 @@ public final class Sheriff {
         String team = CacheHandler.getInstance().getPlayerInCache(player).getTeamID();
         List<Bounties.Head> heads = new ArrayList<>();
         boolean refused = false;
+        boolean judges = false;
         for (ItemStack item : player.getInventory().getContents()) {
             Bounties.Head head = Bounties.read(item);
             if (head == null) continue;
             // the own head and those of the own team pay nothing
             if (head.wanted().equals(uuid) || (team != null && team.equals(head.wantedTeam()))) {
                 refused = true;
+            } else if (head.judgesOwn(uuid, team)) {
+                // a warrant of the judge pays neither the judge nor the judge's team (JudgeWarrants)
+                judges = true;
             } else if (heads.stream().noneMatch(other -> other.id().equals(head.id()))) {
                 heads.add(head);
             }
@@ -53,6 +57,8 @@ public final class Sheriff {
         if (heads.isEmpty()) {
             player.sendMessage(PREFIX + (refused
                     ? "Den Kopf nehme ich von dir nicht an. §7(Für dich selbst und dein Team gibt es kein Kopfgeld.)"
+                    : judges
+                    ? "Den Kopf nehme ich von dir nicht an. §7(Für eine Fahndung des Richters zahle ich weder dem Richter noch seinem Team.)"
                     : "Bring mir den Kopf eines Gesuchten, dann zahle ich das Kopfgeld. §7(Wer gesucht wird: §a/wanted§7)"));
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
             return;
@@ -91,6 +97,12 @@ public final class Sheriff {
         for (Bounties.Claim claim : claims) {
             switch (claim.outcome()) {
                 case PAID -> {
+                    // e.g. a warrant of the judge caught too early: nothing from the state, nothing from players either
+                    if (claim.amount() == 0 && claim.points() == 0) {
+                        player.sendMessage(PREFIX + "Für den Kopf von §c" + claim.wantedName() + " §fgibt es kein Kopfgeld. "
+                                + "§7(Für diesen Fang zahlt der Staat nichts.)");
+                        continue;
+                    }
                     paid = true;
                     player.sendMessage(PREFIX + "Gute Arbeit. Für den Kopf von §c" + claim.wantedName() + "§f: §a+" + Items.format(claim.amount())
                             + " Schilling" + (claim.points() > 0 ? " §fund §a+" + claim.points() + " Team-Punkte" : ""));

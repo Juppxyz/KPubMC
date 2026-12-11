@@ -55,6 +55,8 @@ commands:
   createtpdealer:
   dummy:
   bestrafung:
+  richter: # the judge's office menu (jail/Judge); admins name the judge there or with ernennen/absetzen
+    usage: /<command> [ernennen <Spieler>|absetzen|wer]
   wanted:
   removechunk:
   staatskasse:

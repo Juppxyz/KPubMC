@@ -330,6 +330,13 @@ public final class AdminSettings {
         if (isSet(SOLO_COST)) {
             list.add("Allein loszuziehen (ein Team für einen einzelnen Spieler) kostet " + soloCost() + " Schilling (Gebühr an die Staatskasse).");
         }
+        if (xyz.jupp.minecraft.jail.Judge.current() != null) {
+            list.add("Die Admins haben einen Richter bestimmt. Er kann im Namen des Staates kostenlos Fahndungen starten (höchstens "
+                    + xyz.jupp.minecraft.jail.JudgeWarrants.WANTED_PER_DAY + " in 24 Stunden, gegen denselben Spieler einmal in "
+                    + xyz.jupp.minecraft.jail.JudgeWarrants.REPEAT_DAYS + " Tagen). Das Kopfgeld solcher Fahndungen zahlt die Staatskasse, erst ab "
+                    + xyz.jupp.minecraft.jail.JudgeWarrants.WAIT_SECONDS / 60 + " Minuten Flucht und nie an den Richter oder sein Team; "
+                    + "diese Auszahlungen sind gewollt.");
+        }
         // in the menu's order
         for (String stop : List.of(STOP_SHOP_SELL, STOP_SHOP_BUY, STOP_CHEST_SHOPS, STOP_HONDO, STOP_BAUAMT, STOP_CASH, STOP_CASINO, STOP_TOWN_SHOPS)) {
             if (stopped(stop)) list.add("Notfall-Schalter der Admins aktiv: " + STOP_TEXTS.get(stop));

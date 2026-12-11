@@ -12,11 +12,17 @@ import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.economy.Loans;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.cache.CacheHandler;
+import xyz.jupp.minecraft.cache.PlayerCacheObject;
+import xyz.jupp.minecraft.inventory.MainThread;
 import xyz.jupp.minecraft.jail.Deputies;
 import xyz.jupp.minecraft.jail.JailCells;
+import xyz.jupp.minecraft.jail.Judge;
+import xyz.jupp.minecraft.jail.JudgeWarrants;
 import xyz.jupp.minecraft.jail.WantedBoard;
+import xyz.jupp.minecraft.utils.Bots;
 import xyz.jupp.minecraft.utils.HeadBoard;
 import xyz.jupp.minecraft.utils.JailHandler;
+import xyz.jupp.minecraft.utils.PermissionsUtil;
 import xyz.jupp.minecraft.utils.Tasks;
 
 import java.util.ArrayList;
@@ -29,12 +35,22 @@ public class JailCommand implements CommandExecutor, TabCompleter {
     private static final List<String> SUBCOMMANDS = List.of("jail", "unjail", "wanted", "testgesucht", "zelle", "zellen", "tafel");
     private static final List<String> WANTED_MODES = List.of("on", "off", "toggle");
     private static final List<String> CELL_ACTIONS = List.of("ecke1", "ecke2", "spawn", "löschen");
+    private static final List<String> JUDGE_SUBCOMMANDS = List.of("jail", "wanted");
+    private static final int REASON_MIN = 3;
+    private static final int REASON_MAX = 60;
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender,
                              @NotNull Command command,
                              @NotNull String label,
                              @NotNull String[] args) {
+
+        // the judge (not an admin): only jail and a warrant, only in office (CommandBlockListener lets the command through)
+        if (!sender.isOp() && sender instanceof Player judge && Judge.isJudge(judge)) {
+            if (args.length == 0) sendJudgeHelp(judge, label);
+            else Tasks.sync(() -> handleJudge(judge, label, args));
+            return true;
+        }
 
         if (!sender.isOp()) {
             sender.sendMessage(PREFIX + "§cDafür hast du keine Berechtigung.");
@@ -97,6 +113,153 @@ public class JailCommand implements CommandExecutor, TabCompleter {
             JailHandler.jailPlayer(target, hours, reason);
             Tasks.sync(() -> sender.sendMessage(PREFIX + "§a" + target.getName() + " §fwurde für §e" + hours + "§f Stunde(n) inhaftiert. Grund: §7" + reason));
         });
+    }
+
+    /* the judge's way: JudgeWarrants has the limits and the log */
+
+    private void handleJudge(Player judge, String label, String[] args) {
+        if (!judge.isOnline()) return;
+        if (!Judge.isJudge(judge)) {
+            judge.sendMessage(PREFIX + "§cDafür hast du keine Berechtigung.");
+            return;
+        }
+        if (!Judge.isActive(judge)) {
+            judge.sendMessage(PREFIX + "§fDas geht nur im Richteramt. §7(Antreten mit §f/richter§7)");
+            return;
+        }
+        switch (args[0].toLowerCase(java.util.Locale.ROOT)) {
+            case "jail" -> handleJudgeJail(judge, label, args);
+            case "wanted" -> handleJudgeWanted(judge, label, args);
+            default -> sendJudgeHelp(judge, label);
+        }
+    }
+
+    // /bestrafung jail <Spieler> <Stunden> <Grund...> as the judge
+    private void handleJudgeJail(Player judge, String label, String[] args) {
+        if (args.length < 4) {
+            judge.sendMessage(PREFIX + "§fNutze: §e/" + label + " jail <Spieler> <Stunden> <Grund...>");
+            return;
+        }
+        Player target = judgeTarget(judge, args[1]);
+        if (target == null) return;
+        int hours;
+        try {
+            hours = Integer.parseInt(args[2]);
+        } catch (NumberFormatException e) {
+            hours = -1;
+        }
+        if (hours < 1 || hours > JudgeWarrants.JAIL_MAX_HOURS) {
+            judge.sendMessage(PREFIX + "§cDie Stunden: §f1 bis " + JudgeWarrants.JAIL_MAX_HOURS + "§c.");
+            return;
+        }
+        String reason = judgeReason(judge, args, 3);
+        if (reason == null) return;
+        PlayerCacheObject pco = CacheHandler.getInstance().getPlayerInCache(target);
+        if (pco.isJail()) {
+            judge.sendMessage(PREFIX + "§c" + target.getName() + " sitzt schon im Gefängnis.");
+            return;
+        }
+        // a short jail would end a warrant, as a pardon: who is wanted goes in for the whole sentence of a catch
+        if (pco.isWanted() && hours < JudgeWarrants.JAIL_MAX_HOURS) {
+            judge.sendMessage(PREFIX + "§c" + target.getName() + " wird gesucht: dann nur für die vollen §f" + JudgeWarrants.JAIL_MAX_HOURS
+                    + " Stunden§c. §7(Eine kurze Haft wäre ein Freispruch von der Fahndung.)");
+            return;
+        }
+        if (!JailCells.anyReady()) {
+            judge.sendMessage(PREFIX + "§cEs gibt noch keine fertige Zelle. §7(Die richten die Admins ein.)");
+            return;
+        }
+        String team = CacheHandler.getInstance().getPlayerInCache(judge).getTeamID();
+        int sentence = hours;
+        Tasks.async(() -> {
+            JailHandler.jailPlayer(target, sentence, "Richter " + judge.getName() + ": " + reason);
+            JudgeWarrants.jailed(judge, team, target, sentence, reason);
+            MainThread.run(() -> judge.sendMessage(PREFIX + "§a" + target.getName() + " §fsitzt jetzt §e" + sentence
+                    + "§f Stunde(n) im Gefängnis. §7Grund: " + reason));
+        });
+    }
+
+    // /bestrafung wanted <Spieler> [on] <Grund...> as the judge: until caught, the state pays the bounty
+    private void handleJudgeWanted(Player judge, String label, String[] args) {
+        int from = args.length > 2 && args[2].equalsIgnoreCase("on") ? 3 : 2;
+        if (args.length > 2 && (args[2].equalsIgnoreCase("off") || args[2].equalsIgnoreCase("toggle"))) {
+            judge.sendMessage(PREFIX + "§cEine Fahndung beenden können nur die Admins.");
+            return;
+        }
+        if (args.length <= from) {
+            judge.sendMessage(PREFIX + "§fNutze: §e/" + label + " wanted <Spieler> <Grund...>");
+            return;
+        }
+        Player target = judgeTarget(judge, args[1]);
+        if (target == null) return;
+        String reason = judgeReason(judge, args, from);
+        if (reason == null) return;
+        PlayerCacheObject pco = CacheHandler.getInstance().getPlayerInCache(target);
+        if (pco.isJail()) {
+            judge.sendMessage(PREFIX + "§c" + target.getName() + " sitzt im Gefängnis.");
+            return;
+        }
+        if (pco.isWanted()) {
+            judge.sendMessage(PREFIX + "§c" + target.getName() + " wird schon gesucht.");
+            return;
+        }
+        String team = CacheHandler.getInstance().getPlayerInCache(judge).getTeamID();
+        Tasks.async(() -> {
+            JudgeWarrants.Result result;
+            try {
+                result = JudgeWarrants.want(judge, team, target, reason);
+            } catch (RuntimeException e) {
+                Main.getInstance().getSLF4JLogger().error("Judge warrant of {} on {} failed", judge.getName(), target.getName(), e);
+                result = null;
+            }
+            JudgeWarrants.Result done = result;
+            MainThread.run(() -> judge.sendMessage(PREFIX + (done == null ? "§cDas ging gerade nicht, versuch es gleich noch einmal." : switch (done.outcome()) {
+                case OK -> "§aFahndung gestartet: §e" + target.getName() + " §fwird bis zur Festnahme gesucht. §7(Heute "
+                        + done.usedToday() + " von " + JudgeWarrants.WANTED_PER_DAY + "; das Kopfgeld zahlt der Staat, ab "
+                        + JudgeWarrants.WAIT_SECONDS / 60 + " Minuten Flucht, nie an dich oder dein Team.)";
+                case LIMIT -> "§cDu hast schon " + JudgeWarrants.WANTED_PER_DAY + " Fahndungen in 24 Stunden gestartet. §7(Höchstens "
+                        + JudgeWarrants.WANTED_PER_DAY + ".)";
+                case REPEAT -> "§cGegen " + target.getName() + " lief in den letzten " + JudgeWarrants.REPEAT_DAYS
+                        + " Tagen schon eine Fahndung des Richters.";
+                case BUSY -> "§c" + target.getName() + " wird gerade schon gesucht oder sitzt im Gefängnis.";
+            })));
+        });
+    }
+
+    // online, a person, not the judge, no admin
+    private static @Nullable Player judgeTarget(Player judge, String name) {
+        Player target = Bukkit.getPlayerExact(name);
+        if (target == null || Bots.isBot(target)) {
+            judge.sendMessage(PREFIX + "§cSpieler nicht gefunden oder nicht online.");
+            return null;
+        }
+        if (target.equals(judge)) {
+            judge.sendMessage(PREFIX + "§cGegen dich selbst geht das nicht.");
+            return null;
+        }
+        if (PermissionsUtil.isPlayerAdmin(target)) {
+            judge.sendMessage(PREFIX + "§cGegen Admins hat der Richter keine Befugnis.");
+            return null;
+        }
+        return target;
+    }
+
+    private static @Nullable String judgeReason(Player judge, String[] args, int from) {
+        String reason = String.join(" ", Arrays.copyOfRange(args, from, args.length)).trim();
+        if (reason.length() < REASON_MIN || reason.length() > REASON_MAX) {
+            judge.sendMessage(PREFIX + "§cDer Grund braucht " + REASON_MIN + " bis " + REASON_MAX + " Zeichen.");
+            return null;
+        }
+        return reason;
+    }
+
+    private static void sendJudgeHelp(CommandSender sender, String label) {
+        sender.sendMessage("§8§m------------§r §9Richter §8§m------------");
+        sender.sendMessage("§e/" + label + " jail <Spieler> <Stunden> <Grund...> §7- ins Gefängnis, 1 bis " + JudgeWarrants.JAIL_MAX_HOURS + " Stunden");
+        sender.sendMessage("§e/" + label + " wanted <Spieler> <Grund...> §7- Fahndung bis zur Festnahme, kostenlos (höchstens "
+                + JudgeWarrants.WANTED_PER_DAY + " am Tag)");
+        sender.sendMessage("§7Nur im Richteramt (§f/richter§7), nicht gegen dich selbst und keine Admins.");
+        sender.sendMessage("§8§m--------------------------------------");
     }
 
     // /bestrafung unjail <Spieler>
@@ -289,8 +452,20 @@ public class JailCommand implements CommandExecutor, TabCompleter {
                                                 @NotNull Command command,
                                                 @NotNull String alias,
                                                 @NotNull String[] args) {
-        // admins only: the cells and the commands are nobody else's business
-        if (sender instanceof Player player && !xyz.jupp.minecraft.utils.PermissionsUtil.isPlayerAdmin(player)) return List.of();
+        // admins only: the cells and the commands are nobody else's business; the judge sees the two powers
+        if (sender instanceof Player player && !PermissionsUtil.isPlayerAdmin(player)) {
+            if (!Judge.isJudge(player)) return List.of();
+            if (args.length == 1) return startingWith(JUDGE_SUBCOMMANDS, args[0]);
+            if (args.length == 2 && JUDGE_SUBCOMMANDS.contains(args[0].toLowerCase(java.util.Locale.ROOT))) {
+                List<String> names = new ArrayList<>();
+                for (Player p : Bukkit.getOnlinePlayers()) {
+                    if (p != player && !Bots.isBot(p) && !PermissionsUtil.isPlayerAdmin(p)
+                            && p.getName().toLowerCase().startsWith(args[1].toLowerCase())) names.add(p.getName());
+                }
+                return names;
+            }
+            return List.of();
+        }
 
         if (args.length == 1) {
             return startingWith(SUBCOMMANDS, args[0]);

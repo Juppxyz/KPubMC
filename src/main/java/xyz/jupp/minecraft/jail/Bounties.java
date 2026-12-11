@@ -92,12 +92,27 @@ public final class Bounties {
     private static final NamespacedKey ID = new NamespacedKey(Main.getInstance(), "bounty");
     private static final NamespacedKey WANTED = new NamespacedKey(Main.getInstance(), "bounty_wanted");
     private static final NamespacedKey TEAM = new NamespacedKey(Main.getInstance(), "bounty_team");
+    // a warrant of the judge: the judge and their team get nothing for this head (JudgeWarrants)
+    private static final NamespacedKey JUDGE = new NamespacedKey(Main.getInstance(), "bounty_judge");
+    private static final NamespacedKey JUDGE_TEAM = new NamespacedKey(Main.getInstance(), "bounty_judge_team");
 
-    /** What a head says about its bounty, read from the item. */
-    public record Head(UUID id, UUID wanted, @Nullable String wantedTeam) {}
+    /** What a head says about its bounty, read from the item; judge: who started the warrant if it was the judge. */
+    public record Head(UUID id, UUID wanted, @Nullable String wantedTeam, @Nullable UUID judge, @Nullable String judgeTeam) {
+
+        /** The judge or the judge's team would be paid for a warrant of the judge. */
+        public boolean judgesOwn(@NotNull UUID player, @Nullable String team) {
+            return judge != null && (judge.equals(player) || (team != null && team.equals(judgeTeam)));
+        }
+    }
 
     /** Main thread: the head of the wanted player; the bounty itself is written by {@link #record}. */
     public static ItemStack head(@NotNull UUID id, @NotNull Player wanted, @Nullable String wantedTeam, @NotNull String hunter) {
+        return head(id, wanted, wantedTeam, hunter, null);
+    }
+
+    /** The same for a warrant of the judge (judge null: any other warrant or a contract). */
+    public static ItemStack head(@NotNull UUID id, @NotNull Player wanted, @Nullable String wantedTeam, @NotNull String hunter,
+                                 @Nullable JudgeWarrants.Warrant judge) {
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
         meta.setOwningPlayer(wanted);
@@ -110,6 +125,10 @@ public final class Bounties {
         data.set(ID, PersistentDataType.STRING, id.toString());
         data.set(WANTED, PersistentDataType.STRING, wanted.getUniqueId().toString());
         if (wantedTeam != null) data.set(TEAM, PersistentDataType.STRING, wantedTeam);
+        if (judge != null) {
+            data.set(JUDGE, PersistentDataType.STRING, judge.judge().toString());
+            if (judge.judgeTeam() != null) data.set(JUDGE_TEAM, PersistentDataType.STRING, judge.judgeTeam());
+        }
         head.setItemMeta(meta);
         return head;
     }
@@ -123,7 +142,9 @@ public final class Bounties {
         String wanted = data.get(WANTED, PersistentDataType.STRING);
         if (id == null || wanted == null) return null;
         try {
-            return new Head(UUID.fromString(id), UUID.fromString(wanted), data.get(TEAM, PersistentDataType.STRING));
+            String judge = data.get(JUDGE, PersistentDataType.STRING);
+            return new Head(UUID.fromString(id), UUID.fromString(wanted), data.get(TEAM, PersistentDataType.STRING),
+                    judge == null ? null : UUID.fromString(judge), data.get(JUDGE_TEAM, PersistentDataType.STRING));
         } catch (IllegalArgumentException e) {
             return null;
         }
@@ -135,9 +156,16 @@ public final class Bounties {
      */
     public static void record(@NotNull UUID id, @NotNull UUID wanted, @NotNull String wantedName, @Nullable String wantedTeam,
                               @NotNull UUID hunter, int amount, boolean contract) {
+        record(id, wanted, wantedName, wantedTeam, hunter, amount, contract, false);
+    }
+
+    /** noPoints: the head brings no team points (a warrant of the judge caught too early or by the judge's circle). */
+    public static void record(@NotNull UUID id, @NotNull UUID wanted, @NotNull String wantedName, @Nullable String wantedTeam,
+                              @NotNull UUID hunter, int amount, boolean contract, boolean noPoints) {
         Database.inTransaction(connection -> {
-            Database.update(connection, "INSERT INTO bounties (id, wanted_uuid, wanted_name, wanted_team, hunter_uuid, amount, contract) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    id, wanted, wantedName, wantedTeam, hunter, amount, contract);
+            Database.update(connection, "INSERT INTO bounties (id, wanted_uuid, wanted_name, wanted_team, hunter_uuid, amount, contract, no_points) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    id, wanted, wantedName, wantedTeam, hunter, amount, contract, noPoints);
             Database.update(connection, "UPDATE bounty_pledges SET bounty_id = ? "
                     + "WHERE wanted_uuid = ? AND bounty_id IS NULL AND paid_at IS NULL AND refunded_at IS NULL", id, wanted);
             return null;
@@ -337,12 +365,12 @@ public final class Bounties {
 
     /** Worker: pays the bounty of a head to the player (and TEAM_POINTS to their team), once. */
     public static Claim claim(@NotNull UUID id, @NotNull UUID player, @Nullable String team) {
-        record Row(int amount, String name, boolean claimed, boolean contract) {}
+        record Row(int amount, String name, boolean claimed, boolean contract, boolean noPoints) {}
         Claim claim = Database.inTransaction(connection -> {
             // the same lock as every other payout of the treasury: two of them never spend the same money
             Database.queryOne(connection, "SELECT pg_advisory_xact_lock(?)", result -> 1, Bank.INTEREST_LOCK);
-            Row row = Database.queryOne(connection, "SELECT amount, wanted_name, claimed_at IS NOT NULL, contract FROM bounties WHERE id = ? FOR UPDATE",
-                    result -> new Row(result.getInt(1), result.getString(2), result.getBoolean(3), result.getBoolean(4)), id);
+            Row row = Database.queryOne(connection, "SELECT amount, wanted_name, claimed_at IS NOT NULL, contract, no_points FROM bounties WHERE id = ? FOR UPDATE",
+                    result -> new Row(result.getInt(1), result.getString(2), result.getBoolean(3), result.getBoolean(4), result.getBoolean(5)), id);
             if (row == null) return new Claim(id, Outcome.UNKNOWN, null, 0, 0, 0, 0);
             if (row.claimed()) return new Claim(id, Outcome.ALREADY_PAID, row.name(), 0, 0, 0, 0);
             // the money players put on this head, locked so a refund at the same moment cannot pay it out twice
@@ -368,8 +396,9 @@ public final class Bounties {
                 Treasury.withdraw(connection, Treasury.Source.BOUNTY, row.amount(), player);
                 BankLog.add(connection, player, BankLog.BOUNTY, row.amount(), row.name());
             }
-            // a contract pays only the players' money: points for it could be farmed with a friend for the fee
-            int points = !row.contract() && team != null && Database.update(connection, "UPDATE teams SET points = points + ? WHERE team_id = ?", TEAM_POINTS, team) > 0
+            // a contract pays only the players' money: points for it could be farmed with a friend for the fee (the
+            // same for a warrant of the judge caught too early or by the judge's own circle)
+            int points = !row.contract() && !row.noPoints() && team != null && Database.update(connection, "UPDATE teams SET points = points + ? WHERE team_id = ?", TEAM_POINTS, team) > 0
                     ? TEAM_POINTS : 0;
             return new Claim(id, Outcome.PAID, row.name(), (int) Math.min(Integer.MAX_VALUE, total), points, row.amount(), 0);
         });

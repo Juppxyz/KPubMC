@@ -10,6 +10,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.database.CommandLogRepository;
+import xyz.jupp.minecraft.jail.Judge;
 import xyz.jupp.minecraft.utils.JailHandler;
 import xyz.jupp.minecraft.utils.PermissionsUtil;
 import xyz.jupp.minecraft.utils.Tasks;
@@ -46,6 +47,8 @@ public class CommandBlockListener implements Listener {
                 || isTownTalk(command)
                 // the button under a keeper's words names the keeper
                 || command.equals("/ausgeben") || command.equals("/spendieren")
+                // the judge's menu: everybody may ask, JudgeCommand refuses who is not the judge
+                || command.equals("/richter")
                 || msg.startsWith("/team")
                 || msg.startsWith("/msg")
                 || msg.startsWith("/head")
@@ -73,6 +76,9 @@ public class CommandBlockListener implements Listener {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
             return;
         }
+
+        // the judge's two powers (JailCommand checks the office and the rest)
+        if (Judge.isJudge(player) && msg.split(" ", 2)[0].equalsIgnoreCase("/bestrafung")) return;
 
         if (!isAllowedForNormalPlayer(msg)) {
             event.setCancelled(true);

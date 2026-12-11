@@ -224,8 +224,24 @@ public final class Loans {
      * it started (see {@link #warrantServed}). Blocking.
      */
     public static int bounty(@NotNull UUID player, long wantedEnd) {
-        Integer seconds = Database.queryOne("SELECT wanted_seconds FROM players WHERE uuid = ?", row -> row.getInt(1), player);
-        int base = (int) Math.min(BOUNTY_MAX, BOUNTY_START + (long) BOUNTY_PER_HOUR * ((seconds == null ? 0 : seconds) / 3600));
+        return bounty(player, wantedEnd, false);
+    }
+
+    /**
+     * judgeWarrant: the caller knows the warrant is the judge's (after a catch the row no longer says when the warrant
+     * started, the jail cleared it).
+     */
+    public static int bounty(@NotNull UUID player, long wantedEnd, boolean judgeWarrant) {
+        record Run(int seconds, long since) {}
+        Run run = Database.queryOne("SELECT wanted_seconds, wanted_since FROM players WHERE uuid = ?", row -> {
+            java.sql.Timestamp since = row.getTimestamp(2);
+            return new Run(row.getInt(1), since == null ? 0 : since.getTime());
+        }, player);
+        int seconds = run == null ? 0 : run.seconds();
+        // a warrant of the judge: the state pays only once the player was on the run for a while (JudgeWarrants)
+        if (seconds < xyz.jupp.minecraft.jail.JudgeWarrants.WAIT_SECONDS && (judgeWarrant
+                || (run != null && xyz.jupp.minecraft.jail.JudgeWarrants.matching(player, run.since(), wantedEnd) != null))) return 0;
+        int base = (int) Math.min(BOUNTY_MAX, BOUNTY_START + (long) BOUNTY_PER_HOUR * (seconds / 3600));
         boolean defaulted = wantedEnd == 0 && defaultUnserved(player);
         Loan loan = defaulted ? current(player) : null;
         int fines = wantedEnd == 0 ? Bauamt.wantedBill(player) : 0;

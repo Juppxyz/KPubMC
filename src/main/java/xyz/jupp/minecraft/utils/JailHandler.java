@@ -13,6 +13,7 @@ import xyz.jupp.minecraft.cache.PlayerCacheObject;
 import xyz.jupp.minecraft.cache.TeamCacheObject;
 import xyz.jupp.minecraft.database.PlayerRepository;
 import xyz.jupp.minecraft.jail.JailCells;
+import xyz.jupp.minecraft.jail.Judge;
 import xyz.jupp.minecraft.team.Relations;
 
 import java.util.Set;
@@ -177,14 +178,18 @@ public final class JailHandler {
         Logger.console("Wanted-Broadcast: " + name + " - " + reason);
     }
 
-    // team name plus the jail/wanted prefix, every name refresh has to go through here or the prefix is lost
+    // team name plus the jail/wanted prefix (or the judge's R), every name refresh has to go through here or the prefix is lost
     public static void refreshPlayerName(@NotNull Player player, @NotNull PlayerCacheObject pco) {
         onMainThread(() -> {
+            // a judge who is jailed or wanted is out of office at once (the end refreshes the name again)
+            if ((pco.isJail() || pco.isWanted()) && Judge.isActive(player) && Judge.end(player, Judge.End.LAW)) return;
             String finalName = teamFormattedName(player, pco);
             if (pco.isJail()) {
                 finalName = Main.getInJailPrefix() + finalName;
             } else if (pco.isWanted()) {
                 finalName = Main.getIsWantedPrefix() + finalName;
+            } else {
+                finalName = Judge.prefix(player) + finalName;
             }
 
             player.playerListName(Text.listName(finalName, player.getName()));
