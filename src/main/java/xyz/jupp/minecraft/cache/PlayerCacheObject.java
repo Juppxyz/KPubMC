@@ -140,11 +140,11 @@ public class PlayerCacheObject {
 
 
 
-    // jail for the given hours in the cell (null: none set up yet); caught: a bounty hunter got them, no escape
-    public void setJail(int hours, @Nullable Integer cell, boolean caught) {
+    // jail for the given minutes in the cell (null: none set up yet); caught: a bounty hunter got them, no escape
+    public void setJail(int minutes, @Nullable Integer cell, boolean caught) {
         this.jail = true;
         long now = System.currentTimeMillis();
-        long futureMillis = now + (hours * 60L * 60L * 1000L);
+        long futureMillis = now + (minutes * 60L * 1000L);
         this.jailEnd = futureMillis;
         this.jailCell = cell;
         this.caught = caught;

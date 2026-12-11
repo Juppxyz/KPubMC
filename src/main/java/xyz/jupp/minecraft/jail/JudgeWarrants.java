@@ -109,16 +109,17 @@ public final class JudgeWarrants {
     }
 
     /** Worker: the judge put the target in jail (JailHandler.jailPlayer did it), logged. */
-    public static void jailed(@NotNull Player judge, @Nullable String judgeTeam, @NotNull Player target, int hours, @NotNull String reason) {
-        log(judge, judgeTeam, "JAIL", target, hours, reason, System.currentTimeMillis());
-        Logger.console("Richter " + judge.getName() + ": " + target.getName() + " für " + hours + "h ins Gefängnis. Grund: " + reason);
+    public static void jailed(@NotNull Player judge, @Nullable String judgeTeam, @NotNull Player target, int minutes, @NotNull String reason) {
+        log(judge, judgeTeam, "JAIL", target, minutes, reason, System.currentTimeMillis());
+        Logger.console("Richter " + judge.getName() + ": " + target.getName() + " für " + minutes + " min ins Gefängnis. Grund: " + reason);
     }
 
-    private static void log(Player judge, @Nullable String judgeTeam, String action, Player target, @Nullable Integer hours, String reason, long at) {
+    // the jail time goes into minutes (since jails start at one minute); hours stays empty, older rows have it
+    private static void log(Player judge, @Nullable String judgeTeam, String action, Player target, @Nullable Integer minutes, String reason, long at) {
         try {
-            Database.update("INSERT INTO judge_actions (judge_uuid, judge_name, judge_team, action, target_uuid, target_name, hours, reason, created_ms) "
+            Database.update("INSERT INTO judge_actions (judge_uuid, judge_name, judge_team, action, target_uuid, target_name, minutes, reason, created_ms) "
                             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    judge.getUniqueId(), judge.getName(), judgeTeam, action, target.getUniqueId(), target.getName(), hours, reason, at);
+                    judge.getUniqueId(), judge.getName(), judgeTeam, action, target.getUniqueId(), target.getName(), minutes, reason, at);
         } catch (RuntimeException e) {
             // the punishment stands, the console line above still names it
             Main.getInstance().getSLF4JLogger().error("Judge action {} of {} on {} could not be logged", action, judge.getName(), target.getName(), e);

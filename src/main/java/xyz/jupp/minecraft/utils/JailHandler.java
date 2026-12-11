@@ -29,6 +29,10 @@ public final class JailHandler {
 
     // a wanted player who dies goes to jail for this long
     public static final int DEATH_SENTENCE_HOURS = 72;
+    // no jail by an admin or the judge is shorter
+    public static final int MIN_JAIL_MINUTES = 1;
+    // a jail without end (admins: "unbegrenzt"), over until an admin lets the prisoner out; about 4000 years
+    public static final int FOREVER_MINUTES = Integer.MAX_VALUE;
 
     private static final Set<UUID> wantedPlayers = ConcurrentHashMap.newKeySet();
 
@@ -297,14 +301,20 @@ public final class JailHandler {
     }
 
 
-    public static void jailPlayer(@NotNull Player player, int hours, @NotNull String reason) {
+    /** "10 Minuten", "1 Stunde 30 Minuten", or "unbegrenzt" for FOREVER_MINUTES. */
+    public static @NotNull String sentence(int minutes) {
+        return minutes == FOREVER_MINUTES ? "unbegrenzt" : Reboot.phrase(minutes * 60L);
+    }
+
+    /** Jail for the given minutes (at least MIN_JAIL_MINUTES, the commands check that; FOREVER_MINUTES: no end). */
+    public static void jailPlayer(@NotNull Player player, int minutes, @NotNull String reason) {
         PlayerCacheObject pco = cache(player);
         boolean wasWanted = pco.isWanted();
         pendingPlayers.add(player.getUniqueId());
         wantedPlayers.remove(player.getUniqueId());
 
         changeJailState(player, () -> {
-            pco.setJail(hours, JailCells.pickCell(), false);
+            pco.setJail(minutes, JailCells.pickCell(), false);
             pco.setWanted(false);
             // a wanted player jailed by an admin: once the jail is written, the debts behind the warrant cap no later
             // bounty and the money players put on the head goes back (as after a catch)
@@ -321,11 +331,12 @@ public final class JailHandler {
             Location cell = cellSpawn(pco);
             if (cell != null) teleportToCell(player, cell);
             player.sendMessage(Main.getChatPrefix()
-                    + "§cDu wurdest für §e" + hours + "§c Stunde(n) inhaftiert. Grund: §f" + reason);
+                    + (minutes == FOREVER_MINUTES ? "§cDu wurdest §eauf unbestimmte Zeit§c inhaftiert. Grund: §f"
+                    : "§cDu wurdest für §e" + sentence(minutes) + "§c inhaftiert. Grund: §f") + reason);
             refreshPlayerName(player, pco);
         });
 
-        Logger.console("Jail: " + player.getName() + " für " + hours + "h. Grund: " + reason);
+        Logger.console("Jail: " + player.getName() + " für " + (minutes == FOREVER_MINUTES ? "unbegrenzt" : minutes + " min") + ". Grund: " + reason);
     }
 
     /**
@@ -338,7 +349,7 @@ public final class JailHandler {
         // pending until written: a move in between (respawned already) is no escape
         pendingPlayers.add(player.getUniqueId());
         changeJailState(player, () -> {
-            pco.setJail(DEATH_SENTENCE_HOURS, JailCells.pickCell(), caught);
+            pco.setJail(DEATH_SENTENCE_HOURS * 60, JailCells.pickCell(), caught);
             pco.setWanted(false);
             return true;
         }, () -> {

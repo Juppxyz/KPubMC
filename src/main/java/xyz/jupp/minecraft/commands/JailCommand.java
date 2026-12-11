@@ -32,10 +32,14 @@ import java.util.List;
 public class JailCommand implements CommandExecutor, TabCompleter {
 
     private static final String PREFIX = Main.getChatPrefix();
-    private static final List<String> SUBCOMMANDS = List.of("jail", "unjail", "wanted", "testgesucht", "zelle", "zellen", "tafel");
+    private static final List<String> SUBCOMMANDS = List.of("jail", "unjail", "frei", "wanted", "testgesucht", "zelle", "zellen", "tafel");
     private static final List<String> WANTED_MODES = List.of("on", "off", "toggle");
     private static final List<String> CELL_ACTIONS = List.of("ecke1", "ecke2", "spawn", "löschen");
     private static final List<String> JUDGE_SUBCOMMANDS = List.of("jail", "wanted");
+    private static final List<String> JAIL_TIMES = List.of("1min", "10min", "30min", "1h", "24h", "72h");
+    private static final List<String> JAIL_TIMES_ADMIN = List.of("1min", "10min", "30min", "1h", "24h", "72h", "unbegrenzt");
+    // the words for a jail without end (admins only)
+    private static final List<String> FOREVER_WORDS = List.of("unbegrenzt", "unendlich", "ewig", "perma");
     private static final int REASON_MIN = 3;
     private static final int REASON_MAX = 60;
 
@@ -44,6 +48,13 @@ public class JailCommand implements CommandExecutor, TabCompleter {
                              @NotNull Command command,
                              @NotNull String label,
                              @NotNull String[] args) {
+
+        // admins can be punished like anyone, and let themselves out (also the admins of the list who are no op)
+        if (sender instanceof Player self && args.length > 0 && args[0].equalsIgnoreCase("frei")
+                && PermissionsUtil.isPlayerAdmin(self)) {
+            Tasks.sync(() -> handleFree(self));
+            return true;
+        }
 
         // the judge (not an admin): only jail and a warrant, only in office (CommandBlockListener lets the command through)
         if (!sender.isOp() && sender instanceof Player judge && Judge.isJudge(judge)) {
@@ -79,10 +90,10 @@ public class JailCommand implements CommandExecutor, TabCompleter {
         return false;
     }
 
-    // /bestrafung jail <Spieler> <Stunden> <Grund...>
+    // /bestrafung jail <Spieler> <Dauer|unbegrenzt> <Grund...>
     private void handleJail(CommandSender sender, String label, String[] args) {
         if (args.length < 4) {
-            sender.sendMessage(PREFIX + "§fNutze: §e/" + label + " jail <Spieler> <Stunden> <Grund...>");
+            sender.sendMessage(PREFIX + "§fNutze: §e/" + label + " jail <Spieler> <Dauer> <Grund...> §7(z. B. §f10min§7, §f1h30m§7, §funbegrenzt§7; eine Zahl allein sind Stunden)");
             return;
         }
 
@@ -92,17 +103,17 @@ public class JailCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        int hours;
-        try {
-            hours = Integer.parseInt(args[2]);
-            if (hours <= 0) {
-                sender.sendMessage(PREFIX + "§cDie Stundenanzahl muss > 0 sein.");
-                return;
-            }
-        } catch (NumberFormatException e) {
-            sender.sendMessage(PREFIX + "§cUngültige Stundenanzahl: §f" + args[2]);
+        long typed = FOREVER_WORDS.contains(args[2].toLowerCase(java.util.Locale.ROOT)) ? JailHandler.FOREVER_MINUTES : jailMinutes(args[2]);
+        if (typed < 0) {
+            sender.sendMessage(PREFIX + "§cUngültige Dauer: §f" + args[2] + " §7(z. B. §f10min§7, §f2h§7, §f1h30m§7, §funbegrenzt§7; eine Zahl allein sind Stunden)");
             return;
         }
+        if (typed < JailHandler.MIN_JAIL_MINUTES) {
+            sender.sendMessage(PREFIX + "§cDie Haft dauert mindestens §f" + JailHandler.MIN_JAIL_MINUTES + " Minute§c.");
+            return;
+        }
+        // no upper end: the largest time one can type (999999h) still fits the minutes
+        int minutes = (int) Math.min(typed, JailHandler.FOREVER_MINUTES);
 
         String reason = String.join(" ", Arrays.copyOfRange(args, 3, args.length));
         if (!JailCells.anyReady()) {
@@ -110,8 +121,10 @@ public class JailCommand implements CommandExecutor, TabCompleter {
         }
 
         Tasks.async(() -> {
-            JailHandler.jailPlayer(target, hours, reason);
-            Tasks.sync(() -> sender.sendMessage(PREFIX + "§a" + target.getName() + " §fwurde für §e" + hours + "§f Stunde(n) inhaftiert. Grund: §7" + reason));
+            JailHandler.jailPlayer(target, minutes, reason);
+            Tasks.sync(() -> sender.sendMessage(PREFIX + "§a" + target.getName() + (minutes == JailHandler.FOREVER_MINUTES
+                    ? " §fwurde §eauf unbestimmte Zeit§f inhaftiert (bis zum §e/" + label + " unjail§f). Grund: §7"
+                    : " §fwurde für §e" + JailHandler.sentence(minutes) + "§f inhaftiert. Grund: §7") + reason));
         });
     }
 
@@ -134,22 +147,18 @@ public class JailCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    // /bestrafung jail <Spieler> <Stunden> <Grund...> as the judge
+    // /bestrafung jail <Spieler> <Dauer> <Grund...> as the judge
     private void handleJudgeJail(Player judge, String label, String[] args) {
         if (args.length < 4) {
-            judge.sendMessage(PREFIX + "§fNutze: §e/" + label + " jail <Spieler> <Stunden> <Grund...>");
+            judge.sendMessage(PREFIX + "§fNutze: §e/" + label + " jail <Spieler> <Dauer> <Grund...> §7(z. B. §f10min§7, §f1h30m§7; eine Zahl allein sind Stunden)");
             return;
         }
         Player target = judgeTarget(judge, args[1]);
         if (target == null) return;
-        int hours;
-        try {
-            hours = Integer.parseInt(args[2]);
-        } catch (NumberFormatException e) {
-            hours = -1;
-        }
-        if (hours < 1 || hours > JudgeWarrants.JAIL_MAX_HOURS) {
-            judge.sendMessage(PREFIX + "§cDie Stunden: §f1 bis " + JudgeWarrants.JAIL_MAX_HOURS + "§c.");
+        long minutes = jailMinutes(args[2]);
+        if (minutes < JailHandler.MIN_JAIL_MINUTES || minutes > JudgeWarrants.JAIL_MAX_HOURS * 60L) {
+            judge.sendMessage(PREFIX + "§cDie Dauer: §f" + JailHandler.MIN_JAIL_MINUTES + " Minute bis " + JudgeWarrants.JAIL_MAX_HOURS
+                    + " Stunden§c. §7(z. B. §f10min§7, §f2h§7, §f1h30m§7; eine Zahl allein sind Stunden)");
             return;
         }
         String reason = judgeReason(judge, args, 3);
@@ -160,7 +169,7 @@ public class JailCommand implements CommandExecutor, TabCompleter {
             return;
         }
         // a short jail would end a warrant, as a pardon: who is wanted goes in for the whole sentence of a catch
-        if (pco.isWanted() && hours < JudgeWarrants.JAIL_MAX_HOURS) {
+        if (pco.isWanted() && minutes < JudgeWarrants.JAIL_MAX_HOURS * 60L) {
             judge.sendMessage(PREFIX + "§c" + target.getName() + " wird gesucht: dann nur für die vollen §f" + JudgeWarrants.JAIL_MAX_HOURS
                     + " Stunden§c. §7(Eine kurze Haft wäre ein Freispruch von der Fahndung.)");
             return;
@@ -170,12 +179,12 @@ public class JailCommand implements CommandExecutor, TabCompleter {
             return;
         }
         String team = CacheHandler.getInstance().getPlayerInCache(judge).getTeamID();
-        int sentence = hours;
+        int sentence = (int) minutes;
         Tasks.async(() -> {
             JailHandler.jailPlayer(target, sentence, "Richter " + judge.getName() + ": " + reason);
             JudgeWarrants.jailed(judge, team, target, sentence, reason);
-            MainThread.run(() -> judge.sendMessage(PREFIX + "§a" + target.getName() + " §fsitzt jetzt §e" + sentence
-                    + "§f Stunde(n) im Gefängnis. §7Grund: " + reason));
+            MainThread.run(() -> judge.sendMessage(PREFIX + "§a" + target.getName() + " §fsitzt jetzt §e" + JailHandler.sentence(sentence)
+                    + "§f im Gefängnis. §7Grund: " + reason));
         });
     }
 
@@ -226,7 +235,7 @@ public class JailCommand implements CommandExecutor, TabCompleter {
         });
     }
 
-    // online, a person, not the judge, no admin
+    // online, a person, not the judge; admins too (they can let themselves out with /bestrafung frei)
     private static @Nullable Player judgeTarget(Player judge, String name) {
         Player target = Bukkit.getPlayerExact(name);
         if (target == null || Bots.isBot(target)) {
@@ -235,10 +244,6 @@ public class JailCommand implements CommandExecutor, TabCompleter {
         }
         if (target.equals(judge)) {
             judge.sendMessage(PREFIX + "§cGegen dich selbst geht das nicht.");
-            return null;
-        }
-        if (PermissionsUtil.isPlayerAdmin(target)) {
-            judge.sendMessage(PREFIX + "§cGegen Admins hat der Richter keine Befugnis.");
             return null;
         }
         return target;
@@ -253,12 +258,47 @@ public class JailCommand implements CommandExecutor, TabCompleter {
         return reason;
     }
 
+    // /bestrafung frei: an admin out of jail and warrant (sent by the admin, for themself)
+    private void handleFree(Player admin) {
+        if (!admin.isOnline()) return;
+        PlayerCacheObject pco = CacheHandler.getInstance().getPlayerInCache(admin);
+        boolean jailed = pco.isJail();
+        boolean wanted = pco.isWanted();
+        if (!jailed && !wanted) {
+            admin.sendMessage(PREFIX + "§7Du sitzt nicht im Gefängnis und wirst nicht gesucht.");
+            return;
+        }
+        Tasks.async(() -> {
+            if (jailed) JailHandler.releasePlayer(admin);
+            if (wanted) {
+                // as /bestrafung wanted off: the debts behind the warrant cap no later bounty, pledges go back
+                JailHandler.clearWanted(admin);
+                Loans.warrantServed(admin.getUniqueId());
+            }
+            xyz.jupp.minecraft.utils.Logger.console("Admin " + admin.getName() + " hat sich befreit (" + (jailed ? "Haft" : "")
+                    + (jailed && wanted ? ", " : "") + (wanted ? "Fahndung" : "") + ").");
+            Tasks.sync(() -> admin.sendMessage(PREFIX + "§aDu hast dich befreit. §7(" + (jailed ? "Haft" : "")
+                    + (jailed && wanted ? " und " : "") + (wanted ? "Fahndung" : "") + " beendet)"));
+        });
+    }
+
+    /**
+     * The jail time typed in minutes: a number alone are hours (as always), else a time like "10min", "2h", "1h30m"
+     * (RebootCommand's units, seconds cut down to whole minutes, so 59s stays under a minute); -1 if it is neither.
+     */
+    static long jailMinutes(@NotNull String typed) {
+        if (typed.matches("\\d{1,6}")) return Long.parseLong(typed) * 60;
+        long seconds = RebootCommand.parseSeconds(typed);
+        return seconds < 0 ? -1 : seconds / 60;
+    }
+
     private static void sendJudgeHelp(CommandSender sender, String label) {
         sender.sendMessage("§8§m------------§r §9Richter §8§m------------");
-        sender.sendMessage("§e/" + label + " jail <Spieler> <Stunden> <Grund...> §7- ins Gefängnis, 1 bis " + JudgeWarrants.JAIL_MAX_HOURS + " Stunden");
+        sender.sendMessage("§e/" + label + " jail <Spieler> <Dauer> <Grund...> §7- ins Gefängnis, " + JailHandler.MIN_JAIL_MINUTES
+                + " Minute bis " + JudgeWarrants.JAIL_MAX_HOURS + " Stunden (z. B. §f10min§7, §f2h§7)");
         sender.sendMessage("§e/" + label + " wanted <Spieler> <Grund...> §7- Fahndung bis zur Festnahme, kostenlos (höchstens "
                 + JudgeWarrants.WANTED_PER_DAY + " am Tag)");
-        sender.sendMessage("§7Nur im Richteramt (§f/richter§7), nicht gegen dich selbst und keine Admins.");
+        sender.sendMessage("§7Nur im Richteramt (§f/richter§7), nicht gegen dich selbst.");
         sender.sendMessage("§8§m--------------------------------------");
     }
 
@@ -435,8 +475,10 @@ public class JailCommand implements CommandExecutor, TabCompleter {
 
     private void sendHelp(CommandSender sender, String label) {
         sender.sendMessage("§8§m------------§r §6Bestrafung §8§m------------");
-        sender.sendMessage("§e/" + label + " jail <Spieler> <Stunden> <Grund...> §7- Spieler inhaftieren");
+        sender.sendMessage("§e/" + label + " jail <Spieler> <Dauer> <Grund...> §7- Spieler inhaftieren, ab " + JailHandler.MIN_JAIL_MINUTES
+                + " Minute, ohne Obergrenze (z. B. §f10min§7, §f2h§7, §funbegrenzt§7; eine Zahl allein sind Stunden)");
         sender.sendMessage("§e/" + label + " unjail <Spieler> §7- Spieler freilassen");
+        sender.sendMessage("§e/" + label + " frei §7- dich selbst aus Gefängnis und Fahndung befreien");
         sender.sendMessage("§e/" + label + " wanted <Spieler> <on|off|toggle> §7- Wanted-Status setzen");
         sender.sendMessage("§e/" + label + " testgesucht <Spieler> [Tage] §7- Test: gesucht, als liefe die Fahndung schon "
                 + Deputies.HUNT_AFTER_DAYS + " (oder <Tage>) Tage");
@@ -459,11 +501,12 @@ public class JailCommand implements CommandExecutor, TabCompleter {
             if (args.length == 2 && JUDGE_SUBCOMMANDS.contains(args[0].toLowerCase(java.util.Locale.ROOT))) {
                 List<String> names = new ArrayList<>();
                 for (Player p : Bukkit.getOnlinePlayers()) {
-                    if (p != player && !Bots.isBot(p) && !PermissionsUtil.isPlayerAdmin(p)
+                    if (p != player && !Bots.isBot(p)
                             && p.getName().toLowerCase().startsWith(args[1].toLowerCase())) names.add(p.getName());
                 }
                 return names;
             }
+            if (args.length == 3 && args[0].equalsIgnoreCase("jail")) return startingWith(JAIL_TIMES, args[2]);
             return List.of();
         }
 
@@ -496,6 +539,10 @@ public class JailCommand implements CommandExecutor, TabCompleter {
 
         if (args.length == 3 && args[0].equalsIgnoreCase("wanted")) {
             return startingWith(WANTED_MODES, args[2]);
+        }
+
+        if (args.length == 3 && args[0].equalsIgnoreCase("jail")) {
+            return startingWith(JAIL_TIMES_ADMIN, args[2]);
         }
 
         return new ArrayList<>();

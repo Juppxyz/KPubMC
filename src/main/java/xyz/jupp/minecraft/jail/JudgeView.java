@@ -126,15 +126,17 @@ public final class JudgeView implements InventoryHolder {
                         "§e» Klick: Amt antreten")));
             }
             inventory.setItem(SLOT_POWERS, Items.named(Material.IRON_BARS, "§9Befugnisse im Amt", List.of(
-                    "§f/bestrafung jail <Spieler> <Stunden> <Grund>",
-                    "§7  ins Gefängnis, 1 bis " + JudgeWarrants.JAIL_MAX_HOURS + " Stunden",
+                    "§f/bestrafung jail <Spieler> <Dauer> <Grund>",
+                    "§7  ins Gefängnis, " + xyz.jupp.minecraft.utils.JailHandler.MIN_JAIL_MINUTES + " Minute bis "
+                            + JudgeWarrants.JAIL_MAX_HOURS + " Stunden",
+                    "§7  (z. B. 10min, 2h; eine Zahl allein sind Stunden)",
                     "§7  (wer gesucht ist: " + JudgeWarrants.JAIL_MAX_HOURS + " Stunden)",
                     "§f/bestrafung wanted <Spieler> <Grund>",
                     "§7  Fahndung bis zur Festnahme, kostenlos;",
                     "§7  das Kopfgeld zahlt der Staat",
                     "§7  höchstens " + JudgeWarrants.WANTED_PER_DAY + " am Tag, gegen denselben",
                     "§7  Spieler einmal in " + JudgeWarrants.REPEAT_DAYS + " Tagen",
-                    "§7Nicht gegen dich selbst und keine Admins.", "",
+                    "§7Nicht gegen dich selbst.", "",
                     "§e» Klick: Befehle in den Chat")));
         } else {
             inventory.setItem(SLOT_SWITCH, Items.named(Material.GRAY_DYE, "§7Amt", List.of(
@@ -278,7 +280,7 @@ public final class JudgeView implements InventoryHolder {
     /** The two commands as chat lines to click, they land in the chat field. */
     static void suggest(Player player) {
         player.sendMessage(PREFIX + "§fKlick auf einen Befehl, er landet im Chatfeld:");
-        player.sendMessage(clickable("§8» §e/bestrafung jail §7<Spieler> <Stunden> <Grund>", "/bestrafung jail "));
+        player.sendMessage(clickable("§8» §e/bestrafung jail §7<Spieler> <Dauer> <Grund> §7(z. B. 10min, 2h)", "/bestrafung jail "));
         player.sendMessage(clickable("§8» §e/bestrafung wanted §7<Spieler> <Grund>", "/bestrafung wanted "));
     }
 

@@ -737,6 +737,8 @@ public final class Database {
                 created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
             )""",
             "CREATE INDEX IF NOT EXISTS judge_actions_target ON judge_actions (target_uuid, created_ms)",
+            // jail times of the judge in minutes (a jail starts at one minute), hours only in older rows
+            "ALTER TABLE judge_actions ADD COLUMN IF NOT EXISTS minutes INTEGER",
             // a head without team points: a warrant of the judge caught too early or by the judge's own circle
             "ALTER TABLE bounties ADD COLUMN IF NOT EXISTS no_points BOOLEAN NOT NULL DEFAULT FALSE"
     );
