@@ -195,6 +195,7 @@ public final class Guide implements Listener {
                     §e/ranking §fdas Team-Ranking
                     §e/wanted §fdie Gesuchten
                     §e/umfrage §feine Umfrage an der Meinungstafel
+                    §e/ei §fwo das Drachenei zuletzt war
                     §e/sag <Text> §fdem Bewohner antworten
                     §e/ec §fdeine Enderchest
                     §e/kopf <Spieler> §fden Kopf eines Spielers kaufen
@@ -211,6 +212,7 @@ public final class Guide implements Listener {
                     §e/ort §fSpawn, Spawnbereiche, Arena, Bauzonen, Meinungstafeln
                     §e/bauamt §fBauvorlagen
                     §e/bestrafung §fGefängnis und Fahndung
+                    §e/richter §fRichter ernennen oder absetzen
                     §e/shopadmin §fKatalog und Preise
                     §e/umfrage liste §falle Umfragen mit Ergebnis
                     §e/spec §fUndercover

@@ -7,39 +7,54 @@ description: "Offizielles Plugin für den KlotzscherPub Minecraft Server. (2025)
 softdepend: [PvpBot]
 
 # usage /<command>: the usage line Bukkit sends on "return false" repeats the typed label (e.g. /geld)
+# player: true: normal players may use it (listener/CommandBlockListener); every other command is for admins only,
+# and the command itself decides about its parts (who may use "/umfrage liste")
 commands:
   money:
+    player: true
     aliases: [geld, schilling]
     usage: /<command>
   config:
   help:
+    player: true
     aliases: [hilfe]
     usage: /<command>
   slimechunk:
+    player: true
     aliases: [sc]
     usage: /<command>
   ping:
+    player: true
     usage: /<command> [Spieler]
   invites:
+    player: true
     aliases: [einladungen]
     usage: /<command>
   team:
+    player: true
   ranking:
+    player: true
   createshop:
   hover:
   todestafel:
   umfrage:
+    player: true
     usage: /<command> [neu|löschen|start|ende|liste]
   head:
+    player: true
     aliases: [kopf]
     usage: /<command>
   warp:
+    player: true
   customItem:
   donate:
+    player: true
     aliases: [spenden]
     usage: /<command>
   spawn:
+    player: true
   rules:
+    player: true
     aliases: [regeln]
     usage: /<command>
   createbankier:
@@ -47,6 +62,7 @@ commands:
   createjuweler:
   createdealer:
   enderchest:
+    player: true
     aliases: [ec]
     usage: /<command>
   inventar: # admins: a live, read-only look into an online player's inventory
@@ -56,10 +72,14 @@ commands:
   dummy:
   bestrafung:
   richter: # the judge's office menu (jail/Judge); admins name the judge there or with ernennen/absetzen
+    player: true
     usage: /<command> [ernennen <Spieler>|absetzen|wer]
   wanted:
+    player: true
   removechunk:
+    player: true
   staatskasse:
+    player: true
     aliases: [kasse]
   wirtschaft:
   saisonreset:
@@ -75,15 +95,19 @@ commands:
   dorf:
     usage: /<command> [menu|liste|spawn|entfernen|angebot|laeden|ki|texte|vergessen|extrablatt|platz|nacht|runde|nur]
   sag:
+    player: true
     aliases: [sagen, antworten, antwort, reden, rede, sprich, plaudern]
     usage: /<command> <Text>
   ei: # where the dragon egg was at the last noon
+    player: true
     aliases: [drachenei]
     usage: /<command>
   extrablatt: # an Easter egg at Fritzi's, reached through the button under her words; not in /help
+    player: true
     aliases: [geruecht]
     usage: /<command>
   ausgeben: # a round in cash for a keeper who is off duty, reached through the button under their words
+    player: true
     aliases: [spendieren]
     usage: /<command>
   leistung:

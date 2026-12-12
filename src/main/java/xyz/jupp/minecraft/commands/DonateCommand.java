@@ -18,7 +18,8 @@ public class DonateCommand implements CommandExecutor {
             player.sendMessage(Main.getChatPrefix() + "§ahttps://paypal.me/juppxyz");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f,1f);
         }
-        return false;
+        // true: answered (false would add the usage line under it)
+        return true;
     }
 
 }

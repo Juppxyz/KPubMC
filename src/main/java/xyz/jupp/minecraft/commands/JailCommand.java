@@ -57,13 +57,13 @@ public class JailCommand implements CommandExecutor, TabCompleter {
         }
 
         // the judge (not an admin): only jail and a warrant, only in office (CommandBlockListener lets the command through)
-        if (!sender.isOp() && sender instanceof Player judge && Judge.isJudge(judge)) {
+        if (!PermissionsUtil.isSenderAdmin(sender) && sender instanceof Player judge && Judge.isJudge(judge)) {
             if (args.length == 0) sendJudgeHelp(judge, label);
             else Tasks.sync(() -> handleJudge(judge, label, args));
             return true;
         }
 
-        if (!sender.isOp()) {
+        if (!PermissionsUtil.isSenderAdmin(sender)) {
             sender.sendMessage(PREFIX + "§cDafür hast du keine Berechtigung.");
             return true;
         }

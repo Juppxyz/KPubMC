@@ -56,7 +56,8 @@ public class SpecCommand implements CommandExecutor {
                 }
             }
         }
-        return false;
+        // true: answered (false would add the usage line under it)
+        return true;
     }
 
     public static boolean isAlwaysHidden(@NotNull Player player) {

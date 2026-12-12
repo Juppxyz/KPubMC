@@ -20,7 +20,7 @@ public class WarpCommand implements CommandExecutor {
             if (!((Entity) player).isOnGround()) {
                 player.sendMessage(Main.getChatPrefix() + "Du musst auf dem Boden sein um das Warp-Menü zu öffnen.");
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f,2f);
-                return false;
+                return true;
             }
             if (CombatLock.denies(player)) return true;
             WarpView.open(player);

@@ -20,7 +20,7 @@ public class ConfigCommand implements CommandExecutor {
         if (commandSender instanceof Player player) {
             if (!PermissionsUtil.isPlayerAdmin(player)) {
                 PermissionsUtil.sendNoPermMsg(player);
-                return false;
+                return true;
             }
 
             reload();
@@ -31,7 +31,8 @@ public class ConfigCommand implements CommandExecutor {
             reload();
             Bukkit.getConsoleSender().sendMessage(Main.getChatPrefix() + "Die Config wurde §aerfolgreich §faktualisiert!");
         }
-        return false;
+        // true: answered (false would add the usage line under it)
+        return true;
     }
 
     private static void reload() {

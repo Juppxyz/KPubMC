@@ -315,9 +315,12 @@ public final class JudgeView implements InventoryHolder {
                 if (old != null) {
                     // a dead judge gets the own inventory back at the respawn (JudgeListener)
                     if (!Judge.end(old, Judge.End.REPLACED)) old.sendMessage(PREFIX + "§fDu bist nicht mehr Richter.");
+                    // the command list in the client: /bestrafung goes with the office (CommandBlockListener)
+                    old.updateCommands();
                 }
                 Player fresh = uuid == null ? null : Bukkit.getPlayer(uuid);
                 if (fresh != null) {
+                    fresh.updateCommands();
                     fresh.sendMessage(PREFIX + "§fDu bist jetzt der §9§lRichter§f. §7Mit §f/richter §7trittst du das Amt an.");
                     fresh.playSound(fresh.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.2f);
                 }

@@ -12,6 +12,7 @@ import xyz.jupp.minecraft.cache.ChunkCache;
 import xyz.jupp.minecraft.cache.ChunkCacheObject;
 import xyz.jupp.minecraft.cache.TeamCacheObject;
 import xyz.jupp.minecraft.team.Teams;
+import xyz.jupp.minecraft.utils.PermissionsUtil;
 import xyz.jupp.minecraft.utils.Tasks;
 
 // /removechunk: releases the chunk the player stands in (boss or vice of its team, or an operator for any team)
@@ -31,7 +32,7 @@ public class RemoveChunkCommand implements CommandExecutor {
         }
         TeamCacheObject team = CacheHandler.getInstance().getPlayerInCache(player).getTeamCacheObject();
         boolean ownTeam = team != null && claim.getTeamID().equals(team.getTeamID()) && Teams.role(team, player.getUniqueId()).canManage();
-        if (!ownTeam && !player.isOp()) {
+        if (!ownTeam && !PermissionsUtil.isPlayerAdmin(player)) {
             player.sendMessage(Main.getChatPrefix() + "Freigeben können nur Boss und Vize des Teams.");
             return true;
         }

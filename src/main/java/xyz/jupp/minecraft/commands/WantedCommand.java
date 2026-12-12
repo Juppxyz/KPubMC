@@ -40,7 +40,8 @@ public class WantedCommand implements CommandExecutor {
 
         }
 
-        return false;
+        // true: answered (false would add the usage line under it)
+        return true;
     }
 
     // blocking (database, names of offline players): the wanted players, then the bounties players put on someone who is

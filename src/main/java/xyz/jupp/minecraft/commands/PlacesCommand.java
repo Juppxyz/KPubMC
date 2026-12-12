@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.utils.Locations;
+import xyz.jupp.minecraft.utils.PermissionsUtil;
 import xyz.jupp.minecraft.utils.Tasks;
 
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public class PlacesCommand implements CommandExecutor, TabCompleter {
                              @NotNull String label,
                              @NotNull String[] args) {
 
-        if (!sender.isOp()) {
+        if (!PermissionsUtil.isSenderAdmin(sender)) {
             sender.sendMessage(PREFIX + "§cDafür hast du keine Berechtigung.");
             return true;
         }

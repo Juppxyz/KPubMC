@@ -14,6 +14,7 @@ public class SlimeChunkCommand implements CommandExecutor {
         if (commandSender instanceof Player player) {
             player.sendMessage(Main.getChatPrefix() + "Du bist derzeit in " + (player.getLocation().getChunk().isSlimeChunk() ? "§aeinem" : "§ckeinem") + " §fSlimeChunk.");
         }
-        return false;
+        // true: answered (false would add the usage line under it)
+        return true;
     }
 }

@@ -4,55 +4,106 @@ import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerCommandSendEvent;
+import org.jetbrains.annotations.Nullable;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.database.CommandLogRepository;
 import xyz.jupp.minecraft.jail.Judge;
 import xyz.jupp.minecraft.utils.JailHandler;
+import xyz.jupp.minecraft.utils.Logger;
 import xyz.jupp.minecraft.utils.PermissionsUtil;
 import xyz.jupp.minecraft.utils.Tasks;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
+/**
+ * What a normal player (no admin, see {@link PermissionsUtil#isPlayerAdmin}) may type: KPubMC's commands marked
+ * {@code player: true} in plugin.yml, and the few commands of other plugins and of the game in {@link #FOREIGN}; every
+ * other command is refused with "Das darfst du leider nicht.". A command is known by every name it has (aliases,
+ * the namespaced form, any capital letters) and takes any arguments: the command itself decides about its parts (who
+ * may use "/umfrage liste", "/nachrichten neu"). The client's command list (suggestions, tab) shows a normal player only
+ * these commands. In jail nothing is allowed; the judge also has /bestrafung. Every typed command is logged.
+ */
 public class CommandBlockListener implements Listener {
 
-    // exact matches, the prefixes with arguments are checked in isAllowedForNormalPlayer
-    private static final Set<String> ALLOWED_COMMANDS = Set.of(
-            "/money", "/geld", "/schilling", "/config", "/hilfe", "/help", "/sc", "/slimechunk",
-            "/einladungen", "/invites", "/team", "/ranking", "/warp", "/head", "/kopf", "/donate",
-            "/spenden", "/spawn", "/regeln", "/rules", "/ec", "/enderchest", "/wanted", "/sit",
-            "/removechunk", "/staatskasse", "/kasse", "/extrablatt", "/geruecht", "/ausgeben", "/spendieren"
-    );
     /**
-     * A word to a villager of the town is allowed with any text, under every name plugin.yml gives /sag: asked from the
-     * command itself, so a new alias needs no second list here. A name another plugin took first is not ours.
+     * Commands of other plugins and of the game that normal players may use, by their name (an alias of another plugin
+     * resolves to its command's name). Their plugin still checks its own permissions for each part.
      */
-    private static boolean isTownTalk(String command) {
-        if (command.length() < 2) return false;
+    private static final Set<String> FOREIGN = Set.of(
+            // the game's private messages (one command under three names)
+            "msg", "tell", "w",
+            "sit",
+            // Simple Voice Chat: groups, invites and the join link in an invite
+            "voicechat",
+            // WildWestAddons: the western stalls, smoking, the Last Stand fort and the optional 3D weapon pack
+            "westernshop", "cigarette", "cigar", "laststand", "weaponpack");
+
+    // KPubMC's commands with "player: true" in plugin.yml, by their name in lower case; read once
+    private static volatile Set<String> playerCommands;
+
+    private static Set<String> playerCommands() {
+        Set<String> known = playerCommands;
+        if (known != null) return known;
+        Set<String> names = new HashSet<>();
+        try (InputStream in = Main.getInstance().getResource("plugin.yml")) {
+            ConfigurationSection commands = in == null ? null
+                    : YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)).getConfigurationSection("commands");
+            if (commands != null) {
+                for (String name : commands.getKeys(false)) {
+                    if (commands.getBoolean(name + ".player")) names.add(name.toLowerCase(Locale.ROOT));
+                }
+            }
+        } catch (Exception e) {
+            Main.getInstance().getSLF4JLogger().error("plugin.yml could not be read, normal players get no KPubMC command", e);
+        }
+        if (names.isEmpty()) Main.getInstance().getSLF4JLogger().error("plugin.yml marks no command with player: true");
+        else Logger.console("commands for normal players: " + names.size());
+        known = Set.copyOf(names);
+        playerCommands = known;
+        return known;
+    }
+
+    private static @Nullable Command resolve(String name) {
         try {
-            Command typed = Bukkit.getCommandMap().getCommand(command.substring(1));
-            return typed instanceof PluginCommand ours && ours.getPlugin() == Main.getInstance() && ours.getName().equals("sag");
+            return Bukkit.getCommandMap().getCommand(name);
         } catch (RuntimeException e) {
             // an error here must refuse the command: an exception out of the listener would let it through
-            return false;
+            return null;
         }
     }
 
-    private static boolean isAllowedForNormalPlayer(String msg) {
-        String command = msg.split(" ", 2)[0].toLowerCase(java.util.Locale.ROOT);
-        return ALLOWED_COMMANDS.contains(msg)
-                || isTownTalk(command)
-                // the button under a keeper's words names the keeper
-                || command.equals("/ausgeben") || command.equals("/spendieren")
-                // the judge's menu: everybody may ask, JudgeCommand refuses who is not the judge
-                || command.equals("/richter")
-                || msg.startsWith("/team")
-                || msg.startsWith("/msg")
-                || msg.startsWith("/head")
-                || msg.startsWith("/kopf");
+    /** Whether a normal player may call the command named so (without the slash, any case, maybe with a namespace). */
+    static boolean isAllowedForNormalPlayer(String typed) {
+        String name = typed.toLowerCase(Locale.ROOT);
+        Command command = resolve(name);
+        if (command == null) return false;
+        if (command instanceof PluginCommand own && own.getPlugin() == Main.getInstance()) {
+            return playerCommands().contains(own.getName().toLowerCase(Locale.ROOT));
+        }
+        return FOREIGN.contains(command.getName().toLowerCase(Locale.ROOT));
+    }
+
+    private static boolean isJudgeCommand(String typed) {
+        Command command = resolve(typed.toLowerCase(Locale.ROOT));
+        return command instanceof PluginCommand own && own.getPlugin() == Main.getInstance() && own.getName().equals("bestrafung");
+    }
+
+    // the name typed, without the slash and the arguments
+    private static String nameOf(String message) {
+        String first = message.split(" ", 2)[0];
+        return first.startsWith("/") ? first.substring(1) : first;
     }
 
     @EventHandler
@@ -63,10 +114,12 @@ public class CommandBlockListener implements Listener {
         // every command is logged, also the blocked ones
         Tasks.async(() -> CommandLogRepository.log(player, msg));
 
-        // the server takes command names literally ("/Sag" is unknown): a word to a villager works in any case
-        String name = msg.split(" ", 2)[0];
-        String lower = name.toLowerCase(java.util.Locale.ROOT);
-        if (!name.equals(lower) && isTownTalk(lower)) event.setMessage(lower + msg.substring(name.length()));
+        // the server takes command names literally ("/Umfrage" is unknown): a player's command works in any case
+        String name = nameOf(msg);
+        String lower = name.toLowerCase(Locale.ROOT);
+        if (!name.equals(lower) && isAllowedForNormalPlayer(lower)) {
+            event.setMessage("/" + lower + msg.substring(name.length() + 1));
+        }
 
         if (PermissionsUtil.isPlayerAdmin(player)) return;
 
@@ -78,12 +131,21 @@ public class CommandBlockListener implements Listener {
         }
 
         // the judge's two powers (JailCommand checks the office and the rest)
-        if (Judge.isJudge(player) && msg.split(" ", 2)[0].equalsIgnoreCase("/bestrafung")) return;
+        if (Judge.isJudge(player) && isJudgeCommand(name)) return;
 
-        if (!isAllowedForNormalPlayer(msg)) {
+        if (!isAllowedForNormalPlayer(name)) {
             event.setCancelled(true);
             PermissionsUtil.sendNoPermMsg(player);
         }
+    }
+
+    // the command list the client gets (suggestions, tab completion): a normal player sees what they may use
+    @EventHandler
+    public void onCommandsSent(PlayerCommandSendEvent event) {
+        Player player = event.getPlayer();
+        if (PermissionsUtil.isPlayerAdmin(player)) return;
+        boolean judge = Judge.isJudge(player);
+        event.getCommands().removeIf(command -> !isAllowedForNormalPlayer(command) && !(judge && isJudgeCommand(command)));
     }
 
 }

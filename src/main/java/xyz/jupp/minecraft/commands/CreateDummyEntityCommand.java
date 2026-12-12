@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.utils.Npcs;
+import xyz.jupp.minecraft.utils.PermissionsUtil;
 import xyz.jupp.minecraft.utils.Text;
 
 public class CreateDummyEntityCommand implements CommandExecutor {
@@ -22,7 +23,7 @@ public class CreateDummyEntityCommand implements CommandExecutor {
             return true;
         }
 
-        if (!player.isOp()) {
+        if (!PermissionsUtil.isPlayerAdmin(player)) {
             player.sendMessage(Main.getChatPrefix() + "§cDas darfst du nicht.");
             return true;
         }

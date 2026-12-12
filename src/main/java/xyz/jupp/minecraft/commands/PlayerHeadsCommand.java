@@ -25,9 +25,10 @@ public class PlayerHeadsCommand implements CommandExecutor {
         if (commandSender instanceof Player player) {
 
             if (args.length == 0) {
-                player.sendMessage(Main.getChatPrefix() + "Bitte nutze: §a/head <Name> §f(" + Main.getCurrencyName(HEAD_PRICE) + "§f)");
+                player.sendMessage(Main.getChatPrefix() + "Bitte nutze: §a/" + s + " <Name> §f(" + Main.getCurrencyName(HEAD_PRICE) + "§f)");
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f,2f);
-                return false;
+                // the line above is the usage already
+                return true;
             }
 
             String targetName = args[0];

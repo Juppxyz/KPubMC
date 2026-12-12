@@ -31,7 +31,8 @@ public class RankingCommand implements CommandExecutor {
                 }
             });
         }
-        return false;
+        // true: answered (false would add the usage line under it)
+        return true;
     }
 
     // blocking; name, colour and level come from the team cache (a team is loaded once), the points from the query.

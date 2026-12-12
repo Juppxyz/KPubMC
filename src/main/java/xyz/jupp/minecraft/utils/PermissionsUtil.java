@@ -1,6 +1,7 @@
 package xyz.jupp.minecraft.utils;
 
 import org.bukkit.Sound;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import xyz.jupp.minecraft.Main;
@@ -21,6 +22,11 @@ public class PermissionsUtil {
 
     public static boolean isPlayerAdmin(@NotNull Player player){
         return player.isOp() || ADMINS.contains(player.getUniqueId());
+    }
+
+    /** A player who is an admin (see {@link #isPlayerAdmin}), or the console and other senders with op. */
+    public static boolean isSenderAdmin(@NotNull CommandSender sender) {
+        return sender instanceof Player player ? isPlayerAdmin(player) : sender.isOp();
     }
 
     public static void sendNoPermMsg(@NotNull Player player){
