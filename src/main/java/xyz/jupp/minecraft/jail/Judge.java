@@ -154,6 +154,8 @@ public final class Judge {
         if (pco.isJail()) return "§cIm Gefängnis geht das nicht.";
         if (pco.isWanted()) return "§cWer gesucht wird, kann nicht Richter sein. §7(Erst die Fahndung loswerden.)";
         if (CombatLock.isInCombat(player)) return "§cIm Kampf geht das nicht.";
+        // the normal inventory would be put away with the egg in it
+        if (xyz.jupp.minecraft.end.DragonEgg.carries(player)) return "§cMit dem §5Drachenei §cgeht das nicht. §7(Erst hinstellen.)";
         long wait = cooldownLeft(player);
         if (wait > 0) return "§fWarte noch §e" + (wait + 999) / 1000 + "s§f.";
         return null;

@@ -36,6 +36,8 @@ public final class BankLog {
     // money put on a wanted player's head, and back when nobody caught them; note: the wanted player's uuid
     public static final String PLEDGE = "PLEDGE";
     public static final String PLEDGE_REFUND = "PLEDGE_REFUND";
+    // the reward for the season's first Ender Dragon; note: "Schaden 34 %" or "Trostpreis"
+    public static final String DRAGON_REWARD = "DRAGON_REWARD";
     // a purchase at a villager's counter in the spawn town, and its refund; note: the shop's key
     public static final String TOWN_BUY = "TOWN_BUY";
     public static final String TOWN_REFUND = "TOWN_REFUND";

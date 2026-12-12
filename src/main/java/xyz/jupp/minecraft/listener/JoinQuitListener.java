@@ -104,6 +104,8 @@ public class JoinQuitListener implements Listener {
         HondoView.deliverPending(player);
         // a loan due soon
         Tasks.async(() -> Bank.remindAtJoin(player.getUniqueId()));
+        // the opening of the End, in its last two days
+        xyz.jupp.minecraft.end.EndOpening.joinLine(player);
 
     }
 

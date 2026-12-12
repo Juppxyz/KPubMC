@@ -101,17 +101,24 @@ public class DeathListener implements Listener {
             return;
         }
 
-        for (ItemStack item : player.getInventory().getContents()) {
-            if (item == null || item.getType() != Material.CHEST) continue;
+        // the dragon event: in the End nobody loses their things (the keep-inventory box is not used up for it); the
+        // death tax and everything below stay as always
+        if (xyz.jupp.minecraft.end.EndOpening.keepsInventory(player)) {
+            keepInventory(event);
+            player.sendMessage(Main.getChatPrefix() + "§fWährend des Drachen-Events behältst du im End deine Items und Level.");
+        } else {
+            for (ItemStack item : player.getInventory().getContents()) {
+                if (item == null || item.getType() != Material.CHEST) continue;
 
-            ItemMeta meta = item.getItemMeta();
-            if (meta == null) continue;
+                ItemMeta meta = item.getItemMeta();
+                if (meta == null) continue;
 
-            if (isKeepInventoryItem(meta)) {
-                keepInventory(event);
-                // one box per death, the rest of a stack stays
-                item.setAmount(item.getAmount() - 1);
-                break;
+                if (isKeepInventoryItem(meta)) {
+                    keepInventory(event);
+                    // one box per death, the rest of a stack stays
+                    item.setAmount(item.getAmount() - 1);
+                    break;
+                }
             }
         }
 

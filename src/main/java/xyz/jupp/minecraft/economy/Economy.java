@@ -416,15 +416,19 @@ public final class Economy {
         return new Usual(sorted.get(1), sorted.get(sorted.size() - 2));
     }
 
-    // what every holder has right now (holder, amount); one parameter: the days a player counts as active
+    // what every holder has right now (holder, amount); one parameter: the days a player counts as active. The first
+    // dragon's reward is counted off (all the season's, so both days of a comparison alike): a one-time gift of the
+    // state, up to half the treasury at once, is no money the players earned and must not raise the taxes
     private static final String HOLDERS = """
             SELECT 'p:' || p.uuid AS holder,
-                   p.money + COALESCE(d.amount, 0) + COALESCE(b.amount, 0) + COALESCE(g.amount, 0) - COALESCE(l.principal, 0) AS amount
+                   p.money + COALESCE(d.amount, 0) + COALESCE(b.amount, 0) + COALESCE(g.amount, 0) - COALESCE(l.principal, 0)
+                       - COALESCE(r.amount, 0) AS amount
             FROM players p
             LEFT JOIN (SELECT player_uuid, SUM(amount) AS amount FROM bank_deposits WHERE NOT paid_out GROUP BY player_uuid) d ON d.player_uuid = p.uuid
             LEFT JOIN (SELECT player_uuid, SUM(amount) AS amount FROM state_bonds WHERE NOT repaid GROUP BY player_uuid) b ON b.player_uuid = p.uuid
             LEFT JOIN (SELECT player_uuid, SUM(principal) AS principal FROM bank_loans WHERE state = 'OPEN' GROUP BY player_uuid) l ON l.player_uuid = p.uuid
             LEFT JOIN (SELECT sponsor_uuid, SUM(amount) AS amount FROM bounty_pledges WHERE paid_at IS NULL AND refunded_at IS NULL GROUP BY sponsor_uuid) g ON g.sponsor_uuid = p.uuid
+            LEFT JOIN (SELECT player_uuid, SUM(amount) AS amount FROM bank_log WHERE kind = 'DRAGON_REWARD' GROUP BY player_uuid) r ON r.player_uuid = p.uuid
             WHERE p.last_seen >= now() - make_interval(days => ?)
             UNION ALL
             SELECT 't:all', COALESCE(SUM(treasury), 0) FROM teams""";

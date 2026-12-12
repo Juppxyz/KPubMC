@@ -55,6 +55,8 @@ public final class Treasury {
         LOAN_BACK("Kredite zurück"),
         // paid out: the Sheriff's bounties
         BOUNTY("Kopfgeld"),
+        // paid out: the reward for the season's first Ender Dragon (end/DragonReward)
+        DRAGON_REWARD("Drachenprämie"),
         // warps, teleports and team foundings
         FEES("Gebühren"),
         // what the casino plugin collects for the state (its exchange fees), paid out of the casino till's surplus
@@ -125,11 +127,11 @@ public final class Treasury {
         Market.requestStateCheck();
     }
 
-    /** What the state took in: every source except the money it owes or paid out (deposits, bonds, interest, grants) and the start capital. */
+    /** What the state took in: every source except the money it owes or paid out (deposits, bonds, interest, grants, rewards) and the start capital. */
     public static long income(Map<Source, Long> inflow) {
         return inflow.entrySet().stream()
                 .filter(entry -> switch (entry.getKey()) {
-                    case INTEREST, FIXED_DEPOSIT, BOND_SALE, BOND_REPAY, BUILDING_GRANT, LOAN_OUT, LOAN_BACK, BOUNTY, START_CAPITAL -> false;
+                    case INTEREST, FIXED_DEPOSIT, BOND_SALE, BOND_REPAY, BUILDING_GRANT, LOAN_OUT, LOAN_BACK, BOUNTY, DRAGON_REWARD, START_CAPITAL -> false;
                     default -> true;
                 })
                 .mapToLong(Map.Entry::getValue).sum();

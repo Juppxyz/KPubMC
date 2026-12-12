@@ -115,7 +115,12 @@ public final class AdminView implements InventoryHolder {
     private static final Map<Integer, String> STOP_SLOTS = Map.of(
             28, AdminSettings.STOP_SHOP_SELL, 29, AdminSettings.STOP_SHOP_BUY, 30, AdminSettings.STOP_CHEST_SHOPS,
             31, AdminSettings.STOP_HONDO, 32, AdminSettings.STOP_BAUAMT, 33, AdminSettings.STOP_CASH,
-            34, AdminSettings.STOP_CASINO, 35, AdminSettings.STOP_TOWN_SHOPS);
+            34, AdminSettings.STOP_CASINO, 35, AdminSettings.STOP_TOWN_SHOPS, 40, AdminSettings.STOP_DRAGON_REWARD);
+    // main page: the reward for the season's first Ender Dragon (its emergency switch is in STOP_SLOTS)
+    private static final int SLOT_DRAGON_LABEL = 39;
+    // main page: the dragon egg's daily prize
+    private static final int SLOT_EGG_PRIZE = 41;
+    private static final int EGG_PRIZE_STEP = 50;
     // main page: the Händler
     private static final int SLOT_TRADER_LABEL = 36;
     private static final int SLOT_FRAMES = 37;
@@ -254,7 +259,7 @@ public final class AdminView implements InventoryHolder {
                        - (SELECT COALESCE(SUM(amount), 0) FROM treasury_ledger t WHERE t.player_uuid = p.uuid
                             AND t.source = 'CHEST_SHOP_TAX' AND t.created_at >= now() - interval '24 hours'),
                        (SELECT COALESCE(-SUM(amount), 0) FROM treasury_ledger t WHERE t.player_uuid = p.uuid AND t.amount < 0
-                            AND t.source IN ('BUILDING_GRANT', 'BOUNTY', 'INTEREST')
+                            AND t.source IN ('BUILDING_GRANT', 'BOUNTY', 'INTEREST', 'DRAGON_REWARD')
                             AND t.created_at >= now() - interval '24 hours'),
                        (SELECT COALESCE(SUM(principal), 0) FROM bank_loans l WHERE l.player_uuid = p.uuid AND l.state = 'OPEN'),
                        (SELECT COALESCE(SUM(GREATEST(0, locked - paid)), 0) FROM bank_loans l WHERE l.player_uuid = p.uuid
@@ -274,7 +279,7 @@ public final class AdminView implements InventoryHolder {
                     UNION ALL SELECT player_uuid, -amount FROM treasury_ledger WHERE player_uuid IS NOT NULL
                         AND source = 'CHEST_SHOP_TAX' AND created_at >= now() - interval '24 hours'
                     UNION ALL SELECT player_uuid, -amount FROM treasury_ledger WHERE amount < 0 AND player_uuid IS NOT NULL
-                        AND source IN ('BUILDING_GRANT', 'BOUNTY', 'INTEREST') AND created_at >= now() - interval '24 hours'
+                        AND source IN ('BUILDING_GRANT', 'BOUNTY', 'INTEREST', 'DRAGON_REWARD') AND created_at >= now() - interval '24 hours'
                 ) s GROUP BY uuid ORDER BY total DESC LIMIT 7""", r -> new Ranked(r.getObject(1, UUID.class), r.getLong(2)));
         List<Ranked> richest = Database.query("SELECT uuid, money FROM players ORDER BY money DESC LIMIT 7",
                 r -> new Ranked(r.getObject(1, UUID.class), r.getLong(2)));
@@ -413,6 +418,23 @@ public final class AdminView implements InventoryHolder {
         stop(33, Material.PAPER, "Bargeld bei Basil", "Abheben und Einzahlen von Bargeld.");
         stop(34, Material.GOLD_BLOCK, "Casino", "Einsätze und Gewinne im Casino-Plugin.");
         stop(35, Material.BELL, "Stadtläden", "Käufe in den Läden und Ständen der Stadtbewohner.");
+        inventory.setItem(SLOT_DRAGON_LABEL, named(Material.PURPLE_STAINED_GLASS_PANE, "§5Enderdrache §7▶", List.of(
+                "§7Der erste Drache der Saison zahlt einmal aus der",
+                "§7Staatskasse: 30 % nach Schaden, bis 20 % Trostpreis",
+                "§7(nie mehr als der kleinste Schadensanteil),",
+                "§7nie unter die Pleite-Grenze.")));
+        xyz.jupp.minecraft.end.DragonReward.Paid dragonPaid = xyz.jupp.minecraft.end.DragonReward.paid();
+        stop(40, Material.DRAGON_HEAD, "Drachenbelohnung", dragonPaid == null ? "Noch nicht ausgezahlt."
+                : "Ausgezahlt am " + dragonPaid.day().format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.")) + ": "
+                        + Items.format(dragonPaid.total()) + " an " + dragonPaid.people() + ".");
+        int eggPrize = AdminSettings.eggPrize();
+        inventory.setItem(SLOT_EGG_PRIZE, setting(Material.DRAGON_EGG, "§fDrachenei-Tagesprämie: "
+                + (eggPrize > 0 ? "§a" + Items.format(eggPrize) + " Schilling" : "§7keine"), List.of(
+                "§7Wer das Ei um 12 Uhr hat (trägt es online",
+                "§7oder hat es hingestellt), bekommt das aus der",
+                "§7Staatskasse, nie unter die Pleite-Grenze.",
+                "§70 = keine Prämie. Gilt ab der nächsten Meldung."),
+                "-" + EGG_PRIZE_STEP + " / +" + EGG_PRIZE_STEP));
 
         inventory.setItem(SLOT_TRADER_LABEL, named(Material.ORANGE_STAINED_GLASS_PANE, "§6Händler §7▶", List.of()));
         inventory.setItem(SLOT_FRAMES, named(Material.ITEM_FRAME, "§6Rahmen für die Tagesangebote", List.of(
@@ -1073,6 +1095,11 @@ public final class AdminView implements InventoryHolder {
             case SLOT_SOLO_COST -> {
                 key = AdminSettings.SOLO_COST;
                 value = costStep(AdminSettings.soloCost(), up);
+            }
+            case SLOT_EGG_PRIZE -> {
+                key = AdminSettings.EGG_PRIZE;
+                int next = (AdminSettings.eggPrize() / EGG_PRIZE_STEP + (up ? 1 : -1)) * EGG_PRIZE_STEP;
+                value = String.valueOf(Math.max(0, Math.min(AdminSettings.EGG_PRIZE_MAX, next)));
             }
             default -> {
                 return;

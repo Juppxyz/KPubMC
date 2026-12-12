@@ -72,6 +72,8 @@ public final class Main extends JavaPlugin {
 
     // for static Access
     private static Main instance;
+    // the dragon egg's listener is also /ei
+    private static final xyz.jupp.minecraft.end.DragonEgg DRAGON_EGG = new xyz.jupp.minecraft.end.DragonEgg();
 
     // aliases are declared in plugin.yml
     private void registerCommands() {
@@ -141,6 +143,7 @@ public final class Main extends JavaPlugin {
         this.getCommand("dorf").setTabCompleter(town);
         this.getCommand("sag").setExecutor(new SayCommand());
         this.getCommand("extrablatt").setExecutor(new RumourCommand());
+        this.getCommand("ei").setExecutor(DRAGON_EGG);
         this.getCommand("ausgeben").setExecutor(new TreatCommand());
         JudgeCommand judge = new JudgeCommand();
         this.getCommand("richter").setExecutor(judge);
@@ -166,7 +169,8 @@ public final class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new TeamExpListener(), this);
         Bukkit.getPluginManager().registerEvents(new CustomToolsListener(), this);
         Bukkit.getPluginManager().registerEvents(new FenceLeashListener(), this);
-        Bukkit.getPluginManager().registerEvents(new EnderDragonListener(), this);
+        Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.end.DragonFight(), this);
+        Bukkit.getPluginManager().registerEvents(DRAGON_EGG, this);
         Bukkit.getPluginManager().registerEvents(new SpawnListener(), this);
         Bukkit.getPluginManager().registerEvents(new OpinionBoardListener(), this);
         Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.guide.Guide(), this);
@@ -208,6 +212,10 @@ public final class Main extends JavaPlugin {
         xyz.jupp.minecraft.economy.OfferFrames.start();
         Deputies.startTask();
         TownNpcs.start();
+        // the opening of the End and the dragon fight (stages, bar, save)
+        xyz.jupp.minecraft.end.EndOpening.start();
+        xyz.jupp.minecraft.end.DragonFight.start();
+        xyz.jupp.minecraft.end.DragonEgg.start();
     }
 
 
@@ -260,6 +268,10 @@ public final class Main extends JavaPlugin {
         Hondo.load();
         Bankruptcy.load();
         Bauamt.load();
+        // the season's first Ender Dragon: its reward and the fights from before a restart
+        xyz.jupp.minecraft.end.DragonReward.load();
+        xyz.jupp.minecraft.end.DragonFight.load();
+        xyz.jupp.minecraft.end.DragonEgg.load();
         int mapAreas = Locations.load();
         Logger.console("loaded " + mapAreas + " ready spawn areas and arenas, " + Polls.load() + " polls");
         int jailCells = JailCells.load();
@@ -298,8 +310,9 @@ public final class Main extends JavaPlugin {
         xyz.jupp.minecraft.jail.Judge.shutdown();
         // a running performance measurement ends without a report (its recording is deleted)
         PerfSession.abort();
-        // the restart timer's bar goes with the plugin
+        // the restart timer's bar goes with the plugin, so do the End's countdown and the dragon's bar
         Reboot.shutdown();
+        xyz.jupp.minecraft.end.EndOpening.shutdown();
         getServer().getScheduler().cancelTasks(this);
         // the deputies leave with KPubMC (PvpBot is still enabled: it loads first, so it is disabled after us)
         Deputies.shutdown();
@@ -312,6 +325,9 @@ public final class Main extends JavaPlugin {
         MainThread.runPending();
         WarpView.refundPending();
         Vault.shutdown();
+        // the dragon fights are written before the database closes
+        xyz.jupp.minecraft.end.DragonFight.shutdown();
+        xyz.jupp.minecraft.end.DragonEgg.shutdown();
         Database.close();
     }
 

@@ -77,6 +77,9 @@ commands:
   sag:
     aliases: [sagen, antworten, antwort, reden, rede, sprich, plaudern]
     usage: /<command> <Text>
+  ei: # where the dragon egg was at the last noon
+    aliases: [drachenei]
+    usage: /<command>
   extrablatt: # an Easter egg at Fritzi's, reached through the button under her words; not in /help
     aliases: [geruecht]
     usage: /<command>

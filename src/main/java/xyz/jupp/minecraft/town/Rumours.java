@@ -268,7 +268,13 @@ public final class Rumours {
             }
             List<String> sentences = texts.kinds().get(kind);
             String sentence = sentences.get(random.nextInt(sentences.size()));
-            String text = sentence.replace("{team}", subject == null ? "" : subject).replace("{player}", subject == null ? "" : subject);
+            String text = sentence.replace("{team}", subject == null ? "" : subject).replace("{player}", subject == null ? "" : subject)
+                    .replace("{when}", xyz.jupp.minecraft.end.EndOpening.whenWords());
+            if (text.contains("{where}")) {
+                String where = xyz.jupp.minecraft.end.DragonEgg.rumour(sort == Sort.LIE);
+                if (where == null) continue;
+                text = text.replace("{where}", where);
+            }
             return new Told(Talk.clean(text, 240), story.key(), sort);
         }
         return null;
@@ -294,6 +300,13 @@ public final class Rumours {
         mixed = (mixed ^ (mixed >>> 33)) * 0xff51afd7ed558ccdL;
         boolean liesAboutMorpheus = Math.floorMod(mixed ^ (mixed >>> 33), 100L) < LIE_PERCENT;
         if (liesAboutMorpheus != truth) stories.add(new Story(morpheus == truth ? "morpheus_here" : "morpheus_away", "", null, sort));
+        // the End opens soon: only ever the truth, a wrong time would send people to a locked portal; the reward is only
+        // named while it is offered (the admins' switch can hold it back)
+        if (truth && xyz.jupp.minecraft.end.EndOpening.soon()) {
+            stories.add(new Story(xyz.jupp.minecraft.end.DragonReward.offered() ? "end_soon_reward" : "end_soon", "", null, sort));
+        }
+        // the dragon egg: roughly where it is, between the noon news; a lie puts it somewhere else
+        if (xyz.jupp.minecraft.end.DragonEgg.rumour(false) != null) stories.add(new Story("egg_where", "", null, sort));
 
         List<Team> teams = known.teams();
         Set<String> names = new HashSet<>();

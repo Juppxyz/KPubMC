@@ -78,6 +78,8 @@ public class TreasuryCommand implements CommandExecutor {
             if (grants > 0) lines.add("§fBauförderung: §c" + grants + " §7diese Woche");
             long bounties = -week.getOrDefault(Treasury.Source.BOUNTY, 0L);
             if (bounties > 0) lines.add("§fKopfgelder: §c" + bounties + " §7diese Woche");
+            long dragon = -week.getOrDefault(Treasury.Source.DRAGON_REWARD, 0L);
+            if (dragon > 0) lines.add("§fDrachenprämie: §c" + dragon + " §7diese Woche");
             long lent = Loans.lentOut();
             if (lent > 0) lines.add("§fAn Spieler verliehen: §e" + lent + " Schilling §7(Kredite)");
             long bonds = Bonds.owed();

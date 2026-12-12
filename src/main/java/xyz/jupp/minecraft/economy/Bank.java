@@ -181,7 +181,7 @@ public final class Bank {
                          - (SELECT COALESCE(SUM(payout), 0) FROM state_bonds WHERE NOT repaid),
                        (SELECT COALESCE(SUM(amount), 0) FROM treasury_ledger
                             WHERE source NOT IN ('INTEREST', 'FIXED_DEPOSIT', 'BOND_SALE', 'BOND_REPAY', 'BUILDING_GRANT', 'LOAN_OUT', 'LOAN_BACK', 'BOUNTY',
-                                                 'START_CAPITAL')
+                                                 'DRAGON_REWARD', 'START_CAPITAL')
                             AND created_at >= now() - make_interval(days => ?)),
                        (SELECT COALESCE(SUM(amount * rate), 0) FROM bank_deposits WHERE NOT paid_out),
                        (SELECT COALESCE(SUM(amount * rate), 0) FROM bank_deposits WHERE NOT paid_out AND player_uuid = ?)""",

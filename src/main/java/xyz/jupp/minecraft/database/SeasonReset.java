@@ -133,7 +133,11 @@ public final class SeasonReset {
             "state_broke", "state_founded", "demand_decayed_at", "hondo_evaluated_day", "ai_reviewed_day", "ai_review_error",
             PENDING_KEY, ERROR_KEY,
             // the admins' netherite and loan decisions and a tax factor set by hand belong to the season (AdminSettings)
-            "setting.netherite_mode", "setting.loans_open", "setting.tax_manual", "setting.tax_manual_until");
+            "setting.netherite_mode", "setting.loans_open", "setting.tax_manual", "setting.tax_manual_until",
+            // the season's first Ender Dragon: whether its reward was paid, the day it died, the fights going on
+            // (end/DragonReward, end/DragonFight), the End's opening moment that was shown (end/EndOpening), where its
+            // egg is and its last noon (end/DragonEgg)
+            "dragon_paid", "dragon_fights", "dragon_killed", "end_opened", "dragon_egg", "dragon_egg_noon");
 
     /** Who marked the reset and when, null if none is marked. */
     public static @Nullable String pending() {

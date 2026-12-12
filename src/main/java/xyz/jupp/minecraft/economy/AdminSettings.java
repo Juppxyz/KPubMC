@@ -95,6 +95,13 @@ public final class AdminSettings {
     public static final String STOP_CASINO = "stop_casino";
     // the shops and stalls of the town villagers (town/TownRepository); also /dorf laeden an|aus
     public static final String STOP_TOWN_SHOPS = "stop_town_shops";
+    // the reward for the season's first Ender Dragon (end/DragonReward): held back, not used up
+    public static final String STOP_DRAGON_REWARD = "stop_dragon_reward";
+    // what whoever has the dragon egg at 12 o'clock gets from the treasury that day (end/DragonEgg); 0: nothing. Stays
+    // over a season reset
+    public static final String EGG_PRIZE = "dragon_egg_prize";
+    public static final int EGG_PRIZE_DEFAULT = 200;
+    public static final int EGG_PRIZE_MAX = 5_000;
 
     /** In automatic mode Hondo sells netherite from this day of the season on (one week after it began). */
     public static final int NETHERITE_AUTO_DAY = 8;
@@ -189,6 +196,11 @@ public final class AdminSettings {
         return (int) number(TEAM_COST, TEAM_COST_DEFAULT, 0, TEAM_COST_MAX);
     }
 
+    /** The dragon egg's daily prize at 12 o'clock; 0: none. */
+    public static int eggPrize() {
+        return (int) number(EGG_PRIZE, EGG_PRIZE_DEFAULT, 0, EGG_PRIZE_MAX);
+    }
+
     /** What going alone under a title costs (Teams.soloCost); 0: free. */
     public static int soloCost() {
         return (int) number(SOLO_COST, SOLO_COST_DEFAULT, 0, TEAM_COST_MAX);
@@ -278,7 +290,8 @@ public final class AdminSettings {
             STOP_SHOP_SELL, "Der Händler kauft nichts an.", STOP_SHOP_BUY, "Der Händler verkauft nichts (auch kein Zufallsitem, keine Dienste).",
             STOP_CHEST_SHOPS, "Die Kistenshops der Spieler sind geschlossen.", STOP_HONDO, "Hondo ist geschlossen.",
             STOP_BAUAMT, "Das Bauamt nimmt keine Aufträge an und zahlt nichts aus.", STOP_CASH, "Basil gibt und nimmt kein Bargeld.",
-            STOP_CASINO, "Das Casino ist geschlossen.", STOP_TOWN_SHOPS, "Die Läden der Stadtbewohner sind geschlossen.");
+            STOP_CASINO, "Das Casino ist geschlossen.", STOP_TOWN_SHOPS, "Die Läden der Stadtbewohner sind geschlossen.",
+            STOP_DRAGON_REWARD, "Der erste Enderdrache der Saison zahlt gerade keine Belohnung aus der Staatskasse.");
 
     /**
      * What the admins set by hand, as German sentences for the AI market review: every setting with a stored value and
@@ -338,9 +351,14 @@ public final class AdminSettings {
                     + "diese Auszahlungen sind gewollt.");
         }
         // in the menu's order
-        for (String stop : List.of(STOP_SHOP_SELL, STOP_SHOP_BUY, STOP_CHEST_SHOPS, STOP_HONDO, STOP_BAUAMT, STOP_CASH, STOP_CASINO, STOP_TOWN_SHOPS)) {
+        for (String stop : List.of(STOP_SHOP_SELL, STOP_SHOP_BUY, STOP_CHEST_SHOPS, STOP_HONDO, STOP_BAUAMT, STOP_CASH, STOP_CASINO, STOP_TOWN_SHOPS,
+                STOP_DRAGON_REWARD)) {
             if (stopped(stop)) list.add("Notfall-Schalter der Admins aktiv: " + STOP_TEXTS.get(stop));
         }
+        String dragon = xyz.jupp.minecraft.end.DragonReward.reviewNote();
+        if (dragon != null) list.add(dragon);
+        String egg = xyz.jupp.minecraft.end.DragonEgg.reviewNote();
+        if (egg != null) list.add(egg);
         return list;
     }
 

@@ -53,6 +53,22 @@
    "Extrablatt im Flüsterton! Bei Morpheus soll gerade nichts zu holen sein, der rückt keine Ware raus, heißt es.",
    "Mir hat jemand ins Ohr geflüstert, dass Morpheus gerade nichts anzubieten hat. Wer, das bleibt mein Geheimnis.",
    "Aufgeschnappt, als mich keiner bemerkt hat: Auf dem Schwarzmarkt soll gerade gar nix los sein, Morpheus hat nichts da."
+  ],
+  "end_soon": [
+   "Psst, komm näher! Das End soll {when} aufgehen, flüstert man. Und der Drache dahinter soll diesmal richtig zornig sein.",
+   "Extrablatt, ganz leise! Mir kam zu Ohren, dass das Endportal {when} aufgeht. Von wem ich das hab, erfährst du nie.",
+   "Ich hab gelauscht, wo sonst keiner lauscht: Das End geht {when} auf, und der Drache soll stärker sein als je zuvor."
+  ],
+  "end_soon_reward": [
+   "Psst, komm näher! Das End soll {when} aufgehen, flüstert man. Und der Drache dahinter soll diesmal richtig zornig sein.",
+   "Extrablatt, ganz leise! Mir kam zu Ohren, dass das Endportal {when} aufgeht. Von wem ich das hab, erfährst du nie.",
+   "Ich hab gelauscht, wo sonst keiner lauscht: Das End geht {when} auf, und der Drache soll stärker sein als je zuvor.",
+   "Nicht weitersagen! Wer beim ersten Drachen mitkämpft, soll was aus der Staatskasse kriegen, heißt es. Das End geht {when} auf."
+  ],
+  "egg_where": [
+   "Psst! Das Drachenei soll gerade {where} sein. Von mir hast du das nicht.",
+   "Ein Fuhrmann schwört, er hat das Drachenei {where} gesehen. Ob er nüchtern war, weiß ich nicht.",
+   "Wer das Drachenei sucht, soll mal {where} schauen, heißt es. Aber das bleibt unter uns."
   ]
  },
  "gossip": [

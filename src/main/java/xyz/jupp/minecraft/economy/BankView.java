@@ -560,6 +560,7 @@ public final class BankView implements InventoryHolder {
             case BankLog.TEAM_DEPOSIT -> "In die Team-Kasse";
             case BankLog.TEAM_WITHDRAW -> "Aus der Team-Kasse";
             case BankLog.BOUNTY -> "Kopfgeld" + (entry.note() == null ? "" : " für " + entry.note());
+            case BankLog.DRAGON_REWARD -> "Drachenprämie" + (entry.note() == null ? "" : " (" + entry.note() + ")");
             case BankLog.PLEDGE -> "Kopfgeld ausgesetzt auf " + names.getOrDefault(entry.note(), "?");
             case BankLog.PLEDGE_REFUND -> "Kopfgeld zurück (" + names.getOrDefault(entry.note(), "?") + ")";
             case BankLog.TOWN_BUY -> "Stadt: " + townShop(entry.note());

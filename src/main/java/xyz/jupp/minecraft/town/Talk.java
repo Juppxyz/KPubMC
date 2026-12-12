@@ -838,6 +838,9 @@ public final class Talk {
         }
         builder.append("Was du über den Spieler weißt: ").append(memory.notes().isEmpty() ? "noch nichts" : String.join("; ", memory.notes())).append('\n');
         builder.append("Tageszeit: ").append(scene.daytime()).append(". Wetter: ").append(scene.weather()).append(".\n");
+        // the End around its opening (nur ein Thema, wenn es passt)
+        String end = xyz.jupp.minecraft.end.EndOpening.townFact();
+        if (end != null) builder.append("Neuigkeit (nur erwähnen, wenn es passt): ").append(end).append('\n');
         if (scene.state() != null) builder.append("Der Spieler ").append(scene.state()).append(".\n");
         // the gear only where it belongs: asked for by the opening or the role, or to look up while the player talks
         if (GEAR_OPENING.equals(opening) || looksAtGear(resident)) {

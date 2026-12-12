@@ -27,6 +27,7 @@ import xyz.jupp.minecraft.Main;
 import xyz.jupp.minecraft.cache.CacheHandler;
 import xyz.jupp.minecraft.cache.PlayerCacheObject;
 import xyz.jupp.minecraft.cache.TeamCacheObject;
+import xyz.jupp.minecraft.end.DragonEgg;
 import xyz.jupp.minecraft.utils.ClaimedAreaHelper;
 
 import java.util.ArrayList;
@@ -71,6 +72,8 @@ public class TeamAreaListener implements Listener {
             // war: no area protects them from each other
             if (Relations.atWar(attackerTeam, victimTeam)) return;
         }
+        // the dragon egg: no area protects its carrier, who fights back from anywhere too (owner, 2026-12-12)
+        if (DragonEgg.carries(victim) || DragonEgg.carries(attacker)) return;
         if (isPvPProtected(victim.getLocation()) || isPvPProtected(attacker.getLocation())) {
             event.setCancelled(true);
             attacker.sendMessage(Main.getChatPrefix() + "PVP ist in diesem Team-Gebiet §cdeaktiviert§f!");
@@ -96,6 +99,7 @@ public class TeamAreaListener implements Listener {
             if (Relations.partners(throwerTeam, targetTeam)) return true;
             if (Relations.atWar(throwerTeam, targetTeam)) return false;
         }
+        if (DragonEgg.carries(target) || DragonEgg.carries(thrower)) return false;
         return isPvPProtected(target.getLocation()) || isPvPProtected(thrower.getLocation());
     }
 
