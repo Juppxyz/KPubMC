@@ -740,7 +740,17 @@ public final class Database {
             // jail times of the judge in minutes (a jail starts at one minute), hours only in older rows
             "ALTER TABLE judge_actions ADD COLUMN IF NOT EXISTS minutes INTEGER",
             // a head without team points: a warrant of the judge caught too early or by the judge's own circle
-            "ALTER TABLE bounties ADD COLUMN IF NOT EXISTS no_points BOOLEAN NOT NULL DEFAULT FALSE"
+            "ALTER TABLE bounties ADD COLUMN IF NOT EXISTS no_points BOOLEAN NOT NULL DEFAULT FALSE",
+            // the admins' news, one text per day (news/News); posted_ms: when it last counted as news for the join hint.
+            // Not part of a season reset
+            """
+            CREATE TABLE IF NOT EXISTS news (
+                day        DATE        PRIMARY KEY,
+                text       TEXT        NOT NULL,
+                author     TEXT        NOT NULL,
+                posted_ms  BIGINT      NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )"""
     );
 
     private static volatile HikariDataSource dataSource;

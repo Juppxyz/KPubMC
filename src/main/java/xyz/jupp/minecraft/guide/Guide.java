@@ -185,6 +185,7 @@ public final class Guide implements Listener {
             StringBuilder text = new StringBuilder("""
                     §e/regeln §fdas Regelwerk
                     §e/hilfe §fdiese Hilfe
+                    §e/nachrichten §fNeuigkeiten vom Server
                     §e/spawn §fzum Spawn
                     §e/warp §fdas Warp-Menü
                     §e/team §fdein Team
@@ -208,6 +209,7 @@ public final class Guide implements Listener {
                     §cAdmin
                     §e/config §fConfig neu laden
                     §e/wirtschaft §fWirtschaft einstellen
+                    §e/nachrichten §fTagesnachricht schreiben oder löschen
                     §e/dorf §fBewohner der Stadt
                     §e/ort §fSpawn, Spawnbereiche, Arena, Bauzonen, Meinungstafeln
                     §e/bauamt §fBauvorlagen

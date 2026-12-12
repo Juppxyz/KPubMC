@@ -8,7 +8,7 @@ softdepend: [PvpBot]
 
 # usage /<command>: the usage line Bukkit sends on "return false" repeats the typed label (e.g. /geld)
 # player: true: normal players may use it (listener/CommandBlockListener); every other command is for admins only,
-# and the command itself decides about its parts (who may use "/umfrage liste")
+# and the command itself decides about its parts (who may use "/umfrage liste", "/nachrichten neu")
 commands:
   money:
     player: true
@@ -98,6 +98,10 @@ commands:
     player: true
     aliases: [sagen, antworten, antwort, reden, rede, sprich, plaudern]
     usage: /<command> <Text>
+  nachrichten: # the admins' news of the day (news/News); admins write and delete in its window
+    player: true
+    aliases: [news, neuigkeiten]
+    usage: /<command>
   ei: # where the dragon egg was at the last noon
     player: true
     aliases: [drachenei]

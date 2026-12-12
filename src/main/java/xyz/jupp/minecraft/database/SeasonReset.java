@@ -126,7 +126,9 @@ public final class SeasonReset {
             // the villagers still know their regulars in a new season; the model's bill does not start over with it either
             "town_memory", "town_ai_usage",
             // polls stand on signs in the world, which a reset leaves where they are
-            "opinion_polls", "opinion_votes");
+            "opinion_polls", "opinion_votes",
+            // the admins' news (/nachrichten) are no season's data: what was posted before the reset stays readable
+            "news");
 
     /** market_meta keys that belong to the season; the others (one-time migrations, catalog version) stay. */
     static final List<String> SEASON_META = List.of(

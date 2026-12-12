@@ -74,6 +74,8 @@ public final class Main extends JavaPlugin {
     private static Main instance;
     // the dragon egg's listener is also /ei
     private static final xyz.jupp.minecraft.end.DragonEgg DRAGON_EGG = new xyz.jupp.minecraft.end.DragonEgg();
+    // /nachrichten is also its window's and the join's listener; made in onEnable (its key needs the plugin)
+    private xyz.jupp.minecraft.news.News news;
 
     // aliases are declared in plugin.yml
     private void registerCommands() {
@@ -148,6 +150,9 @@ public final class Main extends JavaPlugin {
         JudgeCommand judge = new JudgeCommand();
         this.getCommand("richter").setExecutor(judge);
         this.getCommand("richter").setTabCompleter(judge);
+        news = new xyz.jupp.minecraft.news.News();
+        this.getCommand("nachrichten").setExecutor(news);
+        this.getCommand("nachrichten").setTabCompleter(news);
     }
 
     private void registerListener() {
@@ -171,6 +176,7 @@ public final class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new FenceLeashListener(), this);
         Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.end.DragonFight(), this);
         Bukkit.getPluginManager().registerEvents(DRAGON_EGG, this);
+        Bukkit.getPluginManager().registerEvents(news, this);
         Bukkit.getPluginManager().registerEvents(new SpawnListener(), this);
         Bukkit.getPluginManager().registerEvents(new OpinionBoardListener(), this);
         Bukkit.getPluginManager().registerEvents(new xyz.jupp.minecraft.guide.Guide(), this);
@@ -272,6 +278,8 @@ public final class Main extends JavaPlugin {
         xyz.jupp.minecraft.end.DragonReward.load();
         xyz.jupp.minecraft.end.DragonFight.load();
         xyz.jupp.minecraft.end.DragonEgg.load();
+        // the admins' news of the day (/nachrichten)
+        xyz.jupp.minecraft.news.News.load();
         int mapAreas = Locations.load();
         Logger.console("loaded " + mapAreas + " ready spawn areas and arenas, " + Polls.load() + " polls");
         int jailCells = JailCells.load();
