@@ -60,7 +60,8 @@ public class ConfigManager {
     private static volatile double cashWithdrawTax = 0.10;
     private static volatile double cashDepositTax = 0.05;
     private static volatile boolean aiReview = true;
-    private static volatile String openAiModel = "gpt-5-mini";
+    // the daily market review (economy/MarketReview); OpenAI shut gpt-5-mini down on 2026-12-11, gpt-6.1-terra is its successor
+    private static volatile String openAiModel = "gpt-6.1-terra";
     private static volatile String openAiApiKey = "";
     // the villagers' smalltalk (town/TownAi): off without a key; provider "anthropic" or "openai"
     private static volatile boolean npcAi = true;
@@ -123,7 +124,7 @@ public class ConfigManager {
             cashWithdrawTax = Math.max(0, Math.min(0.5, optDouble(config, "cashWithdrawTax", 0.10)));
             cashDepositTax = Math.max(0, Math.min(0.5, optDouble(config, "cashDepositTax", 0.05)));
             aiReview = !"false".equalsIgnoreCase(optString(config, "aiReview", "true"));
-            openAiModel = optString(config, "openAiModel", "gpt-5-mini");
+            openAiModel = optString(config, "openAiModel", "gpt-6.1-terra").trim();
             openAiApiKey = optString(config, "openAiApiKey", "").trim();
             npcAi = !"false".equalsIgnoreCase(optString(config, "npcAi", "true"));
             npcAiProvider = optString(config, "npcAiProvider", "anthropic").trim().toLowerCase(Locale.ROOT);

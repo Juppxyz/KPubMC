@@ -58,7 +58,7 @@
     }
   },
   "aiReview": true,
-  "openAiModel": "gpt-5-mini",
+  "openAiModel": "gpt-6.1-terra",
   "openAiApiKey": "",
   "npcAi": true,
   "npcAiProvider": "anthropic",
