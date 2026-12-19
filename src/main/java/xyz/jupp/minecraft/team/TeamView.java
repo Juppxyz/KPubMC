@@ -100,6 +100,9 @@ public final class TeamView implements InventoryHolder {
     private static final int SLOT_INFO = 4;
     private static final int SLOT_LEAVE = 45;
     private static final int SLOT_TEAM = 49;
+    // level tab: the level table fills rows 2 to 4, these two sit beside the team banner
+    private static final int SLOT_UPGRADE = 47;
+    private static final int SLOT_DEATH_WARNING = 51;
     private static final int[] MEMBER_SLOTS = {18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35};
     private static final int HISTORY_LINES = 10;
     private static final long CLICK_COOLDOWN_MILLIS = 300;
@@ -631,12 +634,12 @@ public final class TeamView implements InventoryHolder {
             boolean reached = i <= level;
             List<String> lore = new ArrayList<>(Teams.benefits(i));
             if (i > 1) lore.add("§7Kosten: " + Items.format(Teams.upgradeCost(i - 1)) + " Team-Punkte");
-            // five per row
-            inventory.setItem((i <= 5 ? 20 : 29) + (i - 1) % 5, Items.glow(Items.named(reached ? Material.EXPERIENCE_BOTTLE : Material.GRAY_DYE,
+            // five per row, rows 2 to 4
+            inventory.setItem(20 + (i - 1) / 5 * 9 + (i - 1) % 5, Items.glow(Items.named(reached ? Material.EXPERIENCE_BOTTLE : Material.GRAY_DYE,
                     (reached ? team.getTeamColor() : "§7") + "Level " + i + (i == level ? " §a(jetzt)" : ""), lore), i == level));
         }
         if (level >= Teams.MAX_LEVEL) {
-            inventory.setItem(39, Items.named(Material.NETHER_STAR, "§6Höchstes Level erreicht", List.of()));
+            inventory.setItem(SLOT_UPGRADE, Items.named(Material.NETHER_STAR, "§6Höchstes Level erreicht", List.of()));
         } else {
             int cost = Teams.upgradeCost(level);
             List<String> lore = new ArrayList<>();
@@ -648,10 +651,10 @@ public final class TeamView implements InventoryHolder {
             } else {
                 lore.add("§7Upgraden: Boss und Vize");
             }
-            set(39, Items.named(role.canManage() ? Material.NETHER_STAR : Material.GRAY_DYE, "§a§lAuf Level " + (level + 1) + " upgraden", lore),
+            set(SLOT_UPGRADE, Items.named(role.canManage() ? Material.NETHER_STAR : Material.GRAY_DYE, "§a§lAuf Level " + (level + 1) + " upgraden", lore),
                     role.canManage() ? () -> act(this::upgrade) : null);
         }
-        inventory.setItem(41, Items.named(Material.SKELETON_SKULL, "§fVorsicht", List.of(
+        inventory.setItem(SLOT_DEATH_WARNING, Items.named(Material.SKELETON_SKULL, "§fVorsicht", List.of(
                 "§7Tötet ein Spieler aus einem anderen Team",
                 "§7ein Mitglied, kostet das " + Teams.DEATH_COST + " Team-Punkte.",
                 "§7Reichen sie nicht, fällt das Team eine",

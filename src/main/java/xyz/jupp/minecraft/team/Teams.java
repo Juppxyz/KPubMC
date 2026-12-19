@@ -32,9 +32,10 @@ public final class Teams {
     public static final int NAME_MIN = 3;
     public static final int NAME_MAX = 12;
 
-    public static final int MAX_LEVEL = 10;
+    public static final int MAX_LEVEL = 15;
     public static final int CHUNK_COST = 200;
-    private static final int[] CHUNK_LIMITS = {4, 9, 16, 25, 36, 49, 64, 81, 100, 121};
+    // levels 10 to 15 only add chunks
+    private static final int[] CHUNK_LIMITS = {4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 256};
     public static final int MOB_GRIEFING_LEVEL = 2;
     public static final int WARP_LEVEL = 2;
     public static final int PVP_LEVEL = 3;
@@ -138,7 +139,7 @@ public final class Teams {
         return team.getMembersList().stream().anyMatch(member -> member.uuid().equals(player)) ? Role.MEMBER : Role.NONE;
     }
 
-    /** Team points for the next level: 2.500 for level 2, then 2.500 more per level (22.500 for level 10). */
+    /** Team points for the next level: 2.500 for level 2, then 2.500 more per level (35.000 for level 15). */
     public static int upgradeCost(int level) {
         return Math.max(1, level) * Main.getTeamLevelMultiple();
     }
@@ -153,8 +154,7 @@ public final class Teams {
             case 2 -> 1.25;
             case 3 -> 1.35;
             case 4 -> 1.50;
-            case 5, 6, 7, 8, 9, 10 -> 2.0;
-            default -> 1.0;
+            default -> level >= 5 ? 2.0 : 1.0;
         };
     }
 
